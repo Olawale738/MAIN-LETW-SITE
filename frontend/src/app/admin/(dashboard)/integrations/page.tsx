@@ -132,6 +132,10 @@ export default function AdminIntegrationsPage() {
             )}
             {msg && <div className={`mb-4 p-3 rounded-xl border flex items-start gap-2 text-sm ${msg.kind === 'ok' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`}>{msg.kind === 'ok' ? <CheckCircle className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}<span>{msg.text}</span></div>}
 
+            {/* Email first: it is what reaches people, and it does not depend on
+                any of the partner settings below. */}
+            <div className="mb-4"><EmailSettingsPanel /></div>
+
             {loading ? <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 animate-spin text-[#140152]" /></div> : (
                 <div className="space-y-4">
                     <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
@@ -217,8 +221,6 @@ export default function AdminIntegrationsPage() {
                             </div>
                         </div>
                     </div>
-
-                    <EmailSettingsPanel />
 
                     {/* Connection status */}
                     <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">

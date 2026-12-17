@@ -25,6 +25,7 @@ export default function EmailSettingsPanel() {
     const [saving, setSaving] = useState(false)
     const [testing, setTesting] = useState(false)
     const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+    const [loadError, setLoadError] = useState<string | null>(null)
 
     const load = useCallback(() => {
         integrationsApi.getEmail().then(d => {
@@ -35,7 +36,7 @@ export default function EmailSettingsPanel() {
             setSmtpHost(d.smtp_host || '')
             setSmtpPort(d.smtp_port ? String(d.smtp_port) : '')
             setSmtpUser(d.smtp_user || '')
-        }).catch(() => setData(null))
+        }).catch(e => { setData(null); setLoadError((e as Error).message || 'Could not load the email settings.') })
     }, [])
     useEffect(() => { load() }, [load])
     useEffect(() => { if (msg) { const t = setTimeout(() => setMsg(null), 8000); return () => clearTimeout(t) } }, [msg])
@@ -71,7 +72,27 @@ export default function EmailSettingsPanel() {
     }
 
     if (!data) {
-        return <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-[#140152]" /></div>
+        return (
+            <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                <h2 className="font-black text-[#140152] flex items-center gap-2"><Mail className="w-4 h-4 text-[#f5bb00]" /> Email</h2>
+                {loadError ? (
+                    <>
+                        <p className="text-sm text-red-700 mt-2 flex items-start gap-2">
+                            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                            <span>Couldn&apos;t load the email settings. {loadError}</span>
+                        </p>
+                        <button onClick={() => { setLoadError(null); load() }}
+                            className="mt-3 inline-flex items-center gap-2 border border-gray-300 text-[#140152] font-bold px-4 py-2 rounded-lg text-sm">
+                            Try again
+                        </button>
+                    </>
+                ) : (
+                    <p className="text-sm text-gray-500 mt-2 flex items-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin" /> Checking…
+                    </p>
+                )}
+            </div>
+        )
     }
 
     return (
