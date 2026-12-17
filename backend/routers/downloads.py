@@ -8,8 +8,8 @@ files under ~25 MB; for larger media use the external_url path instead.
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Request
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import select, desc, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -69,32 +69,99 @@ async def list_categories():
     return {"categories": CATEGORIES}
 
 
-@router.get("/{rid}/file")
-async def stream_file(rid: str, db: AsyncSession = Depends(get_db)):
-    """Stream a binary resource. URL-kind resources should be linked directly."""
+def _parse_range(header: str, size: int):
+    """Turn a Range header into (start, end) inclusive, or None.
+
+    Only the single-range form is handled, which is all any browser sends for
+    media. A malformed or multi-range header is ignored rather than refused —
+    the whole file is a valid answer to a range we do not understand.
+    """
+    if not header:
+        return None
+    header = header.strip().lower()
+    if not header.startswith("bytes=") or "," in header:
+        return None
+    spec = header[6:].strip()
+    try:
+        if spec.startswith("-"):
+            # "-500" means the last 500 bytes.
+            length = int(spec[1:])
+            if length <= 0:
+                return None
+            return (max(0, size - length), size - 1)
+        first, _, last = spec.partition("-")
+        start = int(first)
+        end = int(last) if last else size - 1
+    except ValueError:
+        return None
+    if start >= size or start < 0 or end < start:
+        return None
+    return (start, min(end, size - 1))
+
+
+@router.api_route("/{rid}/file", methods=["GET", "HEAD"])
+async def stream_file(rid: str, request: Request, db: AsyncSession = Depends(get_db)):
+    """Serve a hosted file, honouring byte ranges.
+
+    Safari — on iPhone, iPad and Mac — will not play a video unless the server
+    answers a Range request with 206 and a Content-Range. Advertising
+    Accept-Ranges and then returning the whole file with 200 is worse than not
+    advertising it at all: the player asks for two bytes, is handed eight
+    megabytes, and gives up. Chrome on Windows tolerates that; stricter stacks
+    do not, which is exactly the "works everywhere except Apple" shape.
+    """
     res = await db.execute(select(DownloadResource).where(DownloadResource.id == rid))
     r = res.scalar_one_or_none()
     if not r or not r.is_published:
         raise HTTPException(404, "Not found")
     if r.kind != "file" or not r.file_data:
         raise HTTPException(400, "This resource is an external link, not a hosted file.")
-    # increment counter (best-effort, fire and forget)
-    try:
-        await db.execute(update(DownloadResource).where(DownloadResource.id == rid).values(download_count=DownloadResource.download_count + 1))
-        await db.commit()
-    except Exception:
-        pass
-    safe_name = (r.file_name or f"{r.id}.bin").replace("\"", "")
+
+    data = r.file_data
+    size = len(data)
     mime = r.file_mime_type or "application/octet-stream"
-    # Media files (video/audio/image) must be served inline so <video>/<audio>/<img>
-    # tags can render them; only true documents get the download-attachment treatment.
+    safe_name = (r.file_name or f"{r.id}.bin").replace('"', "")
+    # Media must be inline so <video>/<audio>/<img> can render it; only true
+    # documents get the download-attachment treatment.
     disposition = "inline" if mime.split("/")[0] in {"video", "audio", "image"} else "attachment"
+
+    rng = _parse_range(request.headers.get("range", ""), size)
+
+    # Count a download, not a playback. A playing video issues many range
+    # requests, so counting those would turn one viewer into dozens.
+    if request.method == "GET" and rng is None:
+        try:
+            await db.execute(
+                update(DownloadResource)
+                .where(DownloadResource.id == rid)
+                .values(download_count=DownloadResource.download_count + 1)
+            )
+            await db.commit()
+        except Exception:
+            pass
+
     headers = {
         "Content-Disposition": f'{disposition}; filename="{safe_name}"',
         "Accept-Ranges": "bytes",
         "Cache-Control": "public, max-age=86400",
     }
-    return StreamingResponse(io.BytesIO(r.file_data), media_type=mime, headers=headers)
+
+    if request.method == "HEAD":
+        # Some players probe with HEAD before deciding they can stream at all.
+        headers["Content-Length"] = str(size)
+        return Response(status_code=200, media_type=mime, headers=headers)
+
+    if rng is None:
+        # A known Content-Length matters even without a range: it is how a
+        # player learns the file size, and StreamingResponse never sends one.
+        headers["Content-Length"] = str(size)
+        return Response(content=data, media_type=mime, headers=headers)
+
+    start, end = rng
+    headers["Content-Range"] = f"bytes {start}-{end}/{size}"
+    headers["Content-Length"] = str(end - start + 1)
+    return Response(content=data[start:end + 1], status_code=206,
+                    media_type=mime, headers=headers)
 
 
 # ─── Admin ───────────────────────────────────────────────────────────────────
