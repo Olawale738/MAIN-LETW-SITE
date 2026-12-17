@@ -91,6 +91,80 @@ def _render_admin_template_body(body: str, **tokens) -> str:
     """
 
 
+# ── Where the email settings come from ───────────────────────────────────────
+#
+# The dashboard wins over the environment. Email that can only be switched on by
+# redeploying is email that stays off: the person who notices nothing is arriving
+# is rarely the person holding the Render login.
+#
+# Cached briefly because every send would otherwise cost a database round trip,
+# and a short staleness window is a fair price for that.
+
+_cfg_cache: dict = {"at": 0.0, "value": None}
+_CFG_TTL = 30.0
+
+
+async def _email_config() -> dict:
+    """Effective email settings: dashboard values, falling back to env."""
+    import time
+    now = time.time()
+    if _cfg_cache["value"] is not None and now - _cfg_cache["at"] < _CFG_TTL:
+        return _cfg_cache["value"]
+
+    cfg = {
+        "enabled": bool(getattr(settings, "EMAIL_ENABLED", False)),
+        "resend_key": (getattr(settings, "RESEND_API_KEY", "") or "").strip(),
+        "smtp_host": (getattr(settings, "SMTP_HOST", "") or "").strip(),
+        "smtp_port": int(getattr(settings, "SMTP_PORT", 587) or 587),
+        "smtp_user": (getattr(settings, "SMTP_USER", "") or "").strip(),
+        "smtp_password": (getattr(settings, "SMTP_PASSWORD", "") or "").strip(),
+        "from_name": (getattr(settings, "EMAIL_FROM_NAME", "") or "Light Encounter Tabernacle").strip(),
+        "from_address": (getattr(settings, "EMAIL_FROM_ADDRESS", "") or "noreply@letw.org").strip(),
+        "source": "environment",
+    }
+
+    try:
+        from sqlalchemy import select
+        from database import AsyncSessionLocal
+        from models.integration import IntegrationSettings
+        async with AsyncSessionLocal() as db:
+            row = (await db.execute(
+                select(IntegrationSettings).where(IntegrationSettings.id == "default")
+            )).scalar_one_or_none()
+        if row:
+            def pick(field, current):
+                v = getattr(row, field, None)
+                if isinstance(v, str):
+                    v = v.strip()
+                return v if v not in (None, "") else current
+            if getattr(row, "email_enabled", None) is not None:
+                cfg["enabled"] = bool(row.email_enabled)
+                cfg["source"] = "dashboard"
+            cfg["resend_key"] = pick("resend_api_key", cfg["resend_key"])
+            cfg["smtp_host"] = pick("smtp_host", cfg["smtp_host"])
+            cfg["smtp_port"] = int(pick("smtp_port", cfg["smtp_port"]) or 587)
+            cfg["smtp_user"] = pick("smtp_user", cfg["smtp_user"])
+            cfg["smtp_password"] = pick("smtp_password", cfg["smtp_password"])
+            cfg["from_name"] = pick("email_from_name", cfg["from_name"])
+            cfg["from_address"] = pick("email_from_address", cfg["from_address"])
+    except Exception as e:
+        # The environment is a complete answer on its own, so a database that is
+        # briefly unreachable must not stop mail going out.
+        print(f"[email] could not read dashboard settings, using environment: {type(e).__name__}: {e}", flush=True)
+
+    # Enabled with nothing to send through is not enabled.
+    if cfg["enabled"] and not cfg["resend_key"] and not cfg["smtp_host"]:
+        cfg["enabled"] = False
+        cfg["reason"] = "Email is switched on but no Resend key or SMTP host is set."
+    _cfg_cache.update({"at": now, "value": cfg})
+    return cfg
+
+
+def invalidate_email_config() -> None:
+    """Drop the cache so a dashboard change takes effect at once."""
+    _cfg_cache.update({"at": 0.0, "value": None})
+
+
 async def send_email(to_email: str, subject: str, html_content: str) -> bool:
     """
     Send an email to the specified address.
@@ -102,7 +176,8 @@ async def send_email(to_email: str, subject: str, html_content: str) -> bool:
 
     Returns True if email was sent/logged successfully.
     """
-    if not settings.EMAIL_ENABLED:
+    cfg = await _email_config()
+    if not cfg["enabled"]:
         # Development mode: log to console
         print("\n" + "=" * 60)
         print("📧 EMAIL (Development Mode - Not Actually Sent)")
@@ -114,8 +189,7 @@ async def send_email(to_email: str, subject: str, html_content: str) -> bool:
         print("=" * 60 + "\n")
         return True
 
-    # Check if Resend API key is configured
-    resend_api_key = getattr(settings, 'RESEND_API_KEY', None)
+    resend_api_key = cfg["resend_key"]
 
     if resend_api_key and RESEND_AVAILABLE:
         # Use Resend API

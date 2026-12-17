@@ -4792,7 +4792,20 @@ export interface SharepointsTest {
     ok: boolean; reason?: string; service?: string; status?: string
     capabilities?: string[]; endpoints?: Record<string, string>
 }
+export interface EmailSettings {
+    live: boolean; provider: string | null; source?: string; reason?: string | null
+    from_name: string; from_address: string
+    email_enabled: boolean | null; email_from_name: string; email_from_address: string
+    smtp_host: string; smtp_port: number | null; smtp_user: string
+    resend_key_set: boolean; smtp_password_set: boolean
+}
+
 export const integrationsApi = {
+    getEmail: () => fetchApi<EmailSettings>('/integrations/admin/email'),
+    saveEmail: (b: Partial<EmailSettings> & { resend_api_key?: string; smtp_password?: string }) =>
+        fetchApi<EmailSettings>('/integrations/admin/email', { method: 'PUT', body: JSON.stringify(b) }),
+    testEmail: (to: string) =>
+        fetchApi<{ ok: boolean; sent_to: string; provider: string }>('/integrations/admin/email/test', { method: 'POST', body: JSON.stringify({ to }) }),
     getSettings: () => fetchApi<{
         configured: boolean; key_preview: string; lookup_url: string; marriage_seal_url: string
         student_webhook_url: string; lms_base_url: string; lms_enrol_path: string

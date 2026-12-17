@@ -211,6 +211,15 @@ async def init_db():
                 ("integration_settings", "lms_api_key",         "VARCHAR(300)"),
                 ("integration_settings", "lms_api_key_alt",     "VARCHAR(300)"),
                 ("integration_settings", "integration_signing_secret", "VARCHAR(300)"),
+                # Email, manageable from the dashboard
+                ("integration_settings", "email_enabled",      "BOOLEAN"),
+                ("integration_settings", "email_from_name",    "VARCHAR(160)"),
+                ("integration_settings", "email_from_address", "VARCHAR(255)"),
+                ("integration_settings", "resend_api_key",     "VARCHAR(300)"),
+                ("integration_settings", "smtp_host",          "VARCHAR(255)"),
+                ("integration_settings", "smtp_port",          "INTEGER"),
+                ("integration_settings", "smtp_user",          "VARCHAR(255)"),
+                ("integration_settings", "smtp_password",      "VARCHAR(300)"),
                 # Sign-in brute-force protection
                 ("users", "failed_login_attempts",  "INTEGER NOT NULL DEFAULT 0"),
                 ("users", "locked_until",           "TIMESTAMP"),

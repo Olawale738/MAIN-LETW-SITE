@@ -218,6 +218,102 @@ async def set_settings(body: KeyIn, db: AsyncSession = Depends(get_db), _: User 
     return {"ok": True}
 
 
+class EmailIn(BaseModel):
+    email_enabled: Optional[bool] = None
+    email_from_name: Optional[str] = None
+    email_from_address: Optional[str] = None
+    resend_api_key: Optional[str] = None
+    smtp_host: Optional[str] = None
+    smtp_port: Optional[int] = None
+    smtp_user: Optional[str] = None
+    smtp_password: Optional[str] = None
+
+
+@router.get("/admin/email")
+async def get_email_settings(db: AsyncSession = Depends(get_db), _: User = Depends(get_admin_user)):
+    """What the site will actually do when it tries to send mail."""
+    from services.email_service import _email_config
+    cfg = await _email_config()
+    row = await _settings_row(db)
+    return {
+        "live": cfg["enabled"],
+        "provider": "resend" if cfg["resend_key"] else ("smtp" if cfg["smtp_host"] else None),
+        "source": cfg.get("source"),
+        "reason": cfg.get("reason"),
+        "from_name": cfg["from_name"],
+        "from_address": cfg["from_address"],
+        "email_enabled": (getattr(row, "email_enabled", None) if row else None),
+        "email_from_name": (getattr(row, "email_from_name", None) if row else "") or "",
+        "email_from_address": (getattr(row, "email_from_address", None) if row else "") or "",
+        "smtp_host": (getattr(row, "smtp_host", None) if row else "") or "",
+        "smtp_port": (getattr(row, "smtp_port", None) if row else None),
+        "smtp_user": (getattr(row, "smtp_user", None) if row else "") or "",
+        "resend_key_set": bool((getattr(row, "resend_api_key", None) if row else None)),
+        "smtp_password_set": bool((getattr(row, "smtp_password", None) if row else None)),
+    }
+
+
+@router.put("/admin/email")
+async def set_email_settings(body: EmailIn, db: AsyncSession = Depends(get_db),
+                             _: User = Depends(get_admin_user)):
+    row = await _settings_row(db)
+    if not row:
+        row = IntegrationSettings(id="default")
+        db.add(row)
+    if body.email_enabled is not None:
+        row.email_enabled = bool(body.email_enabled)
+    for field in ("email_from_name", "email_from_address", "smtp_host", "smtp_user"):
+        v = getattr(body, field)
+        if v is not None:
+            setattr(row, field, v.strip() or None)
+    if body.smtp_port is not None:
+        row.smtp_port = body.smtp_port or None
+    # Secrets: a blank value leaves the stored one alone, so the form can be
+    # saved without retyping them. A masked value is never written back.
+    for field in ("resend_api_key", "smtp_password"):
+        v = getattr(body, field)
+        if v is not None:
+            v = v.strip()
+            if v and "…" not in v:
+                setattr(row, field, v)
+    await db.commit()
+    from services.email_service import invalidate_email_config
+    invalidate_email_config()
+    return await get_email_settings(db, _)
+
+
+class EmailTestIn(BaseModel):
+    to: str
+
+
+@router.post("/admin/email/test")
+async def send_test_email(body: EmailTestIn, db: AsyncSession = Depends(get_db),
+                          _: User = Depends(get_admin_user)):
+    """Prove it works by actually sending one, rather than reporting config."""
+    from services.email_service import send_email, _email_config, invalidate_email_config
+    invalidate_email_config()
+    cfg = await _email_config()
+    if not cfg["enabled"]:
+        raise HTTPException(400, cfg.get("reason") or
+                            "Email is switched off. Turn it on and set a Resend key or SMTP host.")
+    to = (body.to or "").strip()
+    if "@" not in to:
+        raise HTTPException(400, "Enter the address to send the test to.")
+    ok = await send_email(
+        to, "LETW test email",
+        '<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;color:#1f2937">'
+        '<div style="background:#140152;color:#fff;padding:20px;border-radius:12px 12px 0 0">'
+        '<h2 style="margin:0;color:#f5bb00">Email is working</h2></div>'
+        '<div style="border:1px solid #eee;border-top:none;padding:20px;border-radius:0 0 12px 12px">'
+        '<p>If you are reading this, letw.org can send email.</p>'
+        '<p style="font-size:12px;color:#6b7280">Admission letters, student credentials and '
+        'notifications will now reach people.</p></div></div>')
+    if not ok:
+        raise HTTPException(502, "The provider refused it. Check the key or SMTP details, "
+                                 "and that the from address is on a verified domain.")
+    return {"ok": True, "sent_to": to, "provider": cfg["resend_key"] and "resend" or "smtp"}
+
+
 @router.post("/admin/settings/generate")
 async def generate_key(db: AsyncSession = Depends(get_db), _: User = Depends(get_admin_user)):
     """Generate a strong random secret, save it, and return it ONCE so the admin

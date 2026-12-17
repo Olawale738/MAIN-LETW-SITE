@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react'
 import { Loader2, Link2, CheckCircle, AlertCircle, Copy, RefreshCw, Save, Eye, Image as ImageIcon } from 'lucide-react'
 import { integrationsApi, theologyApi, type SharepointsTest } from '@/lib/api'
+import EmailSettingsPanel from '@/components/admin/EmailSettingsPanel'
 
 export default function AdminIntegrationsPage() {
     const [status, setStatus] = useState<{ configured: boolean; key_preview: string; lookup_url: string } | null>(null)
@@ -216,6 +217,8 @@ export default function AdminIntegrationsPage() {
                             </div>
                         </div>
                     </div>
+
+                    <EmailSettingsPanel />
 
                     {/* Connection status */}
                     <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">

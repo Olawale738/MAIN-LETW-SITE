@@ -5,7 +5,7 @@ can manage them from the dashboard instead of server env vars.
 
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import String, DateTime, Text
+from sqlalchemy import String, DateTime, Text, Boolean, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 from database import Base
 
@@ -39,6 +39,19 @@ class IntegrationSettings(Base):
     # signing secret attests a message. Sharing one value for both would mean a
     # leaked key also forges signatures.
     integration_signing_secret: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
+
+    # Email, settable from the dashboard rather than only as server environment
+    # variables. Without this, switching email on means a redeploy by whoever
+    # holds the Render login — which is how a church ends up admitting students
+    # and never telling them.
+    email_enabled: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
+    email_from_name: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    email_from_address: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    resend_api_key: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
+    smtp_host: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    smtp_port: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    smtp_user: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    smtp_password: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
     lms_enrol_path: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
     # Where the classroom lists the students its admin has enrolled. letw.org
     # reads this and reconciles; the classroom stays the place enrolment
