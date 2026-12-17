@@ -96,6 +96,10 @@ export default function PremiumHero({
         || adminVideoUrl
         || process.env.NEXT_PUBLIC_HERO_VIDEO_URL
         || DEFAULT_FALLBACK_VIDEO
+    // Whether a background video should play at all. Three reasons it should
+    // not, each decided before a byte is fetched — the poster is a complete
+    // hero on its own, so skipping the video costs the visitor nothing.
+    const [videoAllowed, setVideoAllowed] = useState(true)
     const [videoFailed, setVideoFailed] = useState(false)
     const [canPlay, setCanPlay] = useState(false)
     const [scrolled, setScrolled] = useState(false)
@@ -111,6 +115,27 @@ export default function PremiumHero({
     }, [videoUrl])
 
     useEffect(() => {
+        // 1. Reduced motion. Large autoplaying movement makes some people
+        //    genuinely unwell — the OS setting exists to be honoured.
+        const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+        if (motion?.matches) { setVideoAllowed(false); return }
+
+        // 2. A slow or metered connection. Much of this congregation is on
+        //    mobile data, where an autoplaying background costs them money.
+        type NetInfo = { effectiveType?: string; saveData?: boolean }
+        const net = (navigator as Navigator & { connection?: NetInfo }).connection
+        if (net?.saveData) { setVideoAllowed(false); return }
+        if (net?.effectiveType && /(^|-)(2g|slow-2g)$/.test(net.effectiveType)) {
+            setVideoAllowed(false); return
+        }
+
+        // Someone turning reduced motion on mid-visit should be obeyed too.
+        const onChange = (e: MediaQueryListEvent) => setVideoAllowed(!e.matches)
+        motion?.addEventListener?.('change', onChange)
+        return () => motion?.removeEventListener?.('change', onChange)
+    }, [])
+
+    useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 50)
         window.addEventListener('scroll', onScroll, { passive: true })
         return () => window.removeEventListener('scroll', onScroll)
@@ -123,7 +148,7 @@ export default function PremiumHero({
                   key={videoUrl} forces a remount whenever the URL changes,
                   so the admin-saved URL loaded after first paint actually
                   replaces the default Pexels source instead of being ignored. */}
-            {videoUrl && !videoFailed && (() => {
+            {videoUrl && videoAllowed && !videoFailed && (() => {
                 const id = ytId(videoUrl)
                 if (id) {
                     return (
@@ -147,6 +172,9 @@ export default function PremiumHero({
                         muted
                         loop
                         playsInline
+                        // Enough to start, not the whole file: the poster
+                        // paints first and the video fills in behind it.
+                        preload="metadata"
                         poster={posterUrl}
                         onCanPlay={() => setCanPlay(true)}
                         onError={() => setVideoFailed(true)}
