@@ -3221,9 +3221,14 @@ async def _readiness(db: AsyncSession) -> dict:
     waiting = [a for a in apps if a.status in ("accepted", "enrolled") and a.lms_status != "enrolled"]
     dupes = _duplicate_groups(apps)
 
-    def step(key, title, done, detail, owner="you", fixable=False, blocking=False):
-        return {"key": key, "title": title, "done": bool(done), "detail": detail,
-                "owner": owner, "fixable": bool(fixable), "blocking": bool(blocking and not done)}
+    def step(key, title, done, detail, owner="you", fixable=False, blocking=False, targets=None):
+        # `targets` carries the rows a step is waiting on, so the checklist can
+        # offer the fix in place instead of naming a form to go and find.
+        out = {"key": key, "title": title, "done": bool(done), "detail": detail,
+               "owner": owner, "fixable": bool(fixable), "blocking": bool(blocking and not done)}
+        if targets:
+            out["targets"] = targets
+        return out
 
     steps = [
         step("secret", "Connect to the school office",
@@ -3237,7 +3242,9 @@ async def _readiness(db: AsyncSession) -> dict:
              "Set." if not unpriced else
              f"{', '.join(p.name for p in unpriced)} is open at no fee. Admissions are refused until the "
              f"fee matches what applicants pay, so nobody can complete.",
-             blocking=True),
+             blocking=True,
+             targets=[{"id": p.id, "name": p.name, "currency": p.currency or "NGN"}
+                      for p in unpriced]),
 
         step("registrar", "Name who signs admission letters",
              bool((who.get("name") or "").strip()),

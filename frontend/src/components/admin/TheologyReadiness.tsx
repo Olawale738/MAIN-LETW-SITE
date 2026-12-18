@@ -16,6 +16,8 @@ export default function TheologyReadiness({ onChanged }: { onChanged?: () => voi
     const [running, setRunning] = useState(false)
     const [note, setNote] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
     const [open, setOpen] = useState(false)
+    const [fees, setFees] = useState<Record<string, string>>({})
+    const [savingFee, setSavingFee] = useState<string | null>(null)
 
     const load = useCallback(() => {
         theologyApi.readiness().then(setData).catch(() => setData(null))
@@ -36,6 +38,24 @@ export default function TheologyReadiness({ onChanged }: { onChanged?: () => voi
             onChanged?.()
         } catch (e) { setNote({ kind: 'err', text: (e as Error).message }) }
         finally { setRunning(false) }
+    }
+
+
+    const saveFee = async (id: string, currency: string) => {
+        const amount = Number(fees[id])
+        if (!Number.isFinite(amount) || amount <= 0) {
+            setNote({ kind: 'err', text: 'Enter the fee an applicant actually pays, as a number above zero.' })
+            return
+        }
+        setSavingFee(id); setNote(null)
+        try {
+            await theologyApi.setProgramFee(id, amount, currency)
+            setFees(f => { const n = { ...f }; delete n[id]; return n })
+            load()
+            onChanged?.()
+            setNote({ kind: 'ok', text: `Fee set to ${currency} ${amount.toLocaleString()}.` })
+        } catch (e) { setNote({ kind: 'err', text: (e as Error).message }) }
+        finally { setSavingFee(null) }
     }
 
     if (!data) return null
@@ -99,6 +119,31 @@ export default function TheologyReadiness({ onChanged }: { onChanged?: () => voi
                                     )}
                                 </p>
                                 <p className="text-xs text-gray-600 mt-0.5">{s.detail}</p>
+                                {!s.done && s.targets?.length ? (
+                                    <div className="mt-2 space-y-1.5">
+                                        {s.targets.map(t => (
+                                            <div key={t.id} className="flex flex-wrap items-center gap-2">
+                                                <span className="text-xs font-bold text-[#140152] min-w-0 truncate max-w-[14rem]">{t.name}</span>
+                                                <span className="text-[11px] font-bold text-gray-500">{t.currency}</span>
+                                                <input
+                                                    type="number" min="1" step="any" inputMode="decimal"
+                                                    placeholder="Exact fee"
+                                                    value={fees[t.id] ?? ''}
+                                                    onChange={e => setFees(f => ({ ...f, [t.id]: e.target.value }))}
+                                                    onKeyDown={e => { if (e.key === 'Enter') saveFee(t.id, t.currency) }}
+                                                    className="w-32 rounded-lg border border-gray-300 px-2 py-1 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#140152]/30"
+                                                />
+                                                <button
+                                                    onClick={() => saveFee(t.id, t.currency)}
+                                                    disabled={savingFee === t.id || !(fees[t.id] ?? '').trim()}
+                                                    className="inline-flex items-center gap-1.5 bg-[#140152] hover:bg-[#1d0175] text-white font-bold px-3 py-1 rounded-lg text-xs disabled:opacity-40">
+                                                    {savingFee === t.id ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+                                                    {savingFee === t.id ? 'Saving…' : 'Set fee'}
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : null}
                             </div>
                         </li>
                     ))}
