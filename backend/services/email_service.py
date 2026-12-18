@@ -193,21 +193,25 @@ async def send_email(to_email: str, subject: str, html_content: str) -> bool:
 
     if resend_api_key and RESEND_AVAILABLE:
         # Use Resend API
-        return await send_email_resend(to_email, subject, html_content, resend_api_key)
+        return await send_email_resend(to_email, subject, html_content, resend_api_key, cfg)
     else:
         # Fall back to SMTP
-        return await send_email_smtp(to_email, subject, html_content)
+        return await send_email_smtp(to_email, subject, html_content, cfg)
 
 
-async def send_email_resend(to_email: str, subject: str, html_content: str, api_key: str) -> bool:
+async def send_email_resend(to_email: str, subject: str, html_content: str, api_key: str,
+                            cfg: Optional[dict] = None) -> bool:
     """
     Send email using Resend API.
     """
+    cfg = cfg or {}
+    _from_name = cfg.get("from_name") or settings.EMAIL_FROM_NAME
+    _from_addr = cfg.get("from_address") or settings.EMAIL_FROM_ADDRESS
     try:
         resend.api_key = api_key
 
         params = {
-            "from": f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM_ADDRESS}>",
+            "from": f"{_from_name} <{_from_addr}>",
             "to": [to_email],
             "subject": subject,
             "html": html_content,
@@ -223,13 +227,21 @@ async def send_email_resend(to_email: str, subject: str, html_content: str, api_
         return False
 
 
-async def send_email_smtp(to_email: str, subject: str, html_content: str) -> bool:
+async def send_email_smtp(to_email: str, subject: str, html_content: str,
+                          cfg: Optional[dict] = None) -> bool:
     """
     Send email using traditional SMTP.
     """
+    cfg = cfg or {}
+    _from_name = cfg.get("from_name") or settings.EMAIL_FROM_NAME
+    _from_addr = cfg.get("from_address") or settings.EMAIL_FROM_ADDRESS
+    _host = cfg.get("smtp_host") or settings.SMTP_HOST
+    _port = int(cfg.get("smtp_port") or settings.SMTP_PORT or 587)
+    _user = cfg.get("smtp_user") or settings.SMTP_USER
+    _pass = cfg.get("smtp_password") or settings.SMTP_PASSWORD
     try:
         message = MIMEMultipart("alternative")
-        message["From"] = f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM_ADDRESS}>"
+        message["From"] = f"{_from_name} <{_from_addr}>"
         message["To"] = to_email
         message["Subject"] = subject
 
@@ -238,16 +250,16 @@ async def send_email_smtp(to_email: str, subject: str, html_content: str) -> boo
 
         # Determine SSL/TLS based on port
         # Port 465 uses SSL, Port 587 uses STARTTLS
-        use_tls = settings.SMTP_PORT == 465
-        start_tls = settings.SMTP_PORT == 587
+        use_tls = _port == 465
+        start_tls = _port == 587
 
         # Try with increased timeout for slow connections
         await aiosmtplib.send(
             message,
-            hostname=settings.SMTP_HOST,
-            port=settings.SMTP_PORT,
-            username=settings.SMTP_USER,
-            password=settings.SMTP_PASSWORD,
+            hostname=_host,
+            port=_port,
+            username=_user,
+            password=_pass,
             use_tls=use_tls,
             start_tls=start_tls,
             timeout=30  # Increase timeout to 30 seconds
@@ -258,8 +270,8 @@ async def send_email_smtp(to_email: str, subject: str, html_content: str) -> boo
     except aiosmtplib.errors.SMTPConnectTimeoutError as e:
         print(f"❌ SMTP Connection Timeout: {e}")
         print(f"⚠️  This usually means:")
-        print(f"   1. Render is blocking outbound SMTP connections on port {settings.SMTP_PORT}")
-        print(f"   2. Your SMTP server ({settings.SMTP_HOST}) is not reachable from Render")
+        print(f"   1. Render is blocking outbound SMTP connections on port {_port}")
+        print(f"   2. Your SMTP server ({_host}) is not reachable from Render")
         print(f"   3. Firewall rules are blocking the connection")
         print(f"💡 Suggestion: Try using port 465 (SSL) instead of 587 (TLS)")
         print(f"💡 Or use a service like SendGrid, Mailgun, or AWS SES for production")
@@ -298,20 +310,29 @@ async def send_email_with_ics(to_email: str, subject: str, html_content: str,
     """Send an email that carries a calendar (.ics) attachment. Uses Resend when
     configured (base64 attachment), else SMTP with a MIME attachment, else logs.
     Best-effort: returns False on failure but never raises."""
+    # Same settings the plain sender uses, so a dashboard change applies to
+    # attachments too rather than only to ordinary mail.
+    _cfg = await _email_config()
+    _from_name = _cfg.get("from_name") or settings.EMAIL_FROM_NAME
+    _from_addr = _cfg.get("from_address") or settings.EMAIL_FROM_ADDRESS
+    _host = _cfg.get("smtp_host") or settings.SMTP_HOST
+    _port = int(_cfg.get("smtp_port") or settings.SMTP_PORT or 587)
+    _user = _cfg.get("smtp_user") or settings.SMTP_USER
+    _pass = _cfg.get("smtp_password") or settings.SMTP_PASSWORD
     import base64
-    if not settings.EMAIL_ENABLED:
+    if not _cfg["enabled"]:
         print("\n" + "=" * 60)
         print("📧 EMAIL+ICS (Development Mode - Not Actually Sent)")
         print(f"TO: {to_email}\nSUBJECT: {subject}")
         print("-" * 60 + f"\n{html_content}\n--- ICS ---\n{ics_text}")
         print("=" * 60 + "\n")
         return True
-    resend_api_key = getattr(settings, "RESEND_API_KEY", None)
+    resend_api_key = _cfg.get("resend_key") or getattr(settings, "RESEND_API_KEY", None)
     try:
         if resend_api_key and RESEND_AVAILABLE:
             resend.api_key = resend_api_key
             resend.Emails.send({
-                "from": f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM_ADDRESS}>",
+                "from": f"{_from_name} <{_from_addr}>",
                 "to": [to_email], "subject": subject, "html": html_content,
                 "attachments": [{
                     "filename": ics_filename,
@@ -325,7 +346,7 @@ async def send_email_with_ics(to_email: str, subject: str, html_content: str,
         from email.mime.base import MIMEBase
         from email import encoders as _encoders
         message = MIMEMultipart("mixed")
-        message["From"] = f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM_ADDRESS}>"
+        message["From"] = f"{_from_name} <{_from_addr}>"
         message["To"] = to_email
         message["Subject"] = subject
         message.attach(MIMEText(html_content, "html"))
@@ -334,11 +355,11 @@ async def send_email_with_ics(to_email: str, subject: str, html_content: str,
         _encoders.encode_base64(part)
         part.add_header("Content-Disposition", f'attachment; filename="{ics_filename}"')
         message.attach(part)
-        use_tls = settings.SMTP_PORT == 465
-        start_tls = settings.SMTP_PORT == 587
+        use_tls = _port == 465
+        start_tls = _port == 587
         await aiosmtplib.send(
-            message, hostname=settings.SMTP_HOST, port=settings.SMTP_PORT,
-            username=settings.SMTP_USER, password=settings.SMTP_PASSWORD,
+            message, hostname=_host, port=_port,
+            username=_user, password=_pass,
             use_tls=use_tls, start_tls=start_tls, timeout=30,
         )
         print(f"✅ Email+ICS sent via SMTP to {to_email}")
@@ -356,8 +377,17 @@ async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
     Returns False in development mode rather than True: a caller attaching a
     document needs to know whether it actually reached anyone.
     """
+    # Same settings the plain sender uses, so a dashboard change applies to
+    # attachments too rather than only to ordinary mail.
+    _cfg = await _email_config()
+    _from_name = _cfg.get("from_name") or settings.EMAIL_FROM_NAME
+    _from_addr = _cfg.get("from_address") or settings.EMAIL_FROM_ADDRESS
+    _host = _cfg.get("smtp_host") or settings.SMTP_HOST
+    _port = int(_cfg.get("smtp_port") or settings.SMTP_PORT or 587)
+    _user = _cfg.get("smtp_user") or settings.SMTP_USER
+    _pass = _cfg.get("smtp_password") or settings.SMTP_PASSWORD
     import base64
-    if not settings.EMAIL_ENABLED:
+    if not _cfg["enabled"]:
         print("=" * 60)
         print("EMAIL+PDF (Development Mode - Not Actually Sent)")
         print(f"TO: {to_email}")
@@ -365,12 +395,12 @@ async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
         print(f"ATTACHMENT: {filename} ({len(pdf_bytes)} bytes)")
         print("=" * 60)
         return False
-    resend_api_key = getattr(settings, "RESEND_API_KEY", None)
+    resend_api_key = _cfg.get("resend_key") or getattr(settings, "RESEND_API_KEY", None)
     try:
         if resend_api_key and RESEND_AVAILABLE:
             resend.api_key = resend_api_key
             resend.Emails.send({
-                "from": f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM_ADDRESS}>",
+                "from": f"{_from_name} <{_from_addr}>",
                 "to": [to_email], "subject": subject, "html": html_content,
                 "attachments": [{
                     "filename": filename,
@@ -383,7 +413,7 @@ async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
         from email.mime.base import MIMEBase
         from email import encoders as _encoders
         message = MIMEMultipart("mixed")
-        message["From"] = f"{settings.EMAIL_FROM_NAME} <{settings.EMAIL_FROM_ADDRESS}>"
+        message["From"] = f"{_from_name} <{_from_addr}>"
         message["To"] = to_email
         message["Subject"] = subject
         message.attach(MIMEText(html_content, "html"))
@@ -393,9 +423,9 @@ async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
         part.add_header("Content-Disposition", f'attachment; filename="{filename}"')
         message.attach(part)
         await aiosmtplib.send(
-            message, hostname=settings.SMTP_HOST, port=settings.SMTP_PORT,
-            username=settings.SMTP_USER, password=settings.SMTP_PASSWORD,
-            use_tls=settings.SMTP_PORT == 465, start_tls=settings.SMTP_PORT == 587, timeout=45,
+            message, hostname=_host, port=_port,
+            username=_user, password=_pass,
+            use_tls=_port == 465, start_tls=_port == 587, timeout=45,
         )
         print(f"✅ Email+PDF sent via SMTP to {to_email} ({filename})")
         return True
