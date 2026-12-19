@@ -47,6 +47,9 @@ class IntegrationSettings(Base):
     email_enabled: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
     email_from_name: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
     email_from_address: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    # Per-area sender addresses, as {"baptism": "baptism@letw.org"}. One
+    # column rather than one per area, so adding an area needs no migration.
+    email_area_addresses: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     resend_api_key: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
     smtp_host: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     smtp_port: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)

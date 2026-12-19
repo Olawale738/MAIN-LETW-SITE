@@ -3,6 +3,7 @@ Email service for sending verification and notification emails.
 Supports console logging for development, SMTP, and Resend API for production.
 """
 
+import json
 import aiosmtplib
 import html
 import logging
@@ -120,6 +121,7 @@ async def _email_config() -> dict:
         "smtp_password": (getattr(settings, "SMTP_PASSWORD", "") or "").strip(),
         "from_name": (getattr(settings, "EMAIL_FROM_NAME", "") or "Light Encounter Tabernacle").strip(),
         "from_address": (getattr(settings, "EMAIL_FROM_ADDRESS", "") or "noreply@letw.org").strip(),
+        "areas": {},
         "source": "environment",
     }
 
@@ -147,6 +149,19 @@ async def _email_config() -> dict:
             cfg["smtp_password"] = pick("smtp_password", cfg["smtp_password"])
             cfg["from_name"] = pick("email_from_name", cfg["from_name"])
             cfg["from_address"] = pick("email_from_address", cfg["from_address"])
+            raw = getattr(row, "email_area_addresses", None)
+            if raw:
+                try:
+                    parsed = json.loads(raw)
+                    if isinstance(parsed, dict):
+                        # Only well-formed addresses, so a stray value cannot
+                        # make every email in that area unsendable.
+                        cfg["areas"] = {
+                            str(k): str(v).strip() for k, v in parsed.items()
+                            if isinstance(v, str) and "@" in v and " " not in v.strip()
+                        }
+                except (ValueError, TypeError):
+                    pass
     except Exception as e:
         # The environment is a complete answer on its own, so a database that is
         # briefly unreachable must not stop mail going out.
@@ -165,7 +180,8 @@ def invalidate_email_config() -> None:
     _cfg_cache.update({"at": 0.0, "value": None})
 
 
-async def send_email(to_email: str, subject: str, html_content: str) -> bool:
+async def send_email(to_email: str, subject: str, html_content: str,
+                     area: Optional[str] = None) -> bool:
     """
     Send an email to the specified address.
     In development mode (EMAIL_ENABLED=False), logs to console instead.
@@ -176,7 +192,11 @@ async def send_email(to_email: str, subject: str, html_content: str) -> bool:
 
     Returns True if email was sent/logged successfully.
     """
+    # An area may send under its own address, so a reply reaches the office
+    # that handles it rather than a mailbox nobody opens.
     cfg = await _email_config()
+    if area and cfg.get("areas", {}).get(area):
+        cfg = {**cfg, "from_address": cfg["areas"][area]}
     if not cfg["enabled"]:
         # Development mode: log to console
         print("\n" + "=" * 60)
@@ -432,6 +452,11 @@ async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
     except Exception as e:
         print(f"❌ Failed to send email+PDF to {to_email}: {e}")
         return False
+
+
+async def send_email_area(to_email: str, subject: str, html_content: str, area: str = "marriage") -> bool:
+    """send_email for an area whose address is fixed by the sender it sits in."""
+    return await send_email(to_email, subject, html_content, area=area)
 
 
 async def send_marriage_prep_session_email(
@@ -938,7 +963,7 @@ async def send_marriage_prep_enrolled_email(
                 .replace("{partner_a}", partner_a).replace("{partner_b}", partner_b)
                 .replace("{portal_link}", portal_url)
                 .replace("{video_link}", join_url or portal_url))
-        return await send_email(to_email, subj, _render_admin_template_body(body, couple=couple_label))
+        return await send_email_area(to_email, subj, _render_admin_template_body(body, couple=couple_label))
 
     video_block = (
         f"Your private video room (use it when your pastor invites you to a call):\n"
@@ -962,7 +987,7 @@ async def send_marriage_prep_enrolled_email(
         f"We're praying for you both.\n"
         f"Light Encounter Tabernacle Worldwide"
     )
-    return await send_email(to_email, subject, _render_admin_template_body(body, couple=couple_label))
+    return await send_email_area(to_email, subject, _render_admin_template_body(body, couple=couple_label))
 
 
 async def send_marriage_prep_completion_email(
@@ -1010,7 +1035,7 @@ async def send_marriage_prep_completion_email(
             .replace("{contact_link}", contact_url)
         )
         html_body = _render_admin_template_body(body, couple=couple_label)
-        return await send_email(to_email, subject, html_body)
+        return await send_email_area(to_email, subject, html_body)
 
     # Built-in default — used when admin has NOT saved a custom template.
     subject = f"You did it, {couple_label} — Marriage Prep complete"
@@ -1036,7 +1061,7 @@ async def send_marriage_prep_completion_email(
         f"Light Encounter Tabernacle Worldwide\n"
     )
     html_body = _render_admin_template_body(body, couple=couple_label)
-    return await send_email(to_email, subject, html_body)
+    return await send_email_area(to_email, subject, html_body)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1229,6 +1254,13 @@ async def send_sanctuary_booking_decision(
 # Life events — wedding / baptism / dedication / funeral. Same 3-email shape.
 # ─────────────────────────────────────────────────────────────────────────────
 
+# Which sender address each life event belongs to. A kind absent here, and any
+# area left unset on the dashboard, falls back to the main from-address.
+_LIFE_EVENT_AREAS = {
+    "wedding": "marriage", "baptism": "baptism",
+    "dedication": "dedication", "funeral": "memorial",
+}
+
 _LIFE_EVENT_LABELS = {
     "wedding":    "wedding",
     "baptism":    "baptism",
@@ -1250,7 +1282,8 @@ async def send_life_event_received(
         body = (admin_tpl["body"]
                 .replace("{kind}", kind_label).replace("{date}", date_str)
                 .replace("{reference}", reference))
-        return await send_email(to_email, subj, _render_admin_template_body(body, name=name))
+        return await send_email(to_email, subj, _render_admin_template_body(body, name=name),
+                             area=_LIFE_EVENT_AREAS.get(kind))
 
     subject = f"We received your {kind_label} request"
     body = (
@@ -1316,7 +1349,8 @@ async def send_life_event_decision(
         body = (admin_tpl["body"]
                 .replace("{kind}", kind_label).replace("{date}", date_str)
                 .replace("{admin_note}", admin_note or ""))
-        return await send_email(to_email, subj, _render_admin_template_body(body, name=name))
+        return await send_email(to_email, subj, _render_admin_template_body(body, name=name),
+                             area=_LIFE_EVENT_AREAS.get(kind))
 
     if decision == "approved":
         subject = f"Your {kind_label} is confirmed"

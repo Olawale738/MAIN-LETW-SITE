@@ -18,6 +18,7 @@ export default function EmailSettingsPanel() {
     const [fromAddress, setFromAddress] = useState('')
     const [resendKey, setResendKey] = useState('')
     const [smtpHost, setSmtpHost] = useState('')
+    const [areas, setAreas] = useState<Record<string, string>>({})
     const [smtpPort, setSmtpPort] = useState('')
     const [smtpUser, setSmtpUser] = useState('')
     const [smtpPassword, setSmtpPassword] = useState('')
@@ -34,6 +35,7 @@ export default function EmailSettingsPanel() {
             setFromName(d.email_from_name || d.from_name || '')
             setFromAddress(d.email_from_address || d.from_address || '')
             setSmtpHost(d.smtp_host || '')
+            setAreas(Object.fromEntries((d.areas || []).map(a => [a.key, a.address || ''])))
             setSmtpPort(d.smtp_port ? String(d.smtp_port) : '')
             setSmtpUser(d.smtp_user || '')
         }).catch(e => { setData(null); setLoadError((e as Error).message || 'Could not load the email settings.') })
@@ -49,6 +51,7 @@ export default function EmailSettingsPanel() {
                 email_from_name: fromName.trim(),
                 email_from_address: fromAddress.trim(),
                 smtp_host: smtpHost.trim(),
+                area_addresses: areas,
                 smtp_port: smtpPort ? Number(smtpPort) : undefined,
                 smtp_user: smtpUser.trim(),
                 ...(resendKey.trim() ? { resend_api_key: resendKey.trim() } : {}),
@@ -150,6 +153,31 @@ export default function EmailSettingsPanel() {
 
             <details className="mt-4 pt-3 border-t border-gray-100">
                 <summary className="text-[11px] font-black uppercase tracking-widest text-[#140152] cursor-pointer">
+                    {data.areas?.length ? (
+                        <div className="mt-4 border-t border-gray-100 pt-4">
+                            <p className="text-sm font-bold text-[#140152]">Who each kind of email comes from</p>
+                            <p className="text-xs text-gray-500 mt-0.5 max-w-xl">
+                                Leave one blank and it is sent from <strong>{fromAddress || 'the address above'}</strong>.
+                                Only use a mailbox somebody reads — an address that invites a reply nobody sees is
+                                worse than a plain no-reply.
+                            </p>
+                            <div className="mt-3 space-y-2">
+                                {data.areas.map(a => (
+                                    <div key={a.key} className="flex flex-wrap items-center gap-2">
+                                        <label htmlFor={`area-${a.key}`} className="text-xs font-bold text-gray-700 w-56 shrink-0">{a.label}</label>
+                                        <input
+                                            id={`area-${a.key}`}
+                                            type="email" autoComplete="off" spellCheck={false}
+                                            placeholder={fromAddress || 'noreply@letw.org'}
+                                            value={areas[a.key] ?? ''}
+                                            onChange={e => setAreas(v => ({ ...v, [a.key]: e.target.value }))}
+                                            className="flex-1 min-w-[14rem] rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ) : null}
                     Or use your own mail server
                 </summary>
                 <div className="grid sm:grid-cols-2 gap-3 mt-3">

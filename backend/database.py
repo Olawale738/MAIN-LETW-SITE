@@ -107,6 +107,7 @@ async def init_db():
             # ── Patch missing columns on the manually-created `users` table ──
             # These columns were added to the model after the table was created by hand.
             missing_columns: list[tuple[str, str, str]] = [
+                ("integration_settings", "email_area_addresses", "TEXT"),
                 ("users",   "services",     "JSONB NOT NULL DEFAULT '[]'::jsonb"),
                 ("users",   "avatar_url",   "VARCHAR(500)"),
                 ("users",   "bio",          "TEXT"),

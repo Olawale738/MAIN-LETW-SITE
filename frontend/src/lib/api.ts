@@ -4801,11 +4801,12 @@ export interface EmailSettings {
     email_enabled: boolean | null; email_from_name: string; email_from_address: string
     smtp_host: string; smtp_port: number | null; smtp_user: string
     resend_key_set: boolean; smtp_password_set: boolean
+    areas?: { key: string; label: string; address: string }[]
 }
 
 export const integrationsApi = {
     getEmail: () => fetchApi<EmailSettings>('/integrations/admin/email'),
-    saveEmail: (b: Partial<EmailSettings> & { resend_api_key?: string; smtp_password?: string }) =>
+    saveEmail: (b: Partial<EmailSettings> & { resend_api_key?: string; smtp_password?: string; area_addresses?: Record<string, string> }) =>
         fetchApi<EmailSettings>('/integrations/admin/email', { method: 'PUT', body: JSON.stringify(b) }),
     testEmail: (to: string) =>
         fetchApi<{ ok: boolean; sent_to: string; provider: string }>('/integrations/admin/email/test', { method: 'POST', body: JSON.stringify({ to }) }),

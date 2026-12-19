@@ -12,6 +12,8 @@ import hmac
 import secrets
 from typing import Optional
 
+import json
+
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -227,6 +229,18 @@ class EmailIn(BaseModel):
     smtp_port: Optional[int] = None
     smtp_user: Optional[str] = None
     smtp_password: Optional[str] = None
+    area_addresses: Optional[dict] = None
+
+
+# The areas that write to people, and what each one is for. Anything not listed
+# sends under the main from-address.
+EMAIL_AREAS = [
+    ("marriage",   "Marriage and marriage preparation"),
+    ("baptism",    "Baptisms"),
+    ("dedication", "Child dedications"),
+    ("memorial",   "Memorials"),
+    ("theology",   "Theology school"),
+]
 
 
 @router.get("/admin/email")
@@ -250,6 +264,8 @@ async def get_email_settings(db: AsyncSession = Depends(get_db), _: User = Depen
         "smtp_user": (getattr(row, "smtp_user", None) if row else "") or "",
         "resend_key_set": bool((getattr(row, "resend_api_key", None) if row else None)),
         "smtp_password_set": bool((getattr(row, "smtp_password", None) if row else None)),
+        "areas": [{"key": k, "label": lbl, "address": (cfg.get("areas", {}) or {}).get(k, "")}
+                  for k, lbl in EMAIL_AREAS],
     }
 
 
@@ -276,6 +292,19 @@ async def set_email_settings(body: EmailIn, db: AsyncSession = Depends(get_db),
             v = v.strip()
             if v and "…" not in v:
                 setattr(row, field, v)
+    if body.area_addresses is not None:
+        valid = {k for k, _ in EMAIL_AREAS}
+        kept = {}
+        for k, v in body.area_addresses.items():
+            if k not in valid or not isinstance(v, str):
+                continue
+            v = v.strip()
+            if not v:
+                continue           # blank clears the area, back to the main address
+            if "@" not in v or " " in v:
+                raise HTTPException(400, f"{v} is not an email address.")
+            kept[k] = v
+        row.email_area_addresses = json.dumps(kept) if kept else None
     await db.commit()
     from services.email_service import invalidate_email_config
     invalidate_email_config()
