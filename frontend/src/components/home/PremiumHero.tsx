@@ -96,7 +96,7 @@ export default function PremiumHero({
         || adminVideoUrl
         || process.env.NEXT_PUBLIC_HERO_VIDEO_URL
         || DEFAULT_FALLBACK_VIDEO
-    // Whether a background video should play at all. Three reasons it should
+    // Whether a background video should play at all. Two reasons it should
     // not, each decided before a byte is fetched — the poster is a complete
     // hero on its own, so skipping the video costs the visitor nothing.
     const [videoAllowed, setVideoAllowed] = useState(true)
@@ -120,14 +120,12 @@ export default function PremiumHero({
         const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)')
         if (motion?.matches) { setVideoAllowed(false); return }
 
-        // 2. A slow or metered connection. Much of this congregation is on
-        //    mobile data, where an autoplaying background costs them money.
-        type NetInfo = { effectiveType?: string; saveData?: boolean }
+        // 2. Data Saver, which the visitor turned on themselves. A connection
+        //    that is merely slow still gets the video: browsers often misjudge
+        //    the speed, and the poster shows until the video is ready anyway.
+        type NetInfo = { saveData?: boolean }
         const net = (navigator as Navigator & { connection?: NetInfo }).connection
         if (net?.saveData) { setVideoAllowed(false); return }
-        if (net?.effectiveType && /(^|-)(2g|slow-2g)$/.test(net.effectiveType)) {
-            setVideoAllowed(false); return
-        }
 
         // Someone turning reduced motion on mid-visit should be obeyed too.
         const onChange = (e: MediaQueryListEvent) => setVideoAllowed(!e.matches)
