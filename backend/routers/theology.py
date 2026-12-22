@@ -214,7 +214,7 @@ async def apply(body: ApplyIn, db: AsyncSession = Depends(get_db)):
             f'<p>To move your application forward, please complete the application fee of '
             f'<strong>{program.currency} {float(program.tuition_amount):,.2f}</strong>. '
             f'Your admission letter is issued automatically once payment is confirmed.</p>'
-            f'<p style="font-size:12px;color:#6b7280">Light Encounter Tabernacle Worldwide</p></div>'
+            f'<p style="font-size:12px;color:#6b7280">Light Encounter Tabernacle Worldwide</p></div>', area="theology"
         )
     except Exception as e:
         print(f"[theology] ack email failed: {type(e).__name__}: {e}", flush=True)
@@ -329,7 +329,7 @@ async def _deliver_letter(db: AsyncSession, a: TheologyApplication,
     try:
         from services.email_service import send_email_with_pdf
         sent = await send_email_with_pdf(
-            a.email, f"Your admission letter — {a.admission_number}", body, pdf, filename)
+            a.email, f"Your admission letter — {a.admission_number}", body, pdf, filename, area="theology")
     except Exception as e:
         print(f"[theology] letter email failed: {type(e).__name__}: {e}", flush=True)
         sent = False
@@ -428,7 +428,7 @@ async def _send_admission_email(db: AsyncSession, a: TheologyApplication,
             f'<p style="font-size:12px;color:#6b7280">If the buttons do not work, copy this link:<br>'
             f'{u["letter_url"]}</p>'
             f'<p style="font-size:12px;color:#6b7280">Light Encounter Tabernacle Worldwide · School of Theology</p>'
-            f'</div></div>'
+            f'</div></div>', area="theology"
         )
         if ok and _email_delivery()["live"]:
             a.admission_email_sent_at = datetime.utcnow()
@@ -1366,7 +1366,7 @@ async def _provision_student(db: AsyncSession, a: TheologyApplication) -> Option
             f'<p style="font-size:12px;color:#6b7280">Never share your password. If you think your account has been '
             f'compromised, use “Forgot password” immediately or contact the school office — we can lock and restore '
             f'your account.</p>'
-            f'<p style="font-size:12px;color:#6b7280">Light Encounter Tabernacle Worldwide</p></div></div>'
+            f'<p style="font-size:12px;color:#6b7280">Light Encounter Tabernacle Worldwide</p></div></div>', area="theology"
         )
     except Exception as e:
         print(f"[theology] credentials email failed: {type(e).__name__}: {e}", flush=True)
@@ -1850,7 +1850,7 @@ async def _notify_document(db: AsyncSession, a: TheologyApplication, subject: st
             f'<p>Everything issued to you is kept in your student portal:</p>'
             f'<p><a href="{portal}" style="color:#140152;font-weight:bold">Open your student portal</a></p>'
             f'<p style="font-size:12px;color:#6b7280">Light Encounter Tabernacle Worldwide · School of Theology</p>'
-            f'</div></div>'
+            f'</div></div>', area="theology"
         )
         if ok and _email_delivery()["live"] and "student ID" in subject:
             a.student_id_email_sent_at = datetime.utcnow()
@@ -2350,7 +2350,7 @@ async def admin_reset_access(app_id: str, db: AsyncSession = Depends(get_db), _:
             f'<p>Your student account password has been reset by the school office.</p>'
             f'<p><strong>Username:</strong> {u.email}<br><strong>New temporary password:</strong> {new_password}</p>'
             f'<p>Please sign in and change it immediately. If you did not expect this, contact the school office at once.</p>'
-            f'<p style="font-size:12px;color:#6b7280">Light Encounter Tabernacle Worldwide</p></div>'
+            f'<p style="font-size:12px;color:#6b7280">Light Encounter Tabernacle Worldwide</p></div>', area="theology"
         )
     except Exception as e:
         print(f"[theology] reset email failed: {type(e).__name__}: {e}", flush=True)

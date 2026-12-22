@@ -326,7 +326,8 @@ def _build_ics(*, uid: str, start: "datetime_type", end: "datetime_type", summar
 
 
 async def send_email_with_ics(to_email: str, subject: str, html_content: str,
-                              ics_text: str, ics_filename: str = "invite.ics") -> bool:
+                              ics_text: str, ics_filename: str = "invite.ics",
+                              area: Optional[str] = None) -> bool:
     """Send an email that carries a calendar (.ics) attachment. Uses Resend when
     configured (base64 attachment), else SMTP with a MIME attachment, else logs.
     Best-effort: returns False on failure but never raises."""
@@ -334,7 +335,8 @@ async def send_email_with_ics(to_email: str, subject: str, html_content: str,
     # attachments too rather than only to ordinary mail.
     _cfg = await _email_config()
     _from_name = _cfg.get("from_name") or settings.EMAIL_FROM_NAME
-    _from_addr = _cfg.get("from_address") or settings.EMAIL_FROM_ADDRESS
+    _from_addr = ((_cfg.get("areas") or {}).get(area or "")
+                  or _cfg.get("from_address") or settings.EMAIL_FROM_ADDRESS)
     _host = _cfg.get("smtp_host") or settings.SMTP_HOST
     _port = int(_cfg.get("smtp_port") or settings.SMTP_PORT or 587)
     _user = _cfg.get("smtp_user") or settings.SMTP_USER
@@ -390,7 +392,8 @@ async def send_email_with_ics(to_email: str, subject: str, html_content: str,
 
 
 async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
-                              pdf_bytes: bytes, filename: str = "document.pdf") -> bool:
+                              pdf_bytes: bytes, filename: str = "document.pdf",
+                              area: Optional[str] = None) -> bool:
     """Send an email carrying a PDF. Resend when configured (base64 attachment),
     else SMTP with a MIME attachment, else logs. Never raises.
 
@@ -401,7 +404,8 @@ async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
     # attachments too rather than only to ordinary mail.
     _cfg = await _email_config()
     _from_name = _cfg.get("from_name") or settings.EMAIL_FROM_NAME
-    _from_addr = _cfg.get("from_address") or settings.EMAIL_FROM_ADDRESS
+    _from_addr = ((_cfg.get("areas") or {}).get(area or "")
+                  or _cfg.get("from_address") or settings.EMAIL_FROM_ADDRESS)
     _host = _cfg.get("smtp_host") or settings.SMTP_HOST
     _port = int(_cfg.get("smtp_port") or settings.SMTP_PORT or 587)
     _user = _cfg.get("smtp_user") or settings.SMTP_USER
@@ -508,7 +512,7 @@ async def send_marriage_prep_session_email(
         description=(note or "Marriage Prep pastoral session.") + join_line,
         url=join_url,
     )
-    return await send_email_with_ics(to_email, "Your Marriage Prep session is scheduled", body_html, ics, "marriage-prep-session.ics")
+    return await send_email_with_ics(to_email, "Your Marriage Prep session is scheduled", body_html, ics, "marriage-prep-session.ics", area="marriage")
 
 
 async def send_verification_email(to_email: str, name: str, token: str) -> bool:
@@ -1299,7 +1303,7 @@ async def send_life_event_received(
         f"With joy,\n"
         f"Light Encounter Tabernacle Worldwide"
     )
-    return await send_email(to_email, subject, _render_admin_template_body(body, name=name or "Friend"))
+    return await send_email(to_email, subject, _render_admin_template_body(body, name=name or "Friend"), area=_LIFE_EVENT_AREAS.get(kind))
 
 
 async def send_life_event_admin_notice(
@@ -1381,4 +1385,4 @@ async def send_life_event_decision(
             f"Grace and peace,\n"
             f"Light Encounter Tabernacle Worldwide"
         )
-    return await send_email(to_email, subject, _render_admin_template_body(body, name=name or "Friend"))
+    return await send_email(to_email, subject, _render_admin_template_body(body, name=name or "Friend"), area=_LIFE_EVENT_AREAS.get(kind))
