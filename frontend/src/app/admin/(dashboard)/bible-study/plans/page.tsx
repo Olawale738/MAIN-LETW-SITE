@@ -131,7 +131,7 @@ export default function BibleStudyPlansAdmin() {
             {/* Header */}
             <div className="mb-8">
                 <Link href="/admin">
-                    <Button variant="ghost" className="mb-4 text-[#140152] hover:text-[#f5bb00]">
+                    <Button variant="ghost" className="mb-4 text-[#140152] hover:text-gold-ink">
                         <ArrowLeft className="mr-2 w-4 h-4" />
                         Back to Admin
                     </Button>

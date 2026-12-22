@@ -606,7 +606,7 @@ export default function YouthProgramDashboard() {
                                                             {s.day}
                                                         </div>
                                                         <div className="flex-1 min-w-0">
-                                                            {s.time && <p className="text-[10px] font-bold uppercase tracking-wider text-[#f5bb00] mb-0.5">{s.time}</p>}
+                                                            {s.time && <p className="text-[10px] font-bold uppercase tracking-wider text-gold-ink mb-0.5">{s.time}</p>}
                                                             {s.title && <p className="font-bold text-[#140152] text-sm leading-tight">{s.title}</p>}
                                                             {s.description && <p className="text-xs text-gray-600 mt-1 leading-relaxed">{s.description}</p>}
                                                         </div>
@@ -934,7 +934,7 @@ export default function YouthProgramDashboard() {
                                         <Card><CardContent className="p-5"><p className="text-xs uppercase font-bold tracking-wider text-gray-500">Total recorded</p><p className="text-3xl font-black text-[#140152] mt-1">{attendanceSummary.total_recorded}</p></CardContent></Card>
                                         <Card><CardContent className="p-5"><p className="text-xs uppercase font-bold tracking-wider text-gray-500">Present</p><p className="text-3xl font-black text-emerald-500 mt-1">{attendanceSummary.present_count}</p></CardContent></Card>
                                         <Card><CardContent className="p-5"><p className="text-xs uppercase font-bold tracking-wider text-gray-500">Rate</p><p className="text-3xl font-black text-[#7c3aed] mt-1">{Math.round(attendanceSummary.rate * 100)}%</p></CardContent></Card>
-                                        <Card><CardContent className="p-5"><p className="text-xs uppercase font-bold tracking-wider text-gray-500">Streak</p><p className="text-3xl font-black text-[#f5bb00] mt-1 inline-flex items-center gap-1">{attendanceSummary.streak}<Flame className="w-6 h-6" /></p></CardContent></Card>
+                                        <Card><CardContent className="p-5"><p className="text-xs uppercase font-bold tracking-wider text-gray-500">Streak</p><p className="text-3xl font-black text-gold-ink mt-1 inline-flex items-center gap-1">{attendanceSummary.streak}<Flame className="w-6 h-6" /></p></CardContent></Card>
                                     </div>
                                     <Card>
                                         <CardHeader>

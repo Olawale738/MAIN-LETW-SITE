@@ -202,7 +202,7 @@ export default function PrayerPage() {
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[60rem] h-[60rem] bg-[#f5bb00]/5 rounded-full blur-[140px] pointer-events-none" />
           <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-14 md:mb-16 space-y-4">
-              <span className="block text-[#f5bb00] font-bold uppercase tracking-[0.35em] text-xs">
+              <span className="block text-gold-ink font-bold uppercase tracking-[0.35em] text-xs">
                 {settings.manifesto_eyebrow || 'The Heart Behind the Altar'}
               </span>
               <h2 className="text-3xl md:text-5xl font-black text-[#140152] leading-tight max-w-3xl mx-auto">
@@ -299,7 +299,7 @@ export default function PrayerPage() {
       {activeCategories.length > 0 && (
         <SectionWrapper>
           <div className="text-center mb-14 md:mb-16 space-y-4">
-            <span className="block text-[#f5bb00] font-bold uppercase tracking-[0.3em] text-xs">
+            <span className="block text-gold-ink font-bold uppercase tracking-[0.3em] text-xs">
               {settings.categories_eyebrow || 'United in Prayer'}
             </span>
             <h2 className="text-3xl md:text-5xl font-black text-[#140152] leading-tight">
@@ -413,7 +413,7 @@ export default function PrayerPage() {
         <section className="py-16 md:py-24 bg-gradient-to-b from-white to-neutral-50">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-14 md:mb-16 space-y-4">
-              <span className="block text-[#f5bb00] font-bold uppercase tracking-[0.3em] text-xs">
+              <span className="block text-gold-ink font-bold uppercase tracking-[0.3em] text-xs">
                 {settings.schedules_eyebrow || 'When We Gather'}
               </span>
               <h2 className="text-3xl md:text-5xl font-black text-[#140152] leading-tight">
@@ -465,7 +465,7 @@ export default function PrayerPage() {
                             href={schedule.meeting_link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 mt-4 text-sm font-bold text-[#140152] hover:text-[#f5bb00] transition-colors"
+                            className="inline-flex items-center gap-1.5 mt-4 text-sm font-bold text-[#140152] hover:text-gold-ink transition-colors"
                           >
                             Join the link <ExternalLink className="w-3.5 h-3.5" />
                           </a>
@@ -485,7 +485,7 @@ export default function PrayerPage() {
         <section className="py-20 md:py-28 bg-gradient-to-b from-neutral-50 to-white">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-14 md:mb-16 space-y-4">
-              <span className="block text-[#f5bb00] font-bold uppercase tracking-[0.35em] text-xs">
+              <span className="block text-gold-ink font-bold uppercase tracking-[0.35em] text-xs">
                 {settings.answered_eyebrow || 'He Is Faithful'}
               </span>
               <h2 className="text-3xl md:text-5xl font-black text-[#140152] leading-tight">
@@ -546,7 +546,7 @@ export default function PrayerPage() {
         <section className="py-20 md:py-28 bg-white">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-14 md:mb-16 space-y-4">
-              <span className="block text-[#f5bb00] font-bold uppercase tracking-[0.35em] text-xs">
+              <span className="block text-gold-ink font-bold uppercase tracking-[0.35em] text-xs">
                 {settings.wall_eyebrow || 'The Wall Is Alive'}
               </span>
               <h2 className="text-3xl md:text-5xl font-black text-[#140152] leading-tight">

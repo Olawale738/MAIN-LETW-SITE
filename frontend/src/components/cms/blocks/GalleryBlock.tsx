@@ -36,7 +36,7 @@ export default function GalleryBlock({ data }: Props) {
     const prev = () => setLightbox(c => c === null ? null : (c - 1 + images.length) % images.length)
 
     return (
-        <section className={`py-20 overflow-hidden ${sectionBg}`}>
+        <section className={`py-20 overflow-hidden ${sectionBg} cms-light`}>
             <div className="container mx-auto px-4">
                 {(title || subtitle) && (
                     <div className="text-center max-w-2xl mx-auto mb-10">

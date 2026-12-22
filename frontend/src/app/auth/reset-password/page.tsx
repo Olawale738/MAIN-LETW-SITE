@@ -164,7 +164,7 @@ function ResetPasswordContent() {
                 </form>
 
                 <p className="text-center text-sm text-gray-500 mt-8">
-                    <Link href="/auth/login" className="text-[#140152] font-semibold hover:text-[#f5bb00] transition-colors inline-flex items-center gap-1">
+                    <Link href="/auth/login" className="text-[#140152] font-semibold hover:text-gold-ink transition-colors inline-flex items-center gap-1">
                         <ArrowLeft className="w-4 h-4" />
                         Back to Login
                     </Link>

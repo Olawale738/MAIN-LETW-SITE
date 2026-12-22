@@ -196,7 +196,7 @@ export default function VolunteerPage() {
       <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{cfg.why.eyebrow}</span>
+            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{cfg.why.eyebrow}</span>
             <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-3 mb-4">{cfg.why.heading}</h2>
             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
           </div>
@@ -228,7 +228,7 @@ export default function VolunteerPage() {
       <section className="py-24 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{cfg.departments.eyebrow}</span>
+            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{cfg.departments.eyebrow}</span>
             <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-3 mb-4">{cfg.departments.heading}</h2>
             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
           </div>
@@ -263,7 +263,7 @@ export default function VolunteerPage() {
       <section id="apply" className="py-24 bg-white">
         <div className="max-w-2xl mx-auto px-4">
           <div className="text-center mb-12">
-            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{cfg.form.eyebrow}</span>
+            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{cfg.form.eyebrow}</span>
             <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-3 mb-4">{cfg.form.heading}</h2>
             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full mb-4" />
             <p className="text-gray-600 text-sm">{cfg.form.sub}</p>

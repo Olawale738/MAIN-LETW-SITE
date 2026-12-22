@@ -1,5 +1,15 @@
-@import url('https://api.fontshare.com/v2/css?f[]=satoshi@900,700,500,300,400&display=swap');
 @import "tailwindcss";
+
+/* ── Satoshi, the heading font ─────────────────────────────────────────
+   Declared here rather than through an @import of Fontshare's stylesheet:
+   the production build drops that import, so headings fell back to a
+   system font. Only the weights a page uses are downloaded, and Poppins
+   shows until they arrive.                                             */
+@font-face { font-family: 'Satoshi'; font-style: normal; font-display: swap; font-weight: 300; src: url('https://cdn.fontshare.com/wf/D7WD5OXZFWQ5T76HSPWAC7MNKAJXE2YG/LUGNSPO5YC34ABNB2O6K7AFDSOJZT56V/WNDVG7O66ENLOD43GS7FBUCC4KMT5OM2.woff2') format('woff2'); }
+@font-face { font-family: 'Satoshi'; font-style: normal; font-display: swap; font-weight: 400; src: url('https://cdn.fontshare.com/wf/TTX2Z3BF3P6Y5BQT3IV2VNOK6FL22KUT/7QYRJOI3JIMYHGY6CH7SOIFRQLZOLNJ6/KFIAZD4RUMEZIYV6FQ3T3GP5PDBDB6JY.woff2') format('woff2'); }
+@font-face { font-family: 'Satoshi'; font-style: normal; font-display: swap; font-weight: 500; src: url('https://cdn.fontshare.com/wf/P2LQKHE6KA6ZP4AAGN72KDWMHH6ZH3TA/ZC32TK2P7FPS5GFTL46EU6KQJA24ZYDB/7AHDUZ4A7LFLVFUIFSARGIWCRQJHISQP.woff2') format('woff2'); }
+@font-face { font-family: 'Satoshi'; font-style: normal; font-display: swap; font-weight: 700; src: url('https://cdn.fontshare.com/wf/LAFFD4SDUCDVQEXFPDC7C53EQ4ZELWQI/PXCT3G6LO6ICM5I3NTYENYPWJAECAWDD/GHM6WVH6MILNYOOCXHXB5GTSGNTMGXZR.woff2') format('woff2'); }
+@font-face { font-family: 'Satoshi'; font-style: normal; font-display: swap; font-weight: 900; src: url('https://cdn.fontshare.com/wf/NHPGVFYUXYXE33DZ75OIT4JFGHITX5PE/PSUTMASCDJTVPERDYJZPN23BVUFUCQIF/J64QX5IPOHK56I2KYUNBQ5M2XWZEYKYX.woff2') format('woff2'); }
 
 /* ── CMS HTML safelist ─────────────────────────────────────────────────
    Classes that only appear inside saved CMS HTML strings (content blocks
@@ -14,6 +24,9 @@
   --color-primary: #140152;
   --color-primary-foreground: #FFFFFF;
   --color-accent: #f5bb00;
+  /* Brand gold for TEXT on white or pale backgrounds. #f5bb00 is only 1.75:1
+     on white; this is 5.8:1. Keep #f5bb00 for text on navy, and for fills. */
+  --color-gold-ink: #855e00;
   --color-accent-foreground: #140152;
   --color-surface: #FFFFFF;
 
@@ -192,6 +205,34 @@ h6 {
 .bg-golden {
   background: var(--linear-golden);
 }
+
+/* ── Gold text inside CMS blocks ───────────────────────────────────────
+   Admins save #f5bb00 inside block HTML, so it cannot be fixed at source.
+   A block on a pale background sets .cms-light and its gold text darkens;
+   a navy or black panel nested inside switches back to the bright gold.  */
+/* Large headings only need 3:1, so they keep a truer gold (#a87600 is 4:1). */
+.cms-light { --cms-gold: var(--color-gold-ink); --cms-gold-heading: #a87600; }
+.cms-light :is(
+  [class*="from-[#140152]"], [class*="from-[#0d0138]"], [class*="from-black"], [class*="bg-gray-9"],
+  [class*="bg-[#140152]"]:not([class*="bg-[#140152]/"], [class*=":bg-[#140152]"]),
+  [class*="bg-black"]:not([class*="bg-black/"], [class*=":bg-black"]),
+  [style*="background:#140152" i], [style*="background: #140152" i], [style*="background-color:#140152" i], [style*="background-color: #140152" i]
+) { --cms-gold: #f5bb00; --cms-gold-heading: #f5bb00; }
+.cms-light :is(
+  .text-\[\#f5bb00\],
+  [style^="color:#f5bb00" i], [style^="color: #f5bb00" i], [style*=";color:#f5bb00" i], [style*=";color: #f5bb00" i], [style*="; color: #f5bb00" i], [style*="; color:#f5bb00" i],
+  [style^="color: rgb(245, 187, 0)"], [style*="; color: rgb(245, 187, 0)"]
+):not(svg) { color: var(--cms-gold) !important; }
+.cms-light :is(h1, h2):is(
+  .text-\[\#f5bb00\],
+  [style^="color:#f5bb00" i], [style^="color: #f5bb00" i], [style*=";color:#f5bb00" i], [style*=";color: #f5bb00" i], [style*="; color: #f5bb00" i], [style*="; color:#f5bb00" i],
+  [style^="color: rgb(245, 187, 0)"], [style*="; color: rgb(245, 187, 0)"]
+),
+.cms-light :is(h1, h2) :is(
+  .text-\[\#f5bb00\],
+  [style^="color:#f5bb00" i], [style^="color: #f5bb00" i], [style*=";color:#f5bb00" i], [style*=";color: #f5bb00" i], [style*="; color: #f5bb00" i], [style*="; color:#f5bb00" i],
+  [style^="color: rgb(245, 187, 0)"], [style*="; color: rgb(245, 187, 0)"]
+):not(svg) { color: var(--cms-gold-heading) !important; }
 
 /* Cursor pointer for all interactive elements */
 button,

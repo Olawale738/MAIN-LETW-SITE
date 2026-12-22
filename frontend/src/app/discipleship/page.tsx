@@ -164,7 +164,7 @@ export default function DiscipleshipPage() {
                 <SectionWrapper>
                     <div className="max-w-4xl mx-auto">
                         <div className="text-center mb-12">
-                            <span className="text-[#f5bb00] font-bold tracking-[0.2em] uppercase text-xs">Your Journey</span>
+                            <span className="text-gold-ink font-bold tracking-[0.2em] uppercase text-xs">Your Journey</span>
                             <h2 className="text-3xl md:text-5xl font-black text-[#140152] mt-2 mb-3">Walk the Pathway, Step by Step</h2>
                             <p className="text-gray-600 max-w-xl mx-auto">{signedIn ? 'Tick each step as you walk it. Your next step is highlighted in gold.' : 'Sign in to track your progress through each stage.'}</p>
                         </div>

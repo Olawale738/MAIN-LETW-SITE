@@ -54,7 +54,7 @@ export default function UpcomingEventsBlock({ data }: UpcomingEventsBlockProps) 
         <section className="py-24 bg-white">
             <div className="container px-4 mx-auto">
                 <div className="text-center mb-16">
-                    <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Join Us</span>
+                    <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Join Us</span>
                     <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-2">{title}</h2>
                 </div>
 
@@ -77,7 +77,7 @@ export default function UpcomingEventsBlock({ data }: UpcomingEventsBlockProps) 
                                             <span className="text-2xl font-black leading-none">{day}</span>
                                             <span className="text-[10px] font-bold uppercase">{month}</span>
                                         </div>
-                                        <span className="px-3 py-1 bg-[#f5bb00]/10 text-[#f5bb00] text-xs font-bold rounded-full uppercase tracking-wider">
+                                        <span className="px-3 py-1 bg-[#f5bb00]/10 text-gold-ink text-xs font-bold rounded-full uppercase tracking-wider">
                                             Upcoming
                                         </span>
                                     </div>

@@ -116,7 +116,7 @@ export default function IntercessorPortal() {
             <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-24 pb-8">
                 <div className="flex items-start justify-between flex-wrap gap-4 mb-6">
                     <div>
-                        <p className="text-[#f5bb00] font-bold tracking-[0.3em] text-xs uppercase mb-2 inline-flex items-center gap-2"><Sparkles className="w-3.5 h-3.5" /> Intercessor Portal</p>
+                        <p className="text-gold-ink font-bold tracking-[0.3em] text-xs uppercase mb-2 inline-flex items-center gap-2"><Sparkles className="w-3.5 h-3.5" /> Intercessor Portal</p>
                         <h1 className="text-3xl md:text-4xl font-black text-[#140152]">Welcome, {me?.display_name}</h1>
                         <p className="text-gray-600 mt-1">Standing in the gap for the body of Christ.</p>
                     </div>

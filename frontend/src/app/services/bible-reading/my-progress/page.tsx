@@ -156,7 +156,7 @@ export default function MyProgressPage() {
                 <Card className="p-8 mb-8 bg-gradient-to-br from-white to-gray-50">
                     <div className="grid md:grid-cols-3 gap-6">
                         <div className="text-center">
-                            <div className="text-5xl font-black text-[#f5bb00] mb-2">
+                            <div className="text-5xl font-black text-gold-ink mb-2">
                                 {getProgressPercentage(activeProgress)}%
                             </div>
                             <p className="text-gray-600">Complete</p>
@@ -312,7 +312,7 @@ export default function MyProgressPage() {
                                                             }}
                                                             variant="ghost"
                                                             size="sm"
-                                                            className="text-[#140152] hover:text-[#f5bb00]"
+                                                            className="text-[#140152] hover:text-gold-ink"
                                                         >
                                                             <Edit3 className="mr-2 w-4 h-4" />
                                                             {reading.userReading?.notes ? 'Edit Notes' : 'Add Notes'}

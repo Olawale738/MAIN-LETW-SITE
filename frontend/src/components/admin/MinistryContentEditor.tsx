@@ -198,7 +198,7 @@ export default function MinistryContentEditor({ ministryKey, label, livePath, de
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><Heart className="w-5 h-5 text-[#f5bb00]" /> Identity Carousel</CardTitle>
-                    <button type="button" onClick={() => setCarousel([...carousel, { value: '', label: '' }])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setCarousel([...carousel, { value: '', label: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add slide
                     </button>
                 </CardHeader>
@@ -224,7 +224,7 @@ export default function MinistryContentEditor({ ministryKey, label, livePath, de
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><Crown className="w-5 h-5 text-[#f5bb00]" /> Pillars Section</CardTitle>
-                    <button type="button" onClick={() => setPillars([...pillars, { icon: 'Heart', title: '', desc: '' }])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setPillars([...pillars, { icon: 'Heart', title: '', desc: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add pillar
                     </button>
                 </CardHeader>
@@ -257,7 +257,7 @@ export default function MinistryContentEditor({ ministryKey, label, livePath, de
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><Target className="w-5 h-5 text-[#f5bb00]" /> Programs Section</CardTitle>
-                    <button type="button" onClick={() => setPrograms([...programs, { icon: 'Heart', title: '', desc: '', badge: '', cta: 'Learn More' }])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setPrograms([...programs, { icon: 'Heart', title: '', desc: '', badge: '', cta: 'Learn More' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add program
                     </button>
                 </CardHeader>

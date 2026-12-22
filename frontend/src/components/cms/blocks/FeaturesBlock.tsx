@@ -59,7 +59,7 @@ export default function FeaturesBlock({ data }: FeaturesBlockProps) {
                     {(title || subtitle) && (
                         <div className="text-center mb-16 max-w-2xl mx-auto">
                             {subtitle && (
-                                <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-[#f5bb00] mb-3">
+                                <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-gold-ink mb-3">
                                     {subtitle}
                                 </p>
                             )}

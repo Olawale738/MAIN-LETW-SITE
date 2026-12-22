@@ -104,7 +104,7 @@ export default function TestimonyPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{content.share_eyebrow}</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{content.share_eyebrow}</span>
                             <h2 className="text-4xl md:text-5xl font-black text-[#140152]">{content.share_title}</h2>
                         </div>
                         <p className="text-lg text-[#140152]/70 leading-relaxed font-medium whitespace-pre-wrap">
@@ -153,7 +153,7 @@ export default function TestimonyPage() {
 
             <SectionWrapper background="gray">
                 <div className="text-center mb-16 space-y-4">
-                    <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{content.wall_eyebrow}</span>
+                    <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{content.wall_eyebrow}</span>
                     <h2 className="text-4xl md:text-5xl font-black text-[#140152]">{content.wall_title}</h2>
                     <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
                     <p className="text-[#140152]/70 max-w-xl mx-auto whitespace-pre-wrap">{content.wall_subtitle}</p>
@@ -175,7 +175,7 @@ export default function TestimonyPage() {
                                         </div>
                                         <div>
                                             <p className="text-[#140152] font-bold text-sm">{t.person_name}</p>
-                                            <p className="text-xs text-[#f5bb00] font-bold uppercase tracking-wider">{new Date(t.decided_on).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}{t.location ? ` · ${t.location}` : ''}</p>
+                                            <p className="text-xs text-gold-ink font-bold uppercase tracking-wider">{new Date(t.decided_on).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}{t.location ? ` · ${t.location}` : ''}</p>
                                         </div>
                                     </div>
                                 </CardContent>

@@ -152,7 +152,7 @@ export default function PrayerStatsPage() {
             <Card key={stat.id} className={!stat.is_active ? 'opacity-60' : ''}>
               <CardContent className="p-6">
                 <div className="text-center">
-                  <div className="text-4xl font-black text-[#f5bb00] mb-2">{stat.value}</div>
+                  <div className="text-4xl font-black text-gold-ink mb-2">{stat.value}</div>
                   <div className="text-sm font-semibold text-[#140152] mb-3">{stat.label}</div>
                   {!stat.is_active && (
                     <span className="px-2 py-1 bg-gray-200 text-gray-600 text-xs rounded-full">

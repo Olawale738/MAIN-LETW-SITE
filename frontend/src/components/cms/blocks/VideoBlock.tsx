@@ -58,7 +58,7 @@ export default function VideoBlock({ data }: Props) {
     const aspectPad = aspect === '4:3' ? '75%' : aspect === '1:1' ? '100%' : '56.25%'
 
     return (
-        <section className={`py-20 ${sectionBg}`}>
+        <section className={`py-20 ${sectionBg} cms-light`}>
             <div className="container mx-auto px-4">
                 {(title || subtitle) && (
                     <div className="text-center max-w-2xl mx-auto mb-10">

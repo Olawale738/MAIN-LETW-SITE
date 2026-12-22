@@ -335,7 +335,7 @@ export default function ChildrenMinistryPage() {
       <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Every Stage Matters</span>
+            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Every Stage Matters</span>
             <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-3 mb-4">Age-Group Classes</h2>
             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
           </div>
@@ -365,7 +365,7 @@ export default function ChildrenMinistryPage() {
       <section id="programs" className="py-24 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Grow. Play. Worship.</span>
+            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Grow. Play. Worship.</span>
             <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-3 mb-4">Our Programs</h2>
             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
           </div>
@@ -471,7 +471,7 @@ export default function ChildrenMinistryPage() {
       <section id="register" className="py-24 bg-white">
         <div className="max-w-2xl mx-auto px-4">
           <div className="text-center mb-12">
-            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Join the Family</span>
+            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Join the Family</span>
             <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-3 mb-4">Enrol Your Child</h2>
             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full mb-4" />
             <p className="text-gray-600">Fill in the form below and our team will reach out to complete your child&apos;s enrolment.</p>

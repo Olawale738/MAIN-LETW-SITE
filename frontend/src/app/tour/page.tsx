@@ -388,7 +388,7 @@ export default function VirtualTourPage() {
             {/* Below-the-fold: CTAs and stops list */}
             <section className="relative bg-white py-20 px-6">
                 <div className="max-w-5xl mx-auto text-center mb-12">
-                    <p className="text-[#f5bb00] font-bold tracking-[0.3em] text-[10px] uppercase mb-3">Visit in person</p>
+                    <p className="text-gold-ink font-bold tracking-[0.3em] text-[10px] uppercase mb-3">Visit in person</p>
                     <h2 className="font-serif text-3xl md:text-5xl font-black text-[#140152]">Come see what you just toured</h2>
                     <p className="font-sans text-[#140152]/70 mt-4 max-w-2xl mx-auto">Sunday at 9:00 AM. Wednesday at 6:00 PM. We saved a seat for you.</p>
                     <div className="mt-7 flex justify-center gap-3 flex-wrap">

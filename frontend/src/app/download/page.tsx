@@ -138,7 +138,7 @@ function ResourceCard({ r }: { r: DownloadResource }) {
                         {cat.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-[10px] font-black uppercase tracking-[0.25em] text-[#f5bb00]">{r.category}</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.25em] text-gold-ink">{r.category}</p>
                         <h3 className="font-black text-[#140152] text-lg leading-tight truncate">{r.title}</h3>
                     </div>
                 </div>

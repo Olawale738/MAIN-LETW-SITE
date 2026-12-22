@@ -89,7 +89,7 @@ export default function VoicePage() {
             <PageCmsOverlay slug="voice" position="top" />
 
             <section className="max-w-4xl mx-auto px-6 pt-24 pb-12 text-center">
-                <p className="text-[#f5bb00] font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
+                <p className="text-gold-ink font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5" /> Voice & Smart Speakers
                 </p>
                 <h1 className="font-serif text-4xl md:text-6xl font-black text-[#140152] leading-tight">
@@ -148,7 +148,7 @@ export default function VoicePage() {
             {/* Smart speaker setup */}
             <section className="max-w-4xl mx-auto px-6 py-12">
                 <div className="text-center mb-8">
-                    <p className="text-[#f5bb00] font-bold tracking-[0.3em] text-[10px] uppercase">Voice assistants</p>
+                    <p className="text-gold-ink font-bold tracking-[0.3em] text-[10px] uppercase">Voice assistants</p>
                     <h2 className="font-serif text-3xl md:text-4xl font-black text-[#140152] mt-2">Try these commands</h2>
                     <p className="text-[#140152]/70 mt-2 text-sm">Skills/Actions are rolling out region by region. Tap to copy any phrase.</p>
                 </div>
@@ -174,7 +174,7 @@ export default function VoicePage() {
             {/* Where you can listen */}
             <section className="max-w-4xl mx-auto px-6 py-12">
                 <div className="text-center mb-8">
-                    <p className="text-[#f5bb00] font-bold tracking-[0.3em] text-[10px] uppercase">Listen everywhere</p>
+                    <p className="text-gold-ink font-bold tracking-[0.3em] text-[10px] uppercase">Listen everywhere</p>
                     <h2 className="font-serif text-3xl md:text-4xl font-black text-[#140152] mt-2">All the places</h2>
                 </div>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">

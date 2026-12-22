@@ -96,7 +96,7 @@ export default function CoupleJourneyPage() {
             {/* Header */}
             <section className="relative overflow-hidden pt-24 pb-10 px-4 text-center">
                 <div className="absolute -top-32 right-0 w-[420px] h-[420px] rounded-full bg-rose-300/20 blur-[110px] pointer-events-none" />
-                <p className="inline-flex items-center gap-2 text-[#f5bb00] font-bold tracking-[0.4em] text-xs uppercase mb-3">
+                <p className="inline-flex items-center gap-2 text-gold-ink font-bold tracking-[0.4em] text-xs uppercase mb-3">
                     <Sparkles className="w-3.5 h-3.5" /> Your journey
                 </p>
                 <h1 className="font-serif text-4xl md:text-5xl font-black text-[#140152]">

@@ -205,7 +205,7 @@ export default function YouthProgramDetailPage() {
                 <section className="py-20 md:py-28 bg-gradient-to-b from-white to-neutral-50">
                     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center mb-14 md:mb-16 space-y-4">
-                            <span className="block text-[#f5bb00] font-bold uppercase tracking-[0.35em] text-xs">What You&apos;ll Do</span>
+                            <span className="block text-gold-ink font-bold uppercase tracking-[0.35em] text-xs">What You&apos;ll Do</span>
                             <h2 className="text-3xl md:text-5xl font-black text-[#140152] leading-tight">Inside the program</h2>
                             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
                         </div>
@@ -314,7 +314,7 @@ export default function YouthProgramDetailPage() {
                 <section className="py-20 md:py-28 bg-white">
                     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                         <div className="text-center mb-14 space-y-4">
-                            <span className="block text-[#f5bb00] font-bold uppercase tracking-[0.35em] text-xs">When You&apos;re Done</span>
+                            <span className="block text-gold-ink font-bold uppercase tracking-[0.35em] text-xs">When You&apos;re Done</span>
                             <h2 className="text-3xl md:text-5xl font-black text-[#140152] leading-tight">You&apos;ll walk away with</h2>
                             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
                         </div>
@@ -324,7 +324,7 @@ export default function YouthProgramDetailPage() {
                                     key={i}
                                     className="relative rounded-3xl bg-gradient-to-br from-white via-white to-[#fbf5e6] border border-gray-100 shadow-md p-7 hover:shadow-xl transition-all"
                                 >
-                                    <div className="text-3xl font-black text-[#f5bb00] mb-3">{String(i + 1).padStart(2, '0')}</div>
+                                    <div className="text-3xl font-black text-gold-ink mb-3">{String(i + 1).padStart(2, '0')}</div>
                                     <p className="text-gray-700 leading-relaxed">{o}</p>
                                 </div>
                             ))}
@@ -346,7 +346,7 @@ export default function YouthProgramDetailPage() {
                                 </div>
                             )}
                             <div className="text-center md:text-left">
-                                <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-[#f5bb00] mb-2">Program Lead</p>
+                                <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-gold-ink mb-2">Program Lead</p>
                                 <h3 className="text-2xl font-black text-[#140152] leading-tight mb-1">{program.leader_name || 'Youth Director'}</h3>
                                 {program.leader_role && <p className="text-sm font-bold text-[#7c3aed] mb-3">{program.leader_role}</p>}
                                 {program.leader_bio && <p className="text-gray-600 leading-relaxed">{program.leader_bio}</p>}

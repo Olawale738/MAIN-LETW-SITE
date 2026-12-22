@@ -80,7 +80,7 @@ export default function ServicesPage() {
       {/* OUR SERVICES */}
       <SectionWrapper id="main-services">
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Worship & Word</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Worship & Word</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Our Main Services</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
         </div>
@@ -112,7 +112,7 @@ export default function ServicesPage() {
       {/* DISCIPLESHIP SERVICES */}
       <SectionWrapper background="gray">
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Growth & Faith</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Growth & Faith</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Discipleship Services</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
         </div>
@@ -144,7 +144,7 @@ export default function ServicesPage() {
       {/* OUTREACH & CHARITY */}
       <SectionWrapper>
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Love in Action</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Love in Action</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Outreach & Charity</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
         </div>
@@ -176,7 +176,7 @@ export default function ServicesPage() {
       {/* TESTIMONIES */}
       <SectionWrapper background="gray">
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">God's Goodness</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">God's Goodness</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Testimonies</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
         </div>
@@ -212,7 +212,7 @@ export default function ServicesPage() {
       {/* YOUTH EMPOWERMENT */}
       <SectionWrapper background="gray">
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Future Leaders</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Future Leaders</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Youth Empowerment</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
         </div>
@@ -244,7 +244,7 @@ export default function ServicesPage() {
       {/* MINISTRY & SUPPORT */}
       <SectionWrapper>
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Ministry & Support</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Ministry & Support</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Specialized Ministry</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
         </div>
@@ -269,7 +269,7 @@ export default function ServicesPage() {
       {/* CHILDREN & VOLUNTEER */}
       <SectionWrapper background="gray">
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Family & Service</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Family & Service</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Children & Volunteer</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
         </div>
@@ -296,7 +296,7 @@ export default function ServicesPage() {
         <SectionWrapper>
           <div className="flex flex-col md:flex-row justify-between items-end mb-12">
             <div>
-              <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Media</span>
+              <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Media</span>
               <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-2">Recent Sermons</h2>
             </div>
             <PremiumButton href="/sermons" className="mt-4 md:mt-0">View All Sermons</PremiumButton>
@@ -329,7 +329,7 @@ export default function ServicesPage() {
                     )}
                   </div>
                   <CardContent className="p-6">
-                    <span className="text-xs font-bold text-[#f5bb00] uppercase tracking-wider mb-2 block">
+                    <span className="text-xs font-bold text-gold-ink uppercase tracking-wider mb-2 block">
                       {sermon.series || "Message"}
                     </span>
                     <h3 className="text-xl font-bold text-[#140152] mb-2 line-clamp-2">{sermon.title}</h3>

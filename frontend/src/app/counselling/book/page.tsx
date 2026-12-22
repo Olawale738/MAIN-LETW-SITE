@@ -72,7 +72,7 @@ export default function BookCounsellingPage() {
     return (
         <main className="min-h-screen bg-[#fbf5e6]">
             <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-24 pb-12 text-center">
-                <p className="text-[#f5bb00] font-bold tracking-[0.3em] text-xs uppercase mb-3">Pastoral Care</p>
+                <p className="text-gold-ink font-bold tracking-[0.3em] text-xs uppercase mb-3">Pastoral Care</p>
                 <h1 className="text-4xl md:text-5xl font-black text-[#140152] leading-tight">Book a private session.</h1>
                 <p className="text-gray-600 mt-4 max-w-xl mx-auto">Confidential. Compassionate. With a pastor who'll meet you where you are.</p>
             </section>

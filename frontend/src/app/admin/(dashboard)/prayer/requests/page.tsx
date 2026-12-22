@@ -223,7 +223,7 @@ export default function PrayerRequestsPage() {
 
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Prayer Count</label>
-                    <p className="text-2xl font-black text-[#f5bb00]">{selectedRequest.prayer_count}</p>
+                    <p className="text-2xl font-black text-gold-ink">{selectedRequest.prayer_count}</p>
                   </div>
                 </div>
 

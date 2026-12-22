@@ -175,7 +175,7 @@ export default function PrayerSchedulesPage() {
                         </span>
                       )}
                     </div>
-                    <p className="text-[#f5bb00] font-semibold mb-2">{schedule.time_description}</p>
+                    <p className="text-gold-ink font-semibold mb-2">{schedule.time_description}</p>
                     <p className="text-gray-600 mb-3">{schedule.description}</p>
                     <div className="flex items-center gap-4 text-sm text-gray-500">
                       <span>Icon: {schedule.icon || 'Clock'}</span>

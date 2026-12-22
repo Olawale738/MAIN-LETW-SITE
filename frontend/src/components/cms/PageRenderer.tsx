@@ -22,6 +22,28 @@ import ScriptureMarqueeBlock from './blocks/ScriptureMarqueeBlock';
 import TimelineBlock from './blocks/TimelineBlock';
 import FounderCardBlock from './blocks/FounderCardBlock';
 
+/**
+ * Saved text sometimes carries HTML entities ("Ministries &amp; Pathways").
+ * Blocks print most fields as plain text, so visitors saw the code itself.
+ * &lt; and &gt; are left alone on purpose: some titles are rendered as HTML,
+ * and decoding those could turn harmless text into live markup.
+ */
+function decodeEntities<T>(value: T): T {
+    if (typeof value === 'string') {
+        if (value.includes('<')) return value; // real HTML: the browser decodes it
+        return value
+            .replace(/&nbsp;/g, ' ')
+            .replace(/&(#39|apos|rsquo);/g, "'")
+            .replace(/&quot;/g, '"')
+            .replace(/&amp;/g, '&') as T & string;
+    }
+    if (Array.isArray(value)) return value.map(decodeEntities) as T & unknown[];
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, decodeEntities(v)])) as T;
+    }
+    return value;
+}
+
 interface PageRendererProps {
     blocks: Block[];
 }
@@ -90,7 +112,7 @@ export default function PageRenderer({ blocks }: PageRendererProps) {
                     if (allText.includes('encounter the light') || allText.includes('plan to become our member')) return null;
                 }
 
-                return <Component key={block.id} data={block.data} />;
+                return <Component key={block.id} data={decodeEntities(block.data)} />;
             })}
         </div>
     );

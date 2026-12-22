@@ -113,7 +113,7 @@ export default function GrowPage() {
 
             {/* Hero */}
             <section className="max-w-4xl mx-auto px-6 pt-24 pb-8 text-center">
-                <p className="text-[#f5bb00] font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
+                <p className="text-gold-ink font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5" /> Spiritual Growth
                 </p>
                 <h1 className="font-serif text-4xl md:text-6xl font-black text-[#140152] leading-tight">

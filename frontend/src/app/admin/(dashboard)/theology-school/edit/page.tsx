@@ -342,7 +342,7 @@ export default function TheologyContentEditorPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><BarChart3 className="w-5 h-5 text-[#f5bb00]" /> Stats Band ({stats.length})</CardTitle>
-                    <button type="button" onClick={() => setStats([...stats, { value: '', label: '' }])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setStats([...stats, { value: '', label: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add stat
                     </button>
                 </CardHeader>
@@ -367,7 +367,7 @@ export default function TheologyContentEditorPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><Sparkles className="w-5 h-5 text-[#f5bb00]" /> Identity Carousel ({carousel.length})</CardTitle>
-                    <button type="button" onClick={() => setCarousel([...carousel, { value: '', label: '' }])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setCarousel([...carousel, { value: '', label: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add slide
                     </button>
                 </CardHeader>
@@ -393,7 +393,7 @@ export default function TheologyContentEditorPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><Crown className="w-5 h-5 text-[#f5bb00]" /> Pillars ({pillars.length})</CardTitle>
-                    <button type="button" onClick={() => setPillars([...pillars, { id: String(pillars.length + 1).padStart(2, '0'), icon: 'BookOpen', title: '', desc: '' }])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setPillars([...pillars, { id: String(pillars.length + 1).padStart(2, '0'), icon: 'BookOpen', title: '', desc: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add pillar
                     </button>
                 </CardHeader>
@@ -451,7 +451,7 @@ export default function TheologyContentEditorPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><Calendar className="w-5 h-5 text-[#f5bb00]" /> Journey Steps ({journey.length})</CardTitle>
-                    <button type="button" onClick={() => setJourney([...journey, { step: String(journey.length + 1), title: '', desc: '' }])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setJourney([...journey, { step: String(journey.length + 1), title: '', desc: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add step
                     </button>
                 </CardHeader>
@@ -480,7 +480,7 @@ export default function TheologyContentEditorPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#f5bb00]" /> Gains ({gains.length})</CardTitle>
-                    <button type="button" onClick={() => setGains([...gains, ''])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setGains([...gains, ''])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add gain
                     </button>
                 </CardHeader>
@@ -493,7 +493,7 @@ export default function TheologyContentEditorPage() {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="flex items-center gap-2"><ImageIcon className="w-5 h-5 text-[#f5bb00]" /> Image Carousel ({images.length})</CardTitle>
-                    <button type="button" onClick={() => setImages([...images, { src: '', alt: '' }])} className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => setImages([...images, { src: '', alt: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
                         <Plus className="w-4 h-4" /> Add image
                     </button>
                 </CardHeader>
@@ -565,7 +565,7 @@ export default function TheologyContentEditorPage() {
                             }])
                             setExpandedProgram(programs.length)
                         }}
-                        className="text-sm font-bold text-[#140152] hover:text-[#f5bb00] inline-flex items-center gap-1"
+                        className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1"
                     >
                         <Plus className="w-4 h-4" /> Add program
                     </button>

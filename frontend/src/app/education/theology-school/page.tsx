@@ -485,7 +485,7 @@ export default function TheologySchoolPage() {
                             >
                                 <div className="flex items-center gap-3">
                                     <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center font-black"
-                                        style={{ color: activeLevel === p.level ? 'white' : p.accent }}>
+                                        style={{ color: activeLevel === p.level ? 'white' : (String(p.accent || '').toLowerCase() === '#f5bb00' ? 'var(--color-gold-ink)' : p.accent) }}>
                                         L{p.level}
                                     </div>
                                     <div>

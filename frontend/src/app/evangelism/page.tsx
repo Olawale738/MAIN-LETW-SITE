@@ -42,7 +42,7 @@ function GetInvolvedForm() {
                 <p className="text-gray-600 max-w-md mx-auto">
                     Thank you for your heart to serve. Our evangelism coordinator will reach out to you soon. God bless you!
                 </p>
-                <p className="mt-4 text-[#f5bb00] font-bold italic text-sm">
+                <p className="mt-4 text-gold-ink font-bold italic text-sm">
                     "The harvest is plentiful but the workers are few." — Matthew 9:37
                 </p>
             </div>
@@ -218,7 +218,7 @@ export default function EvangelismPage() {
             {/* ── Quick action strip ── */}
             <section className="py-14 bg-gray-50 border-y border-gray-100">
                 <div className="max-w-5xl mx-auto px-4">
-                    <p className="text-center text-xs text-[#f5bb00] font-bold uppercase tracking-[0.25em] mb-8">Get Involved Today</p>
+                    <p className="text-center text-xs text-gold-ink font-bold uppercase tracking-[0.25em] mb-8">Get Involved Today</p>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         {QUICK_LINKS.map(({ icon: Icon, label, href, color }) => (
                             <Link key={label} href={href}
@@ -238,7 +238,7 @@ export default function EvangelismPage() {
             <section id="how-to-share" className="py-20 bg-white">
                 <div className="max-w-3xl mx-auto px-4 space-y-8">
                     <div className="text-center">
-                        <p className="text-[#f5bb00] font-bold uppercase tracking-[0.25em] text-xs mb-3">Tools For You</p>
+                        <p className="text-gold-ink font-bold uppercase tracking-[0.25em] text-xs mb-3">Tools For You</p>
                         <h2 className="text-3xl md:text-4xl font-black text-[#140152] mb-2">Share The Gospel Today</h2>
                         <p className="text-gray-500">Everything you need to lead someone to Christ — available to everyone, no account needed.</p>
                         <div className="w-16 h-1 bg-[#f5bb00] mx-auto rounded-full mt-4" />
@@ -285,7 +285,7 @@ export default function EvangelismPage() {
             <section id="get-involved" className="py-20 bg-gray-50">
                 <div className="max-w-2xl mx-auto px-4">
                     <div className="text-center mb-10">
-                        <p className="text-[#f5bb00] font-bold uppercase tracking-[0.25em] text-xs mb-3">No Account Needed</p>
+                        <p className="text-gold-ink font-bold uppercase tracking-[0.25em] text-xs mb-3">No Account Needed</p>
                         <h2 className="text-3xl md:text-4xl font-black text-[#140152] mb-3">Join Our Outreach Team</h2>
                         <p className="text-gray-500 text-sm max-w-lg mx-auto">
                             You don't need to be a theologian. You need a willing heart. Fill in your details and we'll connect you with the right outreach activity for you.

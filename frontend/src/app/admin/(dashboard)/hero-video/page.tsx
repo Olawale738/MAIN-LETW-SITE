@@ -214,7 +214,7 @@ export default function AdminHeroVideoPage() {
                     <Field label="Service time strip (above the buttons)" value={s.service_time} onChange={v => setS({ ...s, service_time: v })} />
 
                     <div className="border-t border-gray-100 pt-3 mt-1">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f5bb00] mb-2">Primary button (gold)</p>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-ink mb-2">Primary button (gold)</p>
                         <div className="grid md:grid-cols-2 gap-3">
                             <Field label="Label" value={s.cta1_label} onChange={v => setS({ ...s, cta1_label: v })} />
                             <Field label="Link / URL" value={s.cta1_href} onChange={v => setS({ ...s, cta1_href: v })} />

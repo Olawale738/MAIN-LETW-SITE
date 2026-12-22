@@ -103,7 +103,7 @@ export default function JoinPage() {
 
       <SectionWrapper>
         <div className="text-center mb-16 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Belong</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Belong</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Why Become a Member?</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
         </div>
@@ -149,7 +149,7 @@ export default function JoinPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
           <div className="space-y-8">
             <div className="space-y-4">
-              <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Next Steps</span>
+              <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Next Steps</span>
               <h2 className="text-3xl md:text-4xl font-black text-[#140152]">One Family, Many Parts</h2>
             </div>
             <p className="text-lg text-gray-600 leading-relaxed">

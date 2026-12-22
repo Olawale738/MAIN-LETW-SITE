@@ -43,7 +43,7 @@ export default function PrayerRequestPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
           <div className="space-y-8 order-2 lg:order-1">
             <div className="space-y-4 text-center lg:text-left">
-              <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Intercession</span>
+              <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Intercession</span>
               <h2 className="text-4xl md:text-5xl font-black text-[#140152]">How Can We Pray?</h2>
             </div>
             <p className="text-lg text-[#140152]/70 leading-relaxed font-medium text-center lg:text-left">

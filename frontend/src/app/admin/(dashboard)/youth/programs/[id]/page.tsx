@@ -281,7 +281,7 @@ export default function YouthProgramEditor() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <CardTitle className="flex items-center gap-2"><Target className="w-5 h-5 text-[#f5bb00]" /> What You&apos;ll Do</CardTitle>
-                        <button type="button" onClick={() => setWhatYoullDo([...whatYoullDo, { title: '', description: '', icon: 'Sparkles' }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-[#f5bb00]">
+                        <button type="button" onClick={() => setWhatYoullDo([...whatYoullDo, { title: '', description: '', icon: 'Sparkles' }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-gold-ink">
                             <Plus className="w-4 h-4" /> Add item
                         </button>
                     </CardHeader>
@@ -330,7 +330,7 @@ export default function YouthProgramEditor() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <CardTitle className="flex items-center gap-2"><Calendar className="w-5 h-5 text-[#f5bb00]" /> When We Meet</CardTitle>
-                        <button type="button" onClick={() => setSchedule([...schedule, { day: '', time: '', title: '', description: '' }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-[#f5bb00]">
+                        <button type="button" onClick={() => setSchedule([...schedule, { day: '', time: '', title: '', description: '' }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-gold-ink">
                             <Plus className="w-4 h-4" /> Add row
                         </button>
                     </CardHeader>
@@ -359,7 +359,7 @@ export default function YouthProgramEditor() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <CardTitle className="flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#f5bb00]" /> Resources (member dashboard)</CardTitle>
-                        <button type="button" onClick={() => setResources([...resources, { title: '', url: '', type: 'link' }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-[#f5bb00]">
+                        <button type="button" onClick={() => setResources([...resources, { title: '', url: '', type: 'link' }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-gold-ink">
                             <Plus className="w-4 h-4" /> Add resource
                         </button>
                     </CardHeader>
@@ -392,7 +392,7 @@ export default function YouthProgramEditor() {
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <CardTitle className="flex items-center gap-2"><Megaphone className="w-5 h-5 text-[#f5bb00]" /> Announcements (member dashboard)</CardTitle>
-                        <button type="button" onClick={() => setAnnouncements([...announcements, { title: '', body: '', date: new Date().toISOString().slice(0, 10), urgent: false }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-[#f5bb00]">
+                        <button type="button" onClick={() => setAnnouncements([...announcements, { title: '', body: '', date: new Date().toISOString().slice(0, 10), urgent: false }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-gold-ink">
                             <Plus className="w-4 h-4" /> Post announcement
                         </button>
                     </CardHeader>

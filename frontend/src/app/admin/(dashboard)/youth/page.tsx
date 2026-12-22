@@ -102,7 +102,7 @@ export default function AdminYouthOverviewPage() {
                 <Card className="border-l-4 border-l-[#f5bb00]">
                     <CardContent className="p-4">
                         <p className="text-xs uppercase font-bold tracking-wider text-gray-500">Coordinators</p>
-                        <p className="text-3xl font-black text-[#f5bb00] mt-1">{totalCoordinators}</p>
+                        <p className="text-3xl font-black text-gold-ink mt-1">{totalCoordinators}</p>
                         <p className="text-xs text-gray-500 mt-0.5">unique people assigned</p>
                     </CardContent>
                 </Card>

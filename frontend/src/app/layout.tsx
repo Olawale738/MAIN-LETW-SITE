@@ -44,8 +44,8 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="scroll-smooth">
-      <body className={`${poppins.variable} ${playfair.variable} font-sans antialiased animate-page-load`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${playfair.variable} scroll-smooth`}>
+      <body className="font-sans antialiased animate-page-load" suppressHydrationWarning>
         <BrandingApplier />
         <I18nProvider>
           <ConditionalLayout>

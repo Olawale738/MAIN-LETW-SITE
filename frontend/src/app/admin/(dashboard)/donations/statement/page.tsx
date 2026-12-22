@@ -51,7 +51,7 @@ function StatementInner() {
             <div id="stmt-print" className="bg-white border border-gray-200 rounded-2xl p-8 sm:p-10 shadow-sm print:shadow-none print:border-0">
                 <div className="flex items-start justify-between border-b-2 border-[#140152] pb-4 mb-6">
                     <div>
-                        <p className="inline-flex items-center gap-2 text-[#f5bb00] font-black text-xs uppercase tracking-widest"><HandHeart className="w-4 h-4" /> Light Encounter Tabernacle Worldwide</p>
+                        <p className="inline-flex items-center gap-2 text-gold-ink font-black text-xs uppercase tracking-widest"><HandHeart className="w-4 h-4" /> Light Encounter Tabernacle Worldwide</p>
                         <h1 className="text-2xl font-black text-[#140152] mt-1">Annual Giving Statement</h1>
                         <p className="text-sm text-gray-500">For the year {data.year}</p>
                     </div>

@@ -50,7 +50,7 @@ export default function WorldwideReach() {
         <section className="relative bg-white py-20 md:py-28 px-4 overflow-hidden">
             {/* Header */}
             <div className="max-w-4xl mx-auto text-center mb-12">
-                <p className="text-[#f5bb00] font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
+                <p className="text-gold-ink font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
                     <Globe2 className="w-3.5 h-3.5" /> Worldwide Reach
                 </p>
                 <h2 className="font-serif text-4xl md:text-6xl font-black text-[#140152] leading-tight">
@@ -123,7 +123,7 @@ export default function WorldwideReach() {
                                         <MapPin className="w-5 h-5" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                        <p className="text-[9px] uppercase tracking-[0.3em] font-black text-[#f5bb00]">{KIND_STYLES[active.kind].label}</p>
+                                        <p className="text-[9px] uppercase tracking-[0.3em] font-black text-gold-ink">{KIND_STYLES[active.kind].label}</p>
                                         <p className="font-serif font-black text-[#140152] text-lg leading-tight">{active.name}</p>
                                         <p className="text-xs text-[#140152]/70 mt-0.5">
                                             {active.city ? `${active.city}, ` : ''}{active.country_name} <span className="text-[#140152]/40 ml-1">· {active.continent}</span>
@@ -162,7 +162,7 @@ export default function WorldwideReach() {
                     {visible.slice(0, 20).map(l => (
                         <button key={l.id} onClick={() => setActive(l)}
                             className="text-left p-3 bg-white border border-gray-100 rounded-xl hover:border-[#140152]/30 hover:shadow-md transition-all">
-                            <p className="text-[10px] font-black uppercase tracking-wider text-[#f5bb00]">{KIND_STYLES[l.kind].label}</p>
+                            <p className="text-[10px] font-black uppercase tracking-wider text-gold-ink">{KIND_STYLES[l.kind].label}</p>
                             <p className="font-bold text-[#140152] text-sm truncate">{l.name}</p>
                             <p className="text-[11px] text-gray-500 truncate inline-flex items-center gap-1"><MapPin className="w-3 h-3" /> {l.city || l.country_name}</p>
                         </button>

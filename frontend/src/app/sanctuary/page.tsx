@@ -43,7 +43,7 @@ export default function SanctuaryPage() {
                 <div className="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-[#f5bb00]/15 blur-[120px] pointer-events-none" />
                 <div className="absolute -bottom-40 left-0 w-[500px] h-[500px] rounded-full bg-[#140152]/10 blur-[120px] pointer-events-none" />
                 <div className="relative max-w-3xl mx-auto text-center">
-                    <p className="inline-flex items-center gap-2 text-[#f5bb00] font-bold tracking-[0.4em] text-xs uppercase mb-4">
+                    <p className="inline-flex items-center gap-2 text-gold-ink font-bold tracking-[0.4em] text-xs uppercase mb-4">
                         <Sparkles className="w-3.5 h-3.5" /> {copy.eyebrow}
                     </p>
                     <h1 className="text-4xl md:text-6xl font-black text-[#140152] leading-[1.05] tracking-tight">
@@ -169,7 +169,7 @@ function BookingModal({ room, onClose }: { room: SanctuaryRoom; onClose: () => v
             <div onClick={e => e.stopPropagation()} className="bg-white rounded-3xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
                 <div className="p-6 border-b border-gray-100 flex items-start justify-between">
                     <div>
-                        <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-[#f5bb00]">Booking request</p>
+                        <p className="text-[10px] uppercase tracking-[0.3em] font-bold text-gold-ink">Booking request</p>
                         <h3 className="font-black text-[#140152] text-xl mt-1">{room.name}</h3>
                     </div>
                     <button onClick={onClose} className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-lg"><X className="w-5 h-5" /></button>
@@ -210,7 +210,7 @@ function BookingModal({ room, onClose }: { room: SanctuaryRoom; onClose: () => v
                         )}
 
                         <div className="mt-5 bg-gray-50 border border-gray-100 rounded-2xl p-4 text-left">
-                            <p className="text-[10px] font-black uppercase tracking-widest text-[#f5bb00] mb-2">What happens next</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-gold-ink mb-2">What happens next</p>
                             <ol className="text-xs text-gray-700 space-y-1.5 list-decimal ml-4">
                                 <li>A coordinator checks {room.name}&apos;s calendar against your window.</li>
                                 <li>You&apos;ll get an <strong>approval or decline</strong> email within 48 hours.</li>

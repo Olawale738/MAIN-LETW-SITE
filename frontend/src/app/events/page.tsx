@@ -52,7 +52,7 @@ export default function EventsPage() {
 
             <SectionWrapper>
                 <div className="text-center mb-16 space-y-4">
-                    <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Mark Your Calendar</span>
+                    <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Mark Your Calendar</span>
                     <h2 className="text-4xl md:text-5xl font-black text-[#140152]">What's Happening</h2>
                     <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
                 </div>
@@ -162,10 +162,10 @@ function EventCard({ event, getDay, getMonth }: { event: Event; getDay: (s: stri
                 </div>
                 <div className="sm:w-3/5 p-8 flex flex-col justify-between">
                     <div>
-                        <span className="inline-block px-3 py-1 rounded-full bg-[#f5bb00]/10 text-[#f5bb00] text-xs font-bold uppercase tracking-wider mb-4">
+                        <span className="inline-block px-3 py-1 rounded-full bg-[#f5bb00]/10 text-gold-ink text-xs font-bold uppercase tracking-wider mb-4">
                             {event.event_type || 'General'}
                         </span>
-                        <h3 className="text-2xl font-black text-[#140152] mb-3 leading-tight group-hover:text-[#f5bb00] transition-colors">{event.title}</h3>
+                        <h3 className="text-2xl font-black text-[#140152] mb-3 leading-tight group-hover:text-gold-ink transition-colors">{event.title}</h3>
                         <div className="space-y-2 mb-4">
                             {event.start_time && <div className="flex items-center gap-2 text-sm text-gray-600 font-medium"><Clock className="w-4 h-4 text-[#f5bb00]" />{event.start_time}{event.end_time ? ` – ${event.end_time}` : ''}</div>}
                             {event.location && <div className="flex items-center gap-2 text-sm text-gray-600 font-medium"><MapPin className="w-4 h-4 text-[#f5bb00]" />{event.location}</div>}
@@ -197,11 +197,11 @@ function EventCard({ event, getDay, getMonth }: { event: Event; getDay: (s: stri
                         {!open && !done && (
                             <Button onClick={() => setOpen(true)} className="bg-[#f5bb00] hover:bg-amber-400 text-[#140152] font-bold rounded-full px-5">RSVP</Button>
                         )}
-                        <a href={eventApi.calendarUrl(event.id)} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#140152] hover:text-[#f5bb00] border border-gray-200 hover:border-[#f5bb00] rounded-full px-4 py-2 transition-colors">
+                        <a href={eventApi.calendarUrl(event.id)} className="inline-flex items-center gap-1.5 text-sm font-bold text-[#140152] hover:text-gold-ink border border-gray-200 hover:border-[#f5bb00] rounded-full px-4 py-2 transition-colors">
                             <CalendarPlus className="w-4 h-4" /> Add to calendar
                         </a>
                         <Link href={`/events/${event.id}`} className="ml-auto">
-                            <Button variant="ghost" className="p-0 h-auto font-bold text-[#140152] hover:text-[#f5bb00] hover:no-underline group/btn">
+                            <Button variant="ghost" className="p-0 h-auto font-bold text-[#140152] hover:text-gold-ink hover:no-underline group/btn">
                                 Details <ArrowRight className="w-4 h-4 ml-1 group-hover/btn:translate-x-1 transition-transform" />
                             </Button>
                         </Link>

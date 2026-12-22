@@ -41,7 +41,7 @@ export default function ContentBlock({ data }: ContentBlockProps) {
     };
 
     return (
-        <section className={cn(bgClasses[bg_color], paddingClasses[padding])}>
+        <section className={cn(bgClasses[bg_color], paddingClasses[padding], (bg_color === 'dark' || bg_color === 'blue') ? '' : 'cms-light')}>
             <div className={cn("container mx-auto px-4", widthClasses[width])}>
                 {title && (
                     <h2

@@ -134,7 +134,7 @@ export default function MarriagePrepCompletePage({ params }: { params: Promise<{
                 <div className="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-rose-300/20 blur-[120px] pointer-events-none" />
                 <div className="absolute -bottom-40 left-0 w-[500px] h-[500px] rounded-full bg-[#f5bb00]/20 blur-[120px] pointer-events-none" />
                 <div className="relative max-w-2xl mx-auto">
-                    <p className="inline-flex items-center gap-2 text-[#f5bb00] font-bold tracking-[0.4em] text-xs uppercase mb-4">
+                    <p className="inline-flex items-center gap-2 text-gold-ink font-bold tracking-[0.4em] text-xs uppercase mb-4">
                         <Sparkles className="w-3.5 h-3.5" /> You did it
                     </p>
                     <h1 className="font-serif text-4xl md:text-6xl font-black text-[#140152] leading-tight">
@@ -159,7 +159,7 @@ export default function MarriagePrepCompletePage({ params }: { params: Promise<{
                     <div className="text-center relative">
                         <ShieldCheck className="w-14 h-14 mx-auto text-[#140152] mb-4" />
                         <p className="text-[10px] uppercase tracking-[0.5em] font-black text-gray-500">Certificate of Completion</p>
-                        <p className="text-[10px] uppercase tracking-[0.4em] font-bold text-[#f5bb00] mt-1">{courseWeeks}-Week Marriage Prep</p>
+                        <p className="text-[10px] uppercase tracking-[0.4em] font-bold text-gold-ink mt-1">{courseWeeks}-Week Marriage Prep</p>
 
                         <p className="text-sm text-[#140152]/70 mt-8 italic">This is to certify that</p>
                         <h2 className="font-serif text-3xl sm:text-5xl font-black text-[#140152] mt-3 leading-tight break-words">
@@ -257,7 +257,7 @@ export default function MarriagePrepCompletePage({ params }: { params: Promise<{
             {/* Next steps */}
             <section className="max-w-4xl mx-auto px-4 pb-24 print:hidden">
                 <div className="text-center mb-8">
-                    <p className="text-[#f5bb00] font-bold tracking-[0.4em] text-xs uppercase">Next steps</p>
+                    <p className="text-gold-ink font-bold tracking-[0.4em] text-xs uppercase">Next steps</p>
                     <h2 className="text-3xl font-black text-[#140152] mt-2">Now for the wedding, and the marriage.</h2>
                 </div>
 

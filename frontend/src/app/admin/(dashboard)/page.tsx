@@ -379,7 +379,7 @@ export default function AdminDashboardPage() {
                             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: c.bg }}>
                                 <c.icon className="w-5 h-5" style={{ color: c.color }} />
                             </div>
-                            <p className="text-sm font-black text-[#140152] group-hover:text-[#f5bb00] transition-colors">{c.label}</p>
+                            <p className="text-sm font-black text-[#140152] group-hover:text-gold-ink transition-colors">{c.label}</p>
                             <p className="text-[10px] text-gray-400 mt-0.5">{c.sub}</p>
                         </Link>
                     ))}
@@ -435,7 +435,7 @@ export default function AdminDashboardPage() {
                     title="Ministry Departments"
                     subtitle="Manage all ministry coordinator portals and team members"
                     action={
-                        <Link href="/admin/nominations" className="flex items-center gap-1.5 text-xs font-bold text-[#140152] hover:text-[#f5bb00] transition-colors">
+                        <Link href="/admin/nominations" className="flex items-center gap-1.5 text-xs font-bold text-[#140152] hover:text-gold-ink transition-colors">
                             <Crown className="w-3.5 h-3.5 text-amber-500" /> Nominations
                         </Link>
                     }
@@ -527,7 +527,7 @@ export default function AdminDashboardPage() {
                     title="Volunteer Departments"
                     subtitle="Direct access to all volunteer team dashboards"
                     action={
-                        <Link href="/dashboard/volunteer" className="flex items-center gap-1.5 text-xs font-bold text-[#140152] hover:text-[#f5bb00] transition-colors">
+                        <Link href="/dashboard/volunteer" className="flex items-center gap-1.5 text-xs font-bold text-[#140152] hover:text-gold-ink transition-colors">
                             <HandHeart className="w-3.5 h-3.5 text-amber-500" /> Volunteer Coordinator
                         </Link>
                     }
@@ -545,7 +545,7 @@ export default function AdminDashboardPage() {
                             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: d.bg }}>
                                 <d.icon className="w-5 h-5" style={{ color: d.color }} />
                             </div>
-                            <p className="text-sm font-black text-[#140152] group-hover:text-[#f5bb00] transition-colors">{d.label}</p>
+                            <p className="text-sm font-black text-[#140152] group-hover:text-gold-ink transition-colors">{d.label}</p>
                             <p className="text-[10px] text-gray-400 mt-0.5">{d.sub}</p>
                         </Link>
                     ))}
@@ -571,7 +571,7 @@ export default function AdminDashboardPage() {
                             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: p.bg }}>
                                 <p.icon className="w-5 h-5" style={{ color: p.color }} />
                             </div>
-                            <p className="text-sm font-black text-[#140152] group-hover:text-[#f5bb00] transition-colors">{p.label}</p>
+                            <p className="text-sm font-black text-[#140152] group-hover:text-gold-ink transition-colors">{p.label}</p>
                             <p className="text-[10px] text-gray-400 mt-0.5">Edit content</p>
                         </Link>
                     ))}
@@ -658,7 +658,7 @@ export default function AdminDashboardPage() {
                             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: c.bg }}>
                                 <c.icon className="w-5 h-5" style={{ color: c.color }} />
                             </div>
-                            <p className="text-sm font-black text-[#140152] group-hover:text-[#f5bb00] transition-colors">{c.label}</p>
+                            <p className="text-sm font-black text-[#140152] group-hover:text-gold-ink transition-colors">{c.label}</p>
                             <p className="text-[10px] text-gray-400 mt-0.5">{c.sub}</p>
                         </Link>
                     ))}
@@ -685,7 +685,7 @@ export default function AdminDashboardPage() {
                             <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3" style={{ background: c.bg }}>
                                 <c.icon className="w-5 h-5" style={{ color: c.color }} />
                             </div>
-                            <p className="text-sm font-black text-[#140152] group-hover:text-[#f5bb00] transition-colors">{c.label}</p>
+                            <p className="text-sm font-black text-[#140152] group-hover:text-gold-ink transition-colors">{c.label}</p>
                             <p className="text-[10px] text-gray-400 mt-0.5">{c.sub}</p>
                         </Link>
                     ))}

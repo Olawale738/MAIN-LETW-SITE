@@ -41,7 +41,7 @@ export default function LiveIndicator({ compact = false }: { compact?: boolean }
     }
     if (status === 'upcoming') {
         return (
-            <Link href="/live" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#140152] hover:text-[#f5bb00] transition-colors">
+            <Link href="/live" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#140152] hover:text-gold-ink transition-colors">
                 <Radio className="w-3.5 h-3.5" /> {compact ? 'Live' : 'Upcoming Live'}
             </Link>
         )

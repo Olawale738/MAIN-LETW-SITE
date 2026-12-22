@@ -63,7 +63,7 @@ function SectionCard({
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div className="min-w-0">
               <h3 className="text-lg md:text-xl font-black text-[#140152] leading-tight">{title}</h3>
-              <p className="text-sm text-[#f5bb00] font-bold uppercase tracking-wider mt-0.5">{subtitle}</p>
+              <p className="text-sm text-gold-ink font-bold uppercase tracking-wider mt-0.5">{subtitle}</p>
             </div>
             {status && status.length > 0 && (
               <div className="flex flex-wrap gap-1.5 shrink-0">
@@ -198,7 +198,7 @@ export default function AdminPrayerPage() {
         <Card className="border-l-4 border-l-[#f5bb00]">
           <CardContent className="p-4">
             <p className="text-xs uppercase font-bold tracking-wider text-gray-500">Schedules</p>
-            <p className="text-3xl font-black text-[#f5bb00] mt-1">{activeSchedules}</p>
+            <p className="text-3xl font-black text-gold-ink mt-1">{activeSchedules}</p>
             <p className="text-xs text-gray-500 mt-0.5">active</p>
           </CardContent>
         </Card>

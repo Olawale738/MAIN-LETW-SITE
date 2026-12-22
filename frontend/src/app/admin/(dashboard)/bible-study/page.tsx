@@ -1074,7 +1074,7 @@ export default function BibleStudyAdminPage() {
                                     <div className="flex items-start justify-between mb-3">
                                         <div>
                                             <h3 className="font-bold text-[#140152]">{group.name}</h3>
-                                            <p className="text-sm text-[#f5bb00] font-semibold">{group.leader}</p>
+                                            <p className="text-sm text-gold-ink font-semibold">{group.leader}</p>
                                         </div>
                                         <div className="flex items-center gap-1.5">
                                             <button onClick={() => toggleGroupOpen(group.id)} title={group.is_open ? 'Close group' : 'Open group'}

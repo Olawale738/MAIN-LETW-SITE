@@ -117,7 +117,7 @@ export default function SermonsPage() {
                 <section>
                     <div className="flex items-center justify-between mb-8">
                         <div>
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm block mb-2">Watch</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm block mb-2">Watch</span>
                             <h2 className="text-3xl md:text-4xl font-black text-[#140152]">Latest Messages</h2>
                         </div>
                         {/* Series Filter */}
@@ -299,7 +299,7 @@ export default function SermonsPage() {
                 <section>
                     <div className="flex items-end justify-between mb-8 border-b border-gray-200 pb-4">
                         <div>
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm block mb-2">Read</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm block mb-2">Read</span>
                             <h2 className="text-3xl md:text-4xl font-black text-[#140152]">Books & Resources</h2>
                         </div>
                     </div>

@@ -401,7 +401,7 @@ export default function YouthMinistryPage() {
             <SectionWrapper>
                 <div className="grid md:grid-cols-2 gap-16 items-center">
                     <div>
-                        <span className="text-[#f5bb00] font-bold uppercase tracking-widest text-sm mb-4 block">Who We Are</span>
+                        <span className="text-gold-ink font-bold uppercase tracking-widest text-sm mb-4 block">Who We Are</span>
                         <h2 className="text-4xl md:text-5xl font-black text-[#140152] mb-6 leading-tight">
                             More Than a Youth Group
                         </h2>
@@ -441,7 +441,7 @@ export default function YouthMinistryPage() {
             <div id="programs" className="bg-gray-50 py-24">
                 <SectionWrapper>
                     <div className="text-center mb-16">
-                        <span className="text-[#f5bb00] font-bold uppercase tracking-widest text-sm mb-4 block">What We Offer</span>
+                        <span className="text-gold-ink font-bold uppercase tracking-widest text-sm mb-4 block">What We Offer</span>
                         <h2 className="text-4xl md:text-5xl font-black text-[#140152] mb-4">Youth Programs</h2>
                         <p className="text-gray-500 max-w-2xl mx-auto text-lg">
                             Eight transformative programs — each one designed to develop a specific dimension of who God made you to be. Spiritual. Professional. Purposeful. Unstoppable.
@@ -526,7 +526,7 @@ export default function YouthMinistryPage() {
             <SectionWrapper>
                 <div className="max-w-3xl mx-auto">
                     <div className="text-center mb-12">
-                        <span className="text-[#f5bb00] font-bold uppercase tracking-widest text-sm mb-4 block">Our Rhythm</span>
+                        <span className="text-gold-ink font-bold uppercase tracking-widest text-sm mb-4 block">Our Rhythm</span>
                         <h2 className="text-4xl font-black text-[#140152]">Weekly Schedule</h2>
                     </div>
                     <div className="space-y-4">
@@ -558,7 +558,7 @@ export default function YouthMinistryPage() {
                 <SectionWrapper>
                     <div className="max-w-2xl mx-auto">
                         <div className="text-center mb-12">
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-widest text-sm mb-4 block">Get Involved</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-widest text-sm mb-4 block">Get Involved</span>
                             <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Join Youth Ministry</h2>
                             <p className="text-gray-500 mt-4 text-lg">Register your interest and we'll reach out to welcome you in.</p>
                         </div>

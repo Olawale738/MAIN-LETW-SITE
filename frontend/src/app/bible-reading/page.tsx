@@ -581,7 +581,7 @@ function WeekCard({
             Week {entry.week}
           </div>
           {isCurrent && (
-            <span className="text-[10px] font-bold text-[#f5bb00] bg-[#f5bb00]/10 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-gold-ink bg-[#f5bb00]/10 px-2 py-0.5 rounded-full">
               Start here →
             </span>
           )}
@@ -862,7 +862,7 @@ function SavedVersesSection({ verses, onRemove }: { verses: SavedVerse[]; onRemo
             <Quote className="w-5 h-5 text-[#f5bb00]/40 mb-2" />
             <p className="text-[#140152] text-sm leading-relaxed font-medium italic mb-2 pr-6">&ldquo;{v.verse}&rdquo;</p>
             <div className="flex items-center justify-between">
-              <p className="text-[#f5bb00] text-xs font-bold">— {v.ref}</p>
+              <p className="text-gold-ink text-xs font-bold">— {v.ref}</p>
               {v.week && <span className="text-[10px] text-gray-400">Week {v.week}</span>}
             </div>
           </motion.div>

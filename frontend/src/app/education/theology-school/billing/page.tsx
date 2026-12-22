@@ -149,7 +149,7 @@ function BillingContent() {
                                     </div>
                                     <p className="text-sm text-gray-600">
                                         After making the transfer, please send proof of payment to{' '}
-                                        <a href="mailto:payments@lightencounter.org" className="text-[#f5bb00] font-semibold">
+                                        <a href="mailto:payments@lightencounter.org" className="text-gold-ink font-semibold">
                                             payments@lightencounter.org
                                         </a>
                                     </p>
@@ -213,14 +213,14 @@ function BillingContent() {
                         <div className="flex justify-center gap-4 flex-wrap">
                             <a
                                 href="mailto:admissions@lightencounter.org"
-                                className="text-[#140152] font-semibold hover:text-[#f5bb00] transition-colors"
+                                className="text-[#140152] font-semibold hover:text-gold-ink transition-colors"
                             >
                                 admissions@lightencounter.org
                             </a>
                             <span className="text-gray-400">|</span>
                             <a
                                 href="tel:+2341234567890"
-                                className="text-[#140152] font-semibold hover:text-[#f5bb00] transition-colors"
+                                className="text-[#140152] font-semibold hover:text-gold-ink transition-colors"
                             >
                                 +234 123 456 7890
                             </a>

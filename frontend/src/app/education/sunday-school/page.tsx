@@ -68,7 +68,7 @@ export default function SundaySchoolPage() {
                     <div className="grid lg:grid-cols-2 gap-12 items-center mb-20">
                         <div className="space-y-8">
                             <div>
-                                <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Classes</span>
+                                <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Classes</span>
                                 <h2 className="text-4xl font-black text-[#140152] mt-2 mb-6">Designed for Every Age</h2>
                                 <p className="text-gray-600 text-lg">We have age-appropriate environments tailored to meet the developmental and spiritual needs of your child.</p>
                             </div>

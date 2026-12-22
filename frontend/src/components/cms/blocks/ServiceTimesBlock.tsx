@@ -44,7 +44,7 @@ export default function ServiceTimesBlock({ data }: Props) {
     const cardSub = isBrand ? 'text-white/70' : 'text-gray-500'
 
     return (
-        <section className={`relative py-20 overflow-hidden ${sectionBg}`}>
+        <section className={`relative py-20 overflow-hidden ${sectionBg} ${(isBrand) ? '' : 'cms-light'}`}>
             {isBrand && <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-[#f5bb00]/15 blur-3xl pointer-events-none" />}
             {isBrand && <div className="absolute -bottom-20 -left-20 w-96 h-96 rounded-full bg-[#7c3aed]/20 blur-3xl pointer-events-none" />}
 

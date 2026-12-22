@@ -45,7 +45,7 @@ export default function PathwayPage() {
         <main className="min-h-screen bg-gradient-to-b from-[#fbf5e6] via-white to-[#fbf5e6]">
             <PageCmsOverlay slug="pathway" position="top" />
             <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-24 pb-8 text-center">
-                <p className="text-[#f5bb00] font-bold tracking-[0.3em] text-xs uppercase mb-3">Discipleship Pathway</p>
+                <p className="text-gold-ink font-bold tracking-[0.3em] text-xs uppercase mb-3">Discipleship Pathway</p>
                 <h1 className="text-4xl md:text-5xl font-black text-[#140152] leading-tight">Your journey of growing in Christ.</h1>
                 <p className="text-gray-600 mt-4 max-w-xl mx-auto">One step at a time. Every step is a step closer to the One who calls you.</p>
                 {!signedIn && <p className="mt-4 text-sm text-gray-500">Sign in to track your progress.</p>}

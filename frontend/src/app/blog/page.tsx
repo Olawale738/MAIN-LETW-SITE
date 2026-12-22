@@ -185,7 +185,7 @@ export default function BlogTVPage() {
                                     </div>
                                 )}
                                 <div className="p-5 sm:p-6 flex-1">
-                                    {!featured.hero_image_url && <p className="text-[10px] font-bold tracking-[0.3em] uppercase text-[#f5bb00] mb-2 inline-flex items-center gap-1"><Sparkles className="w-3 h-3" /> Featured</p>}
+                                    {!featured.hero_image_url && <p className="text-[10px] font-bold tracking-[0.3em] uppercase text-gold-ink mb-2 inline-flex items-center gap-1"><Sparkles className="w-3 h-3" /> Featured</p>}
                                     <h2 className="text-xl sm:text-2xl font-black text-[#140152] leading-tight group-hover:underline">{featured.title}</h2>
                                     {featured.excerpt && <p className="text-gray-600 mt-2 text-sm leading-relaxed line-clamp-3">{featured.excerpt}</p>}
                                     <p className="text-xs text-gray-500 mt-3 inline-flex items-center gap-1.5"><Calendar className="w-3 h-3" />{featured.published_at ? new Date(featured.published_at).toLocaleDateString() : ''} <Dot className="w-3 h-3" /> {featured.author_name}</p>

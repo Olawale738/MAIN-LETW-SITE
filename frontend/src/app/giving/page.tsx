@@ -289,20 +289,20 @@ export default function GivingPage() {
             className="w-full max-w-md mx-auto"
           >
             <Card className="border-none shadow-2xl bg-white/95 backdrop-blur-xl rounded-[2rem] overflow-hidden">
-              <div className="flex bg-[#140152]/5 p-1.5 m-2 rounded-xl">
+              <div className="grid grid-cols-2 gap-1 bg-[#140152]/5 p-1.5 m-2 rounded-xl">
                 {paymentMethods.map(method => (
                   <button
                     key={method.id}
                     onClick={() => setActiveMethod(method.id as any)}
                     className={cn(
-                      "flex-1 flex items-center justify-center gap-2 py-3 rounded-lg text-sm font-bold transition-all",
+                      "min-w-0 min-h-11 flex items-center justify-center gap-2 px-2 py-3 rounded-lg text-sm font-bold transition-all",
                       activeMethod === method.id
                         ? "bg-white text-[#140152] shadow-sm"
                         : "text-gray-500 hover:text-[#140152]"
                     )}
                   >
-                    <method.icon className="w-4 h-4" />
-                    {method.name}
+                    <method.icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{method.name}</span>
                   </button>
                 ))}
               </div>
@@ -485,7 +485,7 @@ export default function GivingPage() {
                       className="space-y-6"
                     >
                       <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 space-y-4">
-                        <h4 className="font-extrabold text-[#f5bb00] text-xs uppercase tracking-widest">{cms.bank_naira.heading}</h4>
+                        <h4 className="font-extrabold text-gold-ink text-xs uppercase tracking-widest">{cms.bank_naira.heading}</h4>
                         <div className="space-y-3">
                           <div className="flex justify-between items-center text-sm">
                             <span className="text-gray-500">{cms.bank_naira.bank_label}</span>

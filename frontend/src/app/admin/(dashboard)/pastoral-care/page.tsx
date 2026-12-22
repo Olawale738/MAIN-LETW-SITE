@@ -99,7 +99,7 @@ export default function AdminPastoralCarePage() {
                                     <button onClick={() => remove(n.id)} className="p-1.5 text-red-300 hover:text-red-600 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
                                 </div>
                                 <p className="text-sm text-gray-700 whitespace-pre-wrap leading-relaxed">{n.body}</p>
-                                {n.follow_up_on && <p className="mt-2 text-xs text-[#f5bb00] font-bold inline-flex items-center gap-1"><Calendar className="w-3 h-3" /> Follow up by {new Date(n.follow_up_on).toLocaleDateString()}</p>}
+                                {n.follow_up_on && <p className="mt-2 text-xs text-gold-ink font-bold inline-flex items-center gap-1"><Calendar className="w-3 h-3" /> Follow up by {new Date(n.follow_up_on).toLocaleDateString()}</p>}
                             </div>
                         )
                     })}

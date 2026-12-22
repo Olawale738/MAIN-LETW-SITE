@@ -72,7 +72,7 @@ export default function StatsBlock({ data }: StatsBlockProps) {
     const textClass = (bg === 'light') ? 'text-[#140152]' : 'text-white'
 
     return (
-        <section ref={ref} className={`py-20 ${bgClass}`}>
+        <section ref={ref} className={`py-20 ${bgClass} ${bg === 'light' ? 'cms-light' : ''}`}>
             <div className="max-w-6xl mx-auto px-4">
                 {(title || subtitle) && (
                     <div className="text-center mb-14">

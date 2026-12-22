@@ -161,7 +161,7 @@ function LeadershipLanding() {
       <SectionWrapper>
         {/* Leadership Pillars */}
         <div className="text-center mb-16">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{headings.pillars_eyebrow}</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{headings.pillars_eyebrow}</span>
           <h2 className="text-4xl font-black text-[#140152] mt-2">{headings.pillars_title}</h2>
           <div className="w-20 h-1.5 bg-[#f5bb00] mx-auto rounded-full mt-4" />
         </div>
@@ -183,7 +183,7 @@ function LeadershipLanding() {
 
         {/* Training Tracks */}
         <div className="text-center mb-16">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{headings.tracks_eyebrow}</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{headings.tracks_eyebrow}</span>
           <h2 className="text-4xl font-black text-[#140152] mt-2">{headings.tracks_title}</h2>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
@@ -223,7 +223,7 @@ function LeadershipLanding() {
 
         {/* Mentorship */}
         <div className="text-center mb-16">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{headings.mentors_eyebrow}</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{headings.mentors_eyebrow}</span>
           <h2 className="text-4xl font-black text-[#140152] mt-2">{headings.mentors_title}</h2>
         </div>
         <div className="grid md:grid-cols-3 gap-8 mb-24">
@@ -234,7 +234,7 @@ function LeadershipLanding() {
                 <Crown className="w-9 h-9 text-[#f5bb00]" />
               </div>
               <h3 className="text-xl font-bold text-[#140152]">{m.name}</h3>
-              <p className="text-[#f5bb00] font-semibold text-sm mb-2">{m.role}</p>
+              <p className="text-gold-ink font-semibold text-sm mb-2">{m.role}</p>
               <p className="text-gray-500 text-sm">{m.specialty}</p>
             </motion.div>
           ))}
@@ -244,7 +244,7 @@ function LeadershipLanding() {
         <div className="bg-gray-50 rounded-[2.5rem] p-12 mb-24">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{headings.gains_eyebrow}</span>
+              <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{headings.gains_eyebrow}</span>
               <h2 className="text-4xl font-black text-[#140152] mt-2 mb-8">{headings.gains_title}</h2>
               <div className="space-y-5">
                 {gains.map((item: string, i: number) => (
@@ -419,7 +419,7 @@ function LeadershipDashboard({ user }: { user: string }) {
             <Book className="w-9 h-9 text-[#140152] mb-3" />
             <p className="text-gray-500 text-sm">Modules</p>
             <p className="text-3xl font-bold text-[#140152]">{modules.length}</p>
-            <p className="text-[#f5bb00] text-sm font-medium mt-1">
+            <p className="text-gold-ink text-sm font-medium mt-1">
               {modules.filter(m => { const p = getModProg(m); return p.completed === p.total && p.total > 0 }).length} completed
             </p>
           </div>

@@ -73,7 +73,7 @@ export default function FounderCardEditor({ data, onChange }: Props) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div className="space-y-3">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#f5bb00]">Mission</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-gold-ink">Mission</p>
                         <div>
                             <label className={lbl}>Mission headline</label>
                             <input value={data.mission_title || ''} onChange={e => update('mission_title', e.target.value)} className={inp} placeholder="Awaken. Restore. Release." />
@@ -85,7 +85,7 @@ export default function FounderCardEditor({ data, onChange }: Props) {
                     </div>
 
                     <div className="space-y-3">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#f5bb00]">Vision</p>
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-gold-ink">Vision</p>
                         <div>
                             <label className={lbl}>Vision headline</label>
                             <input value={data.vision_title || ''} onChange={e => update('vision_title', e.target.value)} className={inp} placeholder="A people of light, sent into every darkness." />

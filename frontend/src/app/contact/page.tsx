@@ -49,7 +49,7 @@ export default function ContactPage() {
           {/* Contact Form */}
           <div className="space-y-8">
             <div className="space-y-4 text-center lg:text-left">
-              <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Send a Message</span>
+              <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Send a Message</span>
               <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Get in Touch</h2>
             </div>
             <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl shadow-gray-100 border border-gray-50">
@@ -130,7 +130,7 @@ export default function ContactPage() {
           {/* Contact Information */}
           <div className="space-y-12">
             <div className="space-y-4 text-center lg:text-left">
-              <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Global Reach</span>
+              <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Global Reach</span>
               <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Reach Us Directly</h2>
             </div>
 
@@ -146,7 +146,7 @@ export default function ContactPage() {
                     <div className="w-14 h-14 bg-[#140152]/5 rounded-2xl flex items-center justify-center text-[#140152] group-hover:bg-[#f5bb00] transition-colors">
                       <item.icon className="w-7 h-7" />
                     </div>
-                    <CardTitle className="text-[#140152] text-xl font-black group-hover:text-[#f5bb00] transition-colors">{item.title}</CardTitle>
+                    <CardTitle className="text-[#140152] text-xl font-black group-hover:text-gold-ink transition-colors">{item.title}</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <p className="text-[#140152]/60 font-medium whitespace-pre-line leading-relaxed">

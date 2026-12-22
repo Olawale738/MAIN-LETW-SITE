@@ -81,7 +81,7 @@ export default function MarriagePrepPage() {
                 <div className="absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-rose-300/20 blur-[120px] pointer-events-none" />
                 <div className="absolute -bottom-40 left-0 w-[500px] h-[500px] rounded-full bg-[#f5bb00]/20 blur-[120px] pointer-events-none" />
                 <div className="relative max-w-3xl mx-auto text-center">
-                    <p className="inline-flex items-center gap-2 text-[#f5bb00] font-bold tracking-[0.4em] text-xs uppercase mb-4">
+                    <p className="inline-flex items-center gap-2 text-gold-ink font-bold tracking-[0.4em] text-xs uppercase mb-4">
                         <Sparkles className="w-3.5 h-3.5" /> {copy.eyebrow}
                     </p>
                     <h1 className="font-serif text-5xl md:text-7xl font-black text-[#140152] leading-[1.05] tracking-tight">
@@ -212,7 +212,7 @@ export default function MarriagePrepPage() {
                                 </a>
                             )}
                             <div className="mt-5 bg-gray-50 border border-gray-100 rounded-2xl p-4 text-left max-w-md mx-auto">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-[#f5bb00] mb-2">The road ahead</p>
+                                <p className="text-[10px] font-black uppercase tracking-widest text-gold-ink mb-2">The road ahead</p>
                                 <ol className="text-xs text-gray-700 space-y-1.5 list-decimal ml-4">
                                     <li>Work through the {copy.course_weeks} weeks in your portal — reflections + mark each week complete.</li>
                                     <li>After week {copy.course_weeks}, your pastor reviews the journey and <strong>signs off</strong>.</li>

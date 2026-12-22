@@ -250,7 +250,7 @@ export default function DashboardNavbar() {
                                                 {unreadCount > 0 && (
                                                     <button
                                                         onClick={markAllAsRead}
-                                                        className="text-xs font-bold text-[#140152] hover:text-[#f5bb00] transition-colors px-3 py-1 rounded-full bg-[#140152]/5 hover:bg-[#f5bb00]/10"
+                                                        className="text-xs font-bold text-[#140152] hover:text-gold-ink transition-colors px-3 py-1 rounded-full bg-[#140152]/5 hover:bg-[#f5bb00]/10"
                                                     >
                                                         Mark all read
                                                     </button>
@@ -343,7 +343,7 @@ export default function DashboardNavbar() {
                                     {userRole === 'admin' && (
                                         <span className={cn(
                                             "text-[10px] font-semibold uppercase tracking-wider",
-                                            showProfileMenu ? "text-[#f5bb00]" : "text-[#f5bb00]/90"
+                                            showProfileMenu ? "text-gold-ink" : "text-[#f5bb00]/90"
                                         )}>
                                             Admin
                                         </span>

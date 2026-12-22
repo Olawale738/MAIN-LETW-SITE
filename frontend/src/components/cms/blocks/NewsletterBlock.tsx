@@ -57,7 +57,7 @@ export default function NewsletterBlock({ data }: Props) {
     const subColor = isBrand ? 'text-white/70' : 'text-gray-600'
 
     return (
-        <section className={`relative py-20 overflow-hidden ${sectionBg}`}>
+        <section className={`relative py-20 overflow-hidden ${sectionBg} ${isBrand ? '' : 'cms-light'}`}>
             {isBrand && <div className="absolute -top-24 right-1/3 w-80 h-80 rounded-full bg-[#f5bb00]/15 blur-3xl pointer-events-none" />}
             <div className="container mx-auto px-4 relative z-10">
                 <div className="max-w-2xl mx-auto text-center">

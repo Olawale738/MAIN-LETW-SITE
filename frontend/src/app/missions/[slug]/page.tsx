@@ -55,10 +55,10 @@ export default function MissionaryDetailPage() {
 
                     {m.prayer_points && m.prayer_points.length > 0 && (
                         <div className="mt-8 bg-[#fbf5e6] rounded-2xl p-5">
-                            <p className="text-xs font-bold uppercase tracking-wider text-[#f5bb00] mb-3 inline-flex items-center gap-2"><Heart className="w-3.5 h-3.5" /> Pray with us</p>
+                            <p className="text-xs font-bold uppercase tracking-wider text-gold-ink mb-3 inline-flex items-center gap-2"><Heart className="w-3.5 h-3.5" /> Pray with us</p>
                             <ul className="space-y-2">
                                 {m.prayer_points.map((p, i) => (
-                                    <li key={i} className="flex items-start gap-2 text-sm text-gray-700"><span className="text-[#f5bb00] mt-1">•</span> {p}</li>
+                                    <li key={i} className="flex items-start gap-2 text-sm text-gray-700"><span className="text-gold-ink mt-1">•</span> {p}</li>
                                 ))}
                             </ul>
                         </div>

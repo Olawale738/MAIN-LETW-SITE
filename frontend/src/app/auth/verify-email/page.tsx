@@ -95,7 +95,7 @@ function VerifyEmailContent() {
                         <button
                             onClick={handleResend}
                             disabled={isResending}
-                            className="text-[#140152] font-semibold hover:text-[#f5bb00] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mx-auto"
+                            className="text-[#140152] font-semibold hover:text-gold-ink transition-colors disabled:opacity-50 flex items-center justify-center gap-2 mx-auto"
                         >
                             {isResending ? (
                                 <>

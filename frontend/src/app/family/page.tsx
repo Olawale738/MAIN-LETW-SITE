@@ -60,7 +60,7 @@ export default function FamilyPage() {
             <PageCmsOverlay slug="family" position="top" />
 
             <section className="max-w-5xl mx-auto px-6 pt-24 pb-8 text-center">
-                <p className="text-[#f5bb00] font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
+                <p className="text-gold-ink font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5" /> The LETW Family
                 </p>
                 <h1 className="font-serif text-4xl md:text-6xl font-black text-[#140152] leading-tight">
@@ -264,7 +264,7 @@ function MessageModal({ to, onClose }: { to: DirectoryProfile; onClose: () => vo
                     </div>
                 ) : (
                     <div className="p-6">
-                        <p className="text-[10px] uppercase tracking-widest font-bold text-[#f5bb00]">Message</p>
+                        <p className="text-[10px] uppercase tracking-widest font-bold text-gold-ink">Message</p>
                         <h3 className="font-serif text-2xl font-black text-[#140152] mt-1">{to.display_name}</h3>
                         <p className="text-xs text-gray-500 inline-flex items-center gap-1 mt-1"><ShieldCheck className="w-3 h-3" /> Replies happen in their inbox — your email is not shared.</p>
                         {err && <div className="mt-4 p-3 bg-red-50 border border-red-100 rounded-lg text-sm text-red-700 inline-flex gap-2"><AlertCircle className="w-4 h-4" /> {err}</div>}

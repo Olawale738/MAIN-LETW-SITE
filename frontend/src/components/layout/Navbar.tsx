@@ -204,13 +204,13 @@ export default function Navbar() {
           </Link>
 
           {/* DESKTOP NAV */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "relative px-4 py-2 text-sm font-medium rounded-full transition-all duration-300 hover:text-[#140152]",
+                  "relative px-2.5 py-2 text-sm font-medium whitespace-nowrap rounded-full transition-all duration-300 hover:text-[#140152]",
                   pathname === link.href ? "text-[#140152] bg-[#140152]/5" : "text-gray-600 hover:bg-gray-100/50"
                 )}
               >
@@ -227,12 +227,12 @@ export default function Navbar() {
 
             {/* MINISTRIES DROPDOWN */}
             <div
-              className="relative px-2"
+              className="relative px-1"
               onMouseEnter={() => setIsMinistriesHovered(true)}
               onMouseLeave={() => setIsMinistriesHovered(false)}
             >
               <button className={cn(
-                "flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-full transition-colors outline-none",
+                "flex items-center gap-1 px-2.5 py-2 text-sm font-medium whitespace-nowrap rounded-full transition-colors outline-none",
                 isMinistriesHovered || ['/youth','/children','/men','/women'].some(p => pathname?.startsWith(p))
                   ? "text-[#140152] bg-[#140152]/5" : "text-gray-600 hover:bg-gray-100/50"
               )}>
@@ -266,12 +266,12 @@ export default function Navbar() {
 
             {/* EDUCATION DROPDOWN */}
             <div
-              className="relative px-2"
+              className="relative px-1"
               onMouseEnter={() => setIsEducationHovered(true)}
               onMouseLeave={() => setIsEducationHovered(false)}
             >
               <button className={cn(
-                "flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-full transition-colors outline-none",
+                "flex items-center gap-1 px-2.5 py-2 text-sm font-medium whitespace-nowrap rounded-full transition-colors outline-none",
                 isEducationHovered || pathname?.startsWith('/education') ? "text-[#140152] bg-[#140152]/5" : "text-gray-600 hover:bg-gray-100/50"
               )}>
                 Education <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", isEducationHovered && "rotate-180")} />
@@ -310,12 +310,12 @@ export default function Navbar() {
               return (
                 <div
                   key={`custom-${di}`}
-                  className="relative px-2"
+                  className="relative px-1"
                   onMouseEnter={() => setHoveredDropdown(di)}
                   onMouseLeave={() => setHoveredDropdown(null)}
                 >
                   <button className={cn(
-                    "flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-full transition-colors outline-none",
+                    "flex items-center gap-1 px-2.5 py-2 text-sm font-medium whitespace-nowrap rounded-full transition-colors outline-none",
                     isOpen || anyChildActive ? "text-[#140152] bg-[#140152]/5" : "text-gray-600 hover:bg-gray-100/50"
                   )}>
                     {dd.label} <ChevronDown className={cn("w-4 h-4 transition-transform duration-300", isOpen && "rotate-180")} />
@@ -351,7 +351,7 @@ export default function Navbar() {
           {/* ACTIONS & MOBILE TOGGLE */}
           <div className="flex items-center gap-2 lg:gap-3">
             <SearchButton />
-            <div className="hidden lg:block">
+            <div className="hidden xl:block">
               {isLoggedIn ? (
                 <PremiumButton href="/dashboard" className="text-sm">
                   My Dashboard
@@ -363,7 +363,7 @@ export default function Navbar() {
 
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="lg:hidden relative z-50 p-1 text-[#140152] hover:opacity-80 transition-opacity"
+              className="xl:hidden relative z-50 p-1 text-[#140152] hover:opacity-80 transition-opacity"
               aria-label="Toggle Menu"
             >
               {isOpen ? (
@@ -388,7 +388,7 @@ export default function Navbar() {
             animate="open"
             exit="closed"
             variants={menuVariants}
-            className="fixed top-0 left-0 w-full h-[100dvh] z-40 bg-white lg:hidden flex flex-col pt-32 px-6 pb-8 overflow-y-auto overscroll-contain no-scrollbar border-r border-gray-100"
+            className="fixed top-0 left-0 w-full h-[100dvh] z-40 bg-white xl:hidden flex flex-col pt-32 px-6 pb-8 overflow-y-auto overscroll-contain no-scrollbar border-r border-gray-100"
           >
             <div className="flex flex-col gap-6">
               {navLinks.map((link, i) => (
@@ -408,7 +408,7 @@ export default function Navbar() {
 
               {/* Mobile Ministries Section */}
               <motion.div custom={navLinks.length} variants={linkVariants} className="pt-4">
-                <p className="text-sm font-bold text-[#f5bb00] uppercase tracking-widest mb-4">Ministries</p>
+                <p className="text-sm font-bold text-gold-ink uppercase tracking-widest mb-4">Ministries</p>
                 <div className="grid grid-cols-1 gap-3 pl-4 border-l-2 border-gray-100">
                   {ministriesLinks.map((item) => (
                     <Link
@@ -425,7 +425,7 @@ export default function Navbar() {
 
               {/* Mobile Education Section */}
               <motion.div custom={navLinks.length + 1} variants={linkVariants} className="pt-4">
-                <p className="text-sm font-bold text-[#f5bb00] uppercase tracking-widest mb-4">Education</p>
+                <p className="text-sm font-bold text-gold-ink uppercase tracking-widest mb-4">Education</p>
                 <div className="grid grid-cols-1 gap-3 pl-4 border-l-2 border-gray-100">
                   {educationLinks.map((item) => (
                     <Link
@@ -448,7 +448,7 @@ export default function Navbar() {
                   variants={linkVariants}
                   className="pt-4"
                 >
-                  <p className="text-sm font-bold text-[#f5bb00] uppercase tracking-widest mb-4">{dd.label}</p>
+                  <p className="text-sm font-bold text-gold-ink uppercase tracking-widest mb-4">{dd.label}</p>
                   <div className="grid grid-cols-1 gap-3 pl-4 border-l-2 border-gray-100">
                     {dd.items.map((item, ii) => (
                       <Link

@@ -548,7 +548,7 @@ export default function BibleStudyPage() {
                 {activeSection === 'journey' && (
                     <div className="space-y-10">
                         <div className="text-center">
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Personal Hub</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Personal Hub</span>
                             <h2 className="text-4xl font-black text-[#140152] dark:text-white mt-2">My Study Journey</h2>
                             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full mt-3" />
                         </div>
@@ -748,7 +748,7 @@ export default function BibleStudyPage() {
                 {activeSection === 'curriculum' && (
                     <>
                         <div className="text-center mb-16 space-y-4">
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">{yearLabel} Curriculum</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{yearLabel} Curriculum</span>
                             <h2 className="text-4xl md:text-5xl font-black text-[#140152] dark:text-white">Quarterly Themes</h2>
                             <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
                             <p className="max-w-2xl mx-auto text-gray-600 dark:text-gray-300 mt-4">This year we embark on a journey of deeper discipleship, spiritual empowerment, and fruitful living.</p>
@@ -779,7 +779,7 @@ export default function BibleStudyPage() {
                         </div>
                         <div className="mb-16">
                             <div className="text-center mb-12">
-                                <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">How We Study</span>
+                                <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">How We Study</span>
                                 <h2 className="text-3xl font-black text-[#140152] dark:text-white mt-2">Our Study Approaches</h2>
                             </div>
                             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -818,7 +818,7 @@ export default function BibleStudyPage() {
                 {activeSection === 'weekly' && (
                     <>
                         <div className="text-center mb-12">
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Current Quarter</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Current Quarter</span>
                             <h2 className="text-4xl font-black text-[#140152] dark:text-white mt-2">Weekly Study Topics</h2>
                             <p className="text-gray-500 mt-4 max-w-xl mx-auto">Every Tuesday at 6:00 PM. Each week builds on the last.</p>
                         </div>
@@ -951,7 +951,7 @@ export default function BibleStudyPage() {
                                                                     </h4>
                                                                     {editingJournal !== i ? (
                                                                         <button onClick={() => { setEditingJournal(i); setJournalText(p => ({ ...p, [i]: studyState.journals?.[String(i)] ?? '' })) }}
-                                                                            className="flex items-center gap-1.5 text-xs font-bold text-[#140152] hover:text-[#f5bb00] transition-colors">
+                                                                            className="flex items-center gap-1.5 text-xs font-bold text-[#140152] hover:text-gold-ink transition-colors">
                                                                             <Pen className="w-3.5 h-3.5" /> {hasJournal ? 'Edit' : 'Add Reflection'}
                                                                         </button>
                                                                     ) : (
@@ -1036,7 +1036,7 @@ export default function BibleStudyPage() {
                 {activeSection === 'groups' && (
                     <>
                         <div className="text-center mb-12">
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Small Groups</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Small Groups</span>
                             <h2 className="text-4xl font-black text-[#140152] dark:text-white mt-2">Find Your Study Group</h2>
                             <p className="text-gray-500 mt-4 max-w-xl mx-auto">Smaller groups. Deeper conversations. Stronger community.</p>
                         </div>
@@ -1055,7 +1055,7 @@ export default function BibleStudyPage() {
                                             </div>
                                             <div>
                                                 <h3 className="text-xl font-bold text-[#140152] dark:text-white">{g.name}</h3>
-                                                <p className="text-[#f5bb00] font-semibold text-sm">Led by {g.leader}</p>
+                                                <p className="text-gold-ink font-semibold text-sm">Led by {g.leader}</p>
                                             </div>
                                         </div>
                                         {joined
@@ -1132,7 +1132,7 @@ export default function BibleStudyPage() {
                 {activeSection === 'resources' && (
                     <>
                         <div className="text-center mb-12">
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Library</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Library</span>
                             <h2 className="text-4xl font-black text-[#140152] dark:text-white mt-2">{resourcesHeading}</h2>
                             <p className="text-gray-500 mt-4 max-w-xl mx-auto">{resourcesSubtitle}</p>
                         </div>
@@ -1196,7 +1196,7 @@ export default function BibleStudyPage() {
                                                 <Mic2 className="w-4 h-4 text-[#140152]" />
                                             </div>
                                             <p className="font-bold text-[#140152] dark:text-white text-sm">{p.name}</p>
-                                            <p className="text-xs text-[#f5bb00] font-semibold">{p.host}</p>
+                                            <p className="text-xs text-gold-ink font-semibold">{p.host}</p>
                                             <p className="text-xs text-gray-500 mt-1">{p.topic}</p>
                                         </>
                                     )

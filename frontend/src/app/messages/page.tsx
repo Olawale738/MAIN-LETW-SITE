@@ -54,7 +54,7 @@ export default function MessagesPage() {
                             items.map(m => (
                                 <div key={m.id} onClick={() => markRead(m)}
                                     className={`bg-white border ${m.is_read ? 'border-gray-100' : 'border-[#f5bb00] shadow-md'} rounded-2xl p-5 cursor-pointer`}>
-                                    <p className="text-xs text-gray-400 mb-2">{new Date(m.created_at).toLocaleString()}{!m.is_read && <span className="text-[#f5bb00] font-black ml-2">· NEW</span>}</p>
+                                    <p className="text-xs text-gray-400 mb-2">{new Date(m.created_at).toLocaleString()}{!m.is_read && <span className="text-gold-ink font-black ml-2">· NEW</span>}</p>
                                     <p className="text-[#140152] whitespace-pre-wrap leading-relaxed">{m.body}</p>
                                     <div className="mt-3 flex items-center justify-between text-[11px]">
                                         {m.is_read ? <span className="text-green-600 inline-flex items-center gap-1"><CheckCheck className="w-3.5 h-3.5" /> Read</span> : <span className="text-amber-600 inline-flex items-center gap-1">New</span>}

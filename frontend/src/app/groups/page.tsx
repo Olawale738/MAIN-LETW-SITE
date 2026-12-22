@@ -55,7 +55,7 @@ export default function GroupsPage() {
 
             {/* Hero */}
             <section className="max-w-5xl mx-auto px-6 pt-24 pb-8 text-center">
-                <p className="text-[#f5bb00] font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
+                <p className="text-gold-ink font-bold tracking-[0.35em] text-[10px] uppercase mb-3 inline-flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5" /> Small Groups · House Fellowships
                 </p>
                 <h1 className="font-serif text-4xl md:text-6xl font-black text-[#140152] leading-tight">
@@ -126,7 +126,7 @@ function GroupCard({ g, onJoin }: { g: SmallGroup; onJoin: () => void }) {
             )}
             <div className="p-5">
                 <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[#f5bb00]">{aud.label}</span>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-gold-ink">{aud.label}</span>
                     {g.is_online && <span className="text-[10px] font-bold inline-flex items-center gap-1 text-blue-600"><Wifi className="w-3 h-3" /> Online</span>}
                 </div>
                 <h3 className="font-black text-[#140152] text-lg leading-tight">{g.name}</h3>
@@ -186,7 +186,7 @@ function JoinModal({ group, onClose }: { group: SmallGroup; onClose: () => void 
                     </div>
                 ) : (
                     <div className="p-6">
-                        <p className="text-[10px] uppercase tracking-widest font-bold text-[#f5bb00]">Join Group</p>
+                        <p className="text-[10px] uppercase tracking-widest font-bold text-gold-ink">Join Group</p>
                         <h3 className="font-serif text-2xl font-black text-[#140152] mt-1">{group.name}</h3>
                         <p className="text-xs text-gray-500 mt-1">{DAYS[group.day_of_week]} · {group.time_text} · {group.leader_name}</p>
 

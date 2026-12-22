@@ -108,7 +108,7 @@ function CareerLanding() {
             <SectionWrapper>
                 {/* Services */}
                 <div className="text-center mb-16">
-                    <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">What We Offer</span>
+                    <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">What We Offer</span>
                     <h2 className="text-4xl font-black text-[#140152] mt-2">Career Guidance Services</h2>
                     <div className="w-20 h-1.5 bg-[#f5bb00] mx-auto rounded-full mt-4" />
                 </div>
@@ -127,7 +127,7 @@ function CareerLanding() {
 
                 {/* Career Tracks */}
                 <div className="text-center mb-16">
-                    <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Program Tracks</span>
+                    <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Program Tracks</span>
                     <h2 className="text-4xl font-black text-[#140152] mt-2">Which Track Is Yours?</h2>
                 </div>
                 <div className="grid md:grid-cols-3 gap-8 mb-24">
@@ -163,7 +163,7 @@ function CareerLanding() {
 
                 {/* Mentors */}
                 <div className="text-center mb-16">
-                    <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Your Guides</span>
+                    <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Your Guides</span>
                     <h2 className="text-4xl font-black text-[#140152] mt-2">Industry Mentors</h2>
                 </div>
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-24">
@@ -174,7 +174,7 @@ function CareerLanding() {
                                 <Briefcase className="w-9 h-9 text-[#f5bb00]" />
                             </div>
                             <h3 className="font-bold text-[#140152]">{m.name}</h3>
-                            <p className="text-[#f5bb00] font-semibold text-sm mt-1">{m.role}</p>
+                            <p className="text-gold-ink font-semibold text-sm mt-1">{m.role}</p>
                             <p className="text-gray-400 text-xs mt-2">{m.specialty}</p>
                         </motion.div>
                     ))}
@@ -183,7 +183,7 @@ function CareerLanding() {
                 {/* Testimonials */}
                 <div className="bg-gray-50 rounded-[2.5rem] p-12 mb-24">
                     <div className="text-center mb-12">
-                        <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Success Stories</span>
+                        <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Success Stories</span>
                         <h2 className="text-3xl font-black text-[#140152] mt-2">Lives Transformed</h2>
                     </div>
                     <div className="grid md:grid-cols-3 gap-8">
@@ -206,7 +206,7 @@ function CareerLanding() {
                 {/* How to join */}
                 <div className="mb-24">
                     <div className="text-center mb-12">
-                        <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Get Started</span>
+                        <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Get Started</span>
                         <h2 className="text-3xl font-black text-[#140152] mt-2">How to Join</h2>
                     </div>
                     <div className="grid md:grid-cols-4 gap-6">
@@ -382,7 +382,7 @@ function CareerDashboard() {
                             </div>
                             <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
                                 <div className="flex items-center gap-3 mb-2"><Calendar className="w-5 h-5 text-[#f5bb00]" /><span className="text-sm text-gray-600">Next Session</span></div>
-                                <div className="text-xl font-bold text-[#f5bb00]">
+                                <div className="text-xl font-bold text-gold-ink">
                                     {dashboard.next_session ? format(new Date(dashboard.next_session.session_date), 'MMM dd, h:mm a') : 'No upcoming session'}
                                 </div>
                             </div>

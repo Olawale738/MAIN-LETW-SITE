@@ -52,7 +52,7 @@ export default function SoundAltarPage() {
                 <div className="grid lg:grid-cols-2 gap-16 items-center mb-24">
                     <div className="space-y-8">
                         <div>
-                            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Core Identity</span>
+                            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Core Identity</span>
                             <h2 className="text-4xl font-black text-[#140152] mt-2">Not a Performance Choir</h2>
                         </div>
 
@@ -84,7 +84,7 @@ export default function SoundAltarPage() {
 
                 {/* Dimensions of Sound */}
                 <div className="text-center mb-16">
-                    <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Spiritual Depth</span>
+                    <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Spiritual Depth</span>
                     <h2 className="text-4xl font-black text-[#140152] mt-2">Dimensions of Sound Ministry</h2>
                 </div>
 

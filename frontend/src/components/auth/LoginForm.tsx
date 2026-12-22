@@ -156,7 +156,7 @@ export default function LoginForm() {
                 <div className="flex justify-end">
                     <Link
                         href="/auth/forgot-password"
-                        className="text-sm text-[#140152] hover:text-[#f5bb00] transition-colors"
+                        className="text-sm text-[#140152] hover:text-gold-ink transition-colors"
                     >
                         Forgot password?
                     </Link>
@@ -179,7 +179,7 @@ export default function LoginForm() {
             </form>
 
             <p className="text-center text-sm text-gray-500 mt-8">
-                Don&apos;t have an account? <Link href="/auth/register" className="text-[#140152] font-semibold hover:text-[#f5bb00] transition-colors">Register</Link>
+                Don&apos;t have an account? <Link href="/auth/register" className="text-[#140152] font-semibold hover:text-gold-ink transition-colors">Register</Link>
             </p>
         </div>
     )

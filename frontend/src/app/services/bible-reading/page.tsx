@@ -130,7 +130,7 @@ export default function BibleReadingPage() {
                                     <p className="text-gray-600">{activeProgress.plan.title}</p>
                                 </div>
                                 <div className="text-right">
-                                    <div className="text-4xl font-black text-[#f5bb00]">
+                                    <div className="text-4xl font-black text-gold-ink">
                                         {getProgressPercentage(activeProgress)}%
                                     </div>
                                     <p className="text-sm text-gray-600">

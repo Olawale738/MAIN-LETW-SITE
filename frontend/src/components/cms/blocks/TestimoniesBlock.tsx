@@ -42,7 +42,7 @@ export default function TestimoniesBlock({ data }: TestimoniesBlockProps) {
     if (!testimonies.length) return null
 
     return (
-        <section className={`py-20 ${bgClass}`}>
+        <section className={`py-20 ${bgClass} ${bg === 'light' ? 'cms-light' : ''}`}>
             <div className="max-w-6xl mx-auto px-4">
                 {(title || subtitle) && (
                     <div className="text-center mb-14">

@@ -18,7 +18,7 @@ export default function MissionsPage() {
     return (
         <main className="min-h-screen bg-[#fbf5e6]">
             <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-24 pb-12 text-center">
-                <p className="text-[#f5bb00] font-bold tracking-[0.3em] text-xs uppercase mb-3 inline-flex items-center gap-2"><Globe className="w-3.5 h-3.5" /> Sent into all the world</p>
+                <p className="text-gold-ink font-bold tracking-[0.3em] text-xs uppercase mb-3 inline-flex items-center gap-2"><Globe className="w-3.5 h-3.5" /> Sent into all the world</p>
                 <h1 className="text-4xl md:text-5xl font-black text-[#140152] leading-tight">Our Missionary Family</h1>
                 <p className="text-gray-600 mt-4 max-w-2xl mx-auto text-lg">Pray for them. Sponsor one of them. Stand with them as they take the Gospel to the nations.</p>
             </section>
@@ -30,7 +30,7 @@ export default function MissionsPage() {
                     <>
                         {featured.length > 0 && (
                             <div className="mb-12">
-                                <p className="text-xs font-bold uppercase tracking-wider text-[#f5bb00] mb-4">Featured this season</p>
+                                <p className="text-xs font-bold uppercase tracking-wider text-gold-ink mb-4">Featured this season</p>
                                 <div className="grid md:grid-cols-2 gap-6">
                                     {featured.map((m, i) => (
                                         <ScrollReveal key={m.id} delay={i * 60}>

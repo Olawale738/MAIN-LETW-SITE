@@ -59,7 +59,7 @@ export default function LifeEventsPage() {
                         We&apos;ve emailed a confirmation for your <strong className="text-[#140152]">{kindLabel.toLowerCase()}</strong> request to <strong className="text-[#140152]">{email}</strong>.
                     </p>
                     <div className="mt-5 bg-gray-50 border border-gray-100 rounded-2xl p-4 text-left">
-                        <p className="text-[10px] font-black uppercase tracking-widest text-[#f5bb00] mb-2">What happens next</p>
+                        <p className="text-[10px] font-black uppercase tracking-widest text-gold-ink mb-2">What happens next</p>
                         <ol className="text-xs text-gray-700 space-y-1.5 list-decimal ml-4">
                             <li>A pastor will reach out within <strong>3 working days</strong> to introduce themselves.</li>
                             <li>You&apos;ll be invited to a <strong>30-minute planning conversation</strong> — in person, on Zoom, or by phone.</li>
@@ -75,7 +75,7 @@ export default function LifeEventsPage() {
         <main className="min-h-screen bg-gradient-to-b from-[#fbf5e6] via-white to-[#fbf5e6]">
             <PageCmsOverlay slug="life-events" position="top" />
             <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-24 pb-12 text-center">
-                <p className="text-[#f5bb00] font-bold tracking-[0.3em] text-xs uppercase mb-3">{copy.eyebrow}</p>
+                <p className="text-gold-ink font-bold tracking-[0.3em] text-xs uppercase mb-3">{copy.eyebrow}</p>
                 <h1 className="text-4xl md:text-5xl font-black text-[#140152] leading-tight">{copy.title}</h1>
                 <p className="text-gray-600 mt-4 max-w-xl mx-auto">{copy.subtitle}</p>
             </section>

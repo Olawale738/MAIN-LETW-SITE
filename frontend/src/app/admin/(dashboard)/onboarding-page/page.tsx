@@ -154,7 +154,7 @@ export default function OnboardingPageAdmin() {
                 <TextArea label="Subtitle" rows={3} value={cfg.hero.subtitle}
                     onChange={v => setCfg({ ...cfg, hero: { ...cfg.hero, subtitle: v } })} />
                 <div className="border-t border-gray-100 mt-4 pt-3">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f5bb00] mb-2">Primary button (gold)</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-ink mb-2">Primary button (gold)</p>
                     <div className="grid md:grid-cols-2 gap-3">
                         <Field label="Label" value={cfg.hero.cta1_label}
                             onChange={v => setCfg({ ...cfg, hero: { ...cfg.hero, cta1_label: v } })} />
@@ -218,7 +218,7 @@ export default function OnboardingPageAdmin() {
                 <TextArea label="Body paragraph" rows={4} value={cfg.final_cta.body}
                     onChange={v => setCfg({ ...cfg, final_cta: { ...cfg.final_cta, body: v } })} />
                 <div className="border-t border-gray-100 mt-4 pt-3">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f5bb00] mb-2">Primary button (gold). Leave label blank to hide.</p>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-ink mb-2">Primary button (gold). Leave label blank to hide.</p>
                     <div className="grid md:grid-cols-2 gap-3">
                         <Field label="Label" value={cfg.final_cta.cta1_label}
                             onChange={v => setCfg({ ...cfg, final_cta: { ...cfg.final_cta, cta1_label: v } })} />

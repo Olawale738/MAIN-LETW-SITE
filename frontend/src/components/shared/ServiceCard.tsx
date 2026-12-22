@@ -34,7 +34,7 @@ export default function ServiceCard({
           href={buttonLink}
           className="inline-flex items-center gap-2 text-sm font-bold text-[#140152] group-hover:gap-3 transition-all"
         >
-          <span className="border-b border-[#140152]/30 group-hover:border-[#f5bb00] transition-colors pb-0.5 group-hover:text-[#f5bb00]">
+          <span className="border-b border-[#140152]/30 group-hover:border-[#f5bb00] transition-colors pb-0.5 group-hover:text-gold-ink">
             {buttonText}
           </span>
           <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

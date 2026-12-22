@@ -141,7 +141,7 @@ export default function RegisterForm() {
             </form>
 
             <p className="text-center text-sm text-gray-500 mt-8">
-                Already have an account? <Link href="/auth/login" className="text-[#140152] font-semibold hover:text-[#f5bb00] transition-colors">Sign In</Link>
+                Already have an account? <Link href="/auth/login" className="text-[#140152] font-semibold hover:text-gold-ink transition-colors">Sign In</Link>
             </p>
         </div>
     )

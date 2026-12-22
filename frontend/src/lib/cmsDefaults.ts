@@ -88,7 +88,7 @@ export const DEFAULT_HOME_BLOCKS: Block[] = [
         type: 'features',
         data: {
             title: "Discover Your Place",
-            subtitle: "Ministries &amp; Pathways",
+            subtitle: "Ministries & Pathways",
             columns: 3,
             style: 'cards',
             features: [

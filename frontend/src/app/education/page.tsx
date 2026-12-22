@@ -40,7 +40,7 @@ export default function EducationPage() {
         </div>
 
         <div className="max-w-4xl mx-auto text-center mb-20 space-y-4">
-          <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Academic Excellence</span>
+          <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Academic Excellence</span>
           <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Our Educational Mission</h2>
           <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full" />
           <p className="text-lg text-[#140152]/70 leading-relaxed max-w-2xl mx-auto pt-4 font-medium">
@@ -106,7 +106,7 @@ export default function EducationPage() {
       <SectionWrapper background="gray">
         <div className="max-w-6xl mx-auto mt-40">
           <div className="text-center mb-16 space-y-4">
-            <span className="text-[#f5bb00] font-bold uppercase tracking-[0.2em] text-sm">Distinctives</span>
+            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Distinctives</span>
             <h2 className="text-3xl md:text-4xl font-black text-[#140152]">Why Choose Our Schools?</h2>
           </div>
 

@@ -137,7 +137,7 @@ export default function BibleStudySettingsAdmin() {
             {/* Header */}
             <div className="mb-8">
                 <Link href="/admin">
-                    <Button variant="ghost" className="mb-4 text-[#140152] hover:text-[#f5bb00]">
+                    <Button variant="ghost" className="mb-4 text-[#140152] hover:text-gold-ink">
                         <ArrowLeft className="mr-2 w-4 h-4" />
                         Back to Admin
                     </Button>
@@ -226,7 +226,7 @@ export default function BibleStudySettingsAdmin() {
                                     <Sparkles className="w-5 h-5 text-[#f5bb00]" />
                                     <h2 className="text-2xl font-bold text-[#140152]">Impact Stats strip</h2>
                                 </div>
-                                <button type="button" onClick={() => setImpactStats([...impactStats, { label: '', value: '' }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-[#f5bb00]">
+                                <button type="button" onClick={() => setImpactStats([...impactStats, { label: '', value: '' }])} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-gold-ink">
                                     <Plus className="w-4 h-4" /> Add stat
                                 </button>
                             </div>
@@ -264,7 +264,7 @@ export default function BibleStudySettingsAdmin() {
                                     <BookOpen className="w-5 h-5 text-[#f5bb00]" />
                                     <h2 className="text-2xl font-bold text-[#140152]">Weekly Topics &amp; Quizzes</h2>
                                 </div>
-                                <button type="button" onClick={addTopic} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-[#f5bb00]">
+                                <button type="button" onClick={addTopic} className="inline-flex items-center gap-1 text-sm font-bold text-[#140152] hover:text-gold-ink">
                                     <Plus className="w-4 h-4" /> Add topic
                                 </button>
                             </div>

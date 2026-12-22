@@ -322,7 +322,7 @@ export default function ChatWidget() {
                                             <div className={`max-w-[78%] px-3 py-2 rounded-2xl text-sm leading-relaxed shadow-sm
                                                 ${mine ? 'bg-[#140152] text-white rounded-tr-sm' : 'bg-white border border-gray-100 text-gray-800 rounded-tl-sm'}`}>
                                                 {!mine && (
-                                                    <p className="text-[10px] font-bold text-[#f5bb00] mb-1 uppercase tracking-wide">{msg.sender?.name || 'Them'}</p>
+                                                    <p className="text-[10px] font-bold text-gold-ink mb-1 uppercase tracking-wide">{msg.sender?.name || 'Them'}</p>
                                                 )}
                                                 <p className="whitespace-pre-wrap">{msg.body}</p>
                                                 <p className={`text-[10px] mt-1 ${mine ? 'text-blue-200' : 'text-gray-400'}`}>

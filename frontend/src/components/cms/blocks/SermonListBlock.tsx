@@ -93,7 +93,7 @@ export default function SermonListBlock({ data }: SermonListBlockProps) {
                                 </div>
                                 <CardContent className="p-6 flex-grow flex flex-col justify-between">
                                     <div>
-                                        <span className="text-xs font-bold text-[#f5bb00] uppercase tracking-wider mb-2 block">
+                                        <span className="text-xs font-bold text-gold-ink uppercase tracking-wider mb-2 block">
                                             {sermon.series || "Sunday Service"}
                                         </span>
                                         <h3 className="text-xl font-bold text-[#140152] mb-2 leading-tight line-clamp-2">{sermon.title}</h3>

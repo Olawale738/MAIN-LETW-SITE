@@ -28,7 +28,7 @@ export default function DailyVerseWidget() {
         <section className="py-16 px-4 bg-gradient-to-b from-[#fbf5e6] via-white to-[#fbf5e6]">
             <div className="max-w-3xl mx-auto">
                 <div className="text-center mb-6">
-                    <p className="inline-flex items-center gap-2 text-[#f5bb00] font-bold tracking-[0.3em] text-xs uppercase">
+                    <p className="inline-flex items-center gap-2 text-gold-ink font-bold tracking-[0.3em] text-xs uppercase">
                         <Sparkles className="w-3.5 h-3.5" /> Verse of the day · {today}
                     </p>
                 </div>
@@ -37,7 +37,7 @@ export default function DailyVerseWidget() {
                     <p className="relative text-xl sm:text-2xl md:text-3xl font-medium text-[#140152] leading-snug" style={{ fontFamily: '"Cormorant Garamond","Playfair Display",Georgia,serif' }}>
                         {verse.text}
                     </p>
-                    <footer className="mt-6 text-[#f5bb00] font-black tracking-wider uppercase text-sm">
+                    <footer className="mt-6 text-gold-ink font-black tracking-wider uppercase text-sm">
                         — {verse.reference}{verse.translation ? <span className="text-gray-400 font-bold ml-2">({verse.translation})</span> : null}
                     </footer>
                 </blockquote>

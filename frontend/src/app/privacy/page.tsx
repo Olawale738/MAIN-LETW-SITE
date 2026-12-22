@@ -67,7 +67,7 @@ export default function PrivacyPage() {
     return (
         <main className="min-h-screen bg-[#fbf5e6]">
             <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-24 pb-12 text-center">
-                <p className="inline-flex items-center gap-2 text-[#f5bb00] font-bold tracking-[0.3em] text-xs uppercase mb-3"><ShieldCheck className="w-3.5 h-3.5" /> Your privacy</p>
+                <p className="inline-flex items-center gap-2 text-gold-ink font-bold tracking-[0.3em] text-xs uppercase mb-3"><ShieldCheck className="w-3.5 h-3.5" /> Your privacy</p>
                 <h1 className="text-4xl md:text-5xl font-black text-[#140152] leading-tight">{c.title}</h1>
                 <p className="text-gray-500 mt-3 text-sm">Last updated: {c.last_updated}</p>
             </section>
