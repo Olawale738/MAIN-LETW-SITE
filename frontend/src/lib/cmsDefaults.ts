@@ -1,4 +1,5 @@
 import { Block } from './api';
+import { WELCOME_STATEMENT } from '@/lib/cmsUpgrade';
 
 export const DEFAULT_HOME_BLOCKS: Block[] = [
     // NOTE: the hero slider AND the 'How Can We Help You Today?' button group
@@ -35,20 +36,7 @@ export const DEFAULT_HOME_BLOCKS: Block[] = [
             ]
         }
     },
-    {
-        id: 'home-welcome',
-        type: 'content',
-        data: {
-            title: "We Are More Than <br /><span style='color:#f5bb00;'>A Church</span>",
-            content: `
-                <p class="text-lg text-gray-600 leading-relaxed font-medium mb-4">We are a movement - built on unshakeable faith, genuine love, and sacrificial service. Light Encounter Tabernacle exists to awaken destinies, restore the broken, and release people into the fullness of God's purpose through the living, life-changing power of His Word.</p>
-                <p class="text-lg text-gray-600 leading-relaxed font-medium">Every message preached, every hand extended, every life touched is a declaration that God's light is real and His Kingdom is advancing - one transformed life at a time.</p>
-            `,
-            width: 'standard',
-            bg_color: 'white',
-            padding: 'medium'
-        }
-    },
+    { id: 'home-welcome', type: 'statement', data: WELCOME_STATEMENT },
     {
         id: 'home-video',
         type: 'video',

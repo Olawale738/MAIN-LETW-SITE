@@ -21,6 +21,8 @@ import NewsletterBlock from './blocks/NewsletterBlock';
 import ScriptureMarqueeBlock from './blocks/ScriptureMarqueeBlock';
 import TimelineBlock from './blocks/TimelineBlock';
 import FounderCardBlock from './blocks/FounderCardBlock';
+import StatementBlock from './blocks/StatementBlock';
+import { upgradeBlocks } from '@/lib/cmsUpgrade';
 
 /**
  * Saved text sometimes carries HTML entities ("Ministries &amp; Pathways").
@@ -68,6 +70,7 @@ const BLOCK_COMPONENTS: Record<string, React.FC<any>> = {
     'scripture-marquee': ScriptureMarqueeBlock,
     timeline: TimelineBlock,
     'founder-card': FounderCardBlock,
+    statement: StatementBlock,
 };
 
 export default function PageRenderer({ blocks }: PageRendererProps) {
@@ -77,7 +80,7 @@ export default function PageRenderer({ blocks }: PageRendererProps) {
 
     return (
         <div className="flex flex-col w-full">
-            {blocks.map((block) => {
+            {upgradeBlocks(blocks).map((block) => {
                 const Component = BLOCK_COMPONENTS[block.type];
 
                 if (!Component) {

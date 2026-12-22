@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import BlockEditor from './BlockEditor';
 import { cn } from '@/lib/utils';
+import { WELCOME_STATEMENT } from '@/lib/cmsUpgrade';
 
 interface PageBuilderProps {
     blocks: Block[];
@@ -20,6 +21,7 @@ const BLOCK_TYPES: { type: BlockType; label: string }[] = [
     { type: 'hero', label: 'Hero Section' },
     { type: 'hero-slider', label: '🎬 Hero Slider (Carousel)' },
     { type: 'content', label: 'Content (Text/HTML)' },
+    { type: 'statement', label: 'Who We Are (Heading + Points)' },
     { type: 'features', label: 'Features (Grid)' },
     { type: 'image', label: 'Image' },
     { type: 'gallery', label: '🖼️ Photo Gallery' },
@@ -108,6 +110,7 @@ export default function PageBuilder({ blocks, onChange }: PageBuilderProps) {
                 reverse: false,
                 bg: 'white',
             };
+            case 'statement': return structuredClone(WELCOME_STATEMENT);
             case 'timeline': return {
                 eyebrow: 'A Journey of Faith', title: 'Our Story', subtitle: 'Every chapter has been written by grace.', bg: 'brand',
                 milestones: [

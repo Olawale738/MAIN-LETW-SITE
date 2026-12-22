@@ -22,6 +22,7 @@ import GalleryEditor from './editors/GalleryEditor';
 import NewsletterEditor from './editors/NewsletterEditor';
 import ScriptureMarqueeEditor from './editors/ScriptureMarqueeEditor';
 import TimelineEditor from './editors/TimelineEditor';
+import StatementEditor from './editors/StatementEditor';
 import FounderCardEditor from './editors/FounderCardEditor';
 
 interface BlockEditorProps {
@@ -50,6 +51,7 @@ const EDITOR_COMPONENTS: Record<string, React.FC<any>> = {
     newsletter: NewsletterEditor,
     'scripture-marquee': ScriptureMarqueeEditor,
     timeline: TimelineEditor,
+    statement: StatementEditor,
     'founder-card': FounderCardEditor,
 };
 

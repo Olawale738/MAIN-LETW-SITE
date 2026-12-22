@@ -7,6 +7,7 @@ import { Loader2, Save, LayoutTemplate, Eye, Upload, ArrowRight } from 'lucide-r
 import Link from 'next/link'
 import { useToast } from '@/components/ui/toast'
 import PageBuilder from '@/components/admin/cms/PageBuilder'
+import { upgradeBlocks } from '@/lib/cmsUpgrade'
 import { DEFAULT_HOME_BLOCKS, DEFAULT_ABOUT_BLOCKS, DEFAULT_IMPACT_BLOCKS, DEFAULT_SUNDAY_SERVICE_BLOCKS, DEFAULT_EVANGELISM_BLOCKS, DEFAULT_DOWNLOAD_BLOCKS, DEFAULT_ONBOARDING_BLOCKS, DEFAULT_LENT_BLOCKS } from '@/lib/cmsDefaults'
 
 export default function GenericPageEditor() {
@@ -47,7 +48,7 @@ export default function GenericPageEditor() {
             if (data) {
                 setTitle(data.title)
                 if (data.content && data.content.blocks && data.content.blocks.length > 0) {
-                    setBlocks(data.content.blocks)
+                    setBlocks(upgradeBlocks(data.content.blocks))
                 } else {
                     console.log("No block content found, using defaults")
                     setBlocks(getDefaultsForSlug(slug))
