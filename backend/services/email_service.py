@@ -1113,6 +1113,10 @@ async def send_contact_message_notice(
         people = f"{party_size} people" if (party_size or 1) > 1 else "1 person"
         line = f"[Visit] {name} is coming on {day}"
         body = "{name} is coming on {day}.\nHow many: {people}\nEmail: {email}\n"
+    elif kind == "prayer":
+        day = people = ""
+        line = f"[Prayer] Prayer request from {name}"
+        body = "{name} has asked for prayer.\nEmail: {email}\n"
     else:
         day = people = ""
         line = f"[Contact] {subject or 'New message'} from {name}"
@@ -1124,6 +1128,17 @@ async def send_contact_message_notice(
     html_body = _render_admin_template_body(
         body, name=name, day=day, people=people, email=email, subject=subject, message=message)
     return await send_email(await _admin_notify_email(), line, html_body, reply_to=email)
+
+
+async def send_prayer_team_copy(to_email: str, name: str, message: str) -> bool:
+    """A prayer request, for one member of the prayer team. The visitor's email
+    address is left out: they gave it to the church, so a reply goes there."""
+    body = ("{name} has asked for prayer.\n{message}\n"
+            "Please pray for them, and keep this private.\n"
+            "Pressing Reply reaches the church office.")
+    html_body = _render_admin_template_body(body, name=name, message=message)
+    return await send_email(to_email, f"[Prayer] Please pray for {name}", html_body,
+                            reply_to=await _admin_notify_email())
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -6,16 +6,39 @@ import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { ApiError, contactApi } from '@/lib/api'
+import { ApiError, contactApi, type ContactKind } from '@/lib/api'
 import { longDate, sunday } from '@/lib/sundays'
 
 export const CHURCH_EMAIL = 'info@letw.org'
 
-const label = 'text-xs font-bold text-[#140152] uppercase tracking-widest pl-2'
+const label = 'block text-xs font-bold text-[#140152] uppercase tracking-widest pl-2'
 // 16px on phones: iPhones zoom the page when a smaller box is tapped.
 const box = 'rounded-xl border-gray-200 h-14 text-base md:text-sm'
 
 const EMPTY = { name: '', email: '', subject: '', message: '', people: '1', fax_number: '' }
+
+const COPY: Record<ContactKind, {
+  eyebrow: string; title: string; intro?: string
+  words: string; hint: string; rows: number; send: string
+  thanks: string; again: string
+}> = {
+  message: {
+    eyebrow: 'Send a Message', title: 'Get in Touch',
+    words: 'Message', hint: 'Tell us what’s on your mind…', rows: 4, send: 'Send Message',
+    thanks: 'We have your message.', again: 'Send another message',
+  },
+  visit: {
+    eyebrow: 'Your Visit', title: 'Tell us you’re coming', intro: 'We will save you a seat. Service starts at 9:00 AM.',
+    words: 'Anything we should know (optional)', hint: 'Children and their ages, a wheelchair, a question…', rows: 4, send: 'Save my seat',
+    thanks: 'We have your details and we are looking forward to meeting you. Service starts at 9:00 AM.', again: 'Add someone else',
+  },
+  prayer: {
+    eyebrow: 'Intercession', title: 'How Can We Pray?',
+    intro: 'Tell us what you are facing. Your request goes to the church office and our prayer team, and it is never shown on this website.',
+    words: 'Prayer Request', hint: 'Share as much or as little as you like…', rows: 8, send: 'Send my prayer request',
+    thanks: 'We have your request and our prayer team will be praying for you.', again: 'Send another request',
+  },
+}
 
 // The thank you is shorter than the form it replaces, so on a phone it would
 // otherwise land off screen.
@@ -31,7 +54,9 @@ function comingSundays(): string[] {
   return [0, 1, 2, 3].map(i => sunday(first + i, now))
 }
 
-export default function ContactForm({ visit = false }: { visit?: boolean }) {
+export default function ContactForm({ kind = 'message' }: { kind?: ContactKind }) {
+  const copy = COPY[kind]
+  const visit = kind === 'visit'
   const [form, setForm] = useState(EMPTY)
   const [days] = useState(() => (visit ? comingSundays() : []))
   const [day, setDay] = useState(days[0] ?? '')
@@ -42,8 +67,6 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
   const set = (field: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm(prev => ({ ...prev, [field]: e.target.value }))
 
-  const subject = visit ? `Coming on ${day && longDate(day)}` : form.subject
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (sending) return
@@ -51,9 +74,9 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
     setError('')
     try {
       await contactApi.send({
-        kind: visit ? 'visit' : 'message',
-        name: form.name, email: form.email.trim(), message: form.message, fax_number: form.fax_number,
-        ...(visit ? { visit_date: day, party_size: Number(form.people) || 1 } : { subject }),
+        kind, name: form.name, email: form.email.trim(), message: form.message, fax_number: form.fax_number,
+        ...(visit && { visit_date: day, party_size: Number(form.people) || 1 }),
+        ...(kind === 'message' && { subject: form.subject }),
       })
       // Only a message the church really has gets a thank you.
       setSentTo({ name: form.name.trim(), email: form.email.trim() })
@@ -67,15 +90,16 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
   }
 
   // Everything they typed, ready in their own email app, if our server is down.
+  const subject = visit ? `Coming on ${day && longDate(day)}` : kind === 'prayer' ? 'Prayer request' : form.subject
   const mailto = `mailto:${CHURCH_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
     [form.message, visit && `How many of us: ${form.people}`, form.name].filter(Boolean).join('\n\n'))}`
 
   return (
     <div className="space-y-8">
       <div className="space-y-4 text-center lg:text-left">
-        <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{visit ? 'Your Visit' : 'Send a Message'}</span>
-        <h2 className="text-4xl md:text-5xl font-black text-[#140152]">{visit ? 'Tell us you’re coming' : 'Get in Touch'}</h2>
-        {visit && <p className="text-balance text-lg font-medium text-[#140152]/70">We will save you a seat. Service starts at 9:00 AM.</p>}
+        <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">{copy.eyebrow}</span>
+        <h2 className="text-4xl md:text-5xl font-black text-[#140152]">{copy.title}</h2>
+        {copy.intro && <p className="text-balance text-lg font-medium leading-relaxed text-[#140152]/70">{copy.intro}</p>}
       </div>
 
       {sentTo ? (
@@ -83,12 +107,9 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
           <CheckCircle2 aria-hidden="true" className="w-12 h-12 text-green-600" />
           <h3 className="text-3xl font-black">{visit ? `See you on ${longDate(day)}, ${sentTo.name}` : `Thank you, ${sentTo.name}`}</h3>
           <p className="text-lg leading-relaxed text-[#140152]/70">
-            {visit ? 'We have your details and we are looking forward to meeting you. Service starts at 9:00 AM.' : 'We have your message.'}
-            {' '}If we need to reply, we will write to <strong className="break-words text-[#140152]">{sentTo.email}</strong>.
+            {copy.thanks} If we need to reply, we will write to <strong className="break-words text-[#140152]">{sentTo.email}</strong>.
           </p>
-          <Button type="button" variant="outline" className="rounded-full" onClick={() => setSentTo(null)}>
-            {visit ? 'Add someone else' : 'Send another message'}
-          </Button>
+          <Button type="button" variant="outline" className="rounded-full" onClick={() => setSentTo(null)}>{copy.again}</Button>
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-6 bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl shadow-gray-100 border border-gray-50">
@@ -103,7 +124,7 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
             </div>
           </div>
 
-          {visit ? (
+          {visit && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <label htmlFor="day" className={label}>Which Sunday</label>
@@ -117,7 +138,9 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
                 <Input id="people" name="people" type="number" inputMode="numeric" min={1} max={99} required value={form.people} onChange={set('people')} className={box} />
               </div>
             </div>
-          ) : (
+          )}
+
+          {kind === 'message' && (
             <div className="space-y-2">
               <label htmlFor="subject" className={label}>Subject</label>
               <Input id="subject" name="subject" required maxLength={200} value={form.subject} onChange={set('subject')} placeholder="How can we help you?" className={box} />
@@ -125,9 +148,9 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
           )}
 
           <div className="space-y-2">
-            <label htmlFor="message" className={label}>{visit ? 'Anything we should know (optional)' : 'Message'}</label>
-            <Textarea id="message" name="message" required={!visit} maxLength={5000} rows={4} value={form.message} onChange={set('message')}
-              placeholder={visit ? 'Children and their ages, a wheelchair, a question…' : 'Tell us what’s on your mind…'} className="rounded-2xl border-gray-200 text-base md:text-sm" />
+            <label htmlFor="message" className={label}>{copy.words}</label>
+            <Textarea id="message" name="message" required={!visit} maxLength={5000} rows={copy.rows} value={form.message} onChange={set('message')}
+              placeholder={copy.hint} className="rounded-2xl border-gray-200 text-base md:text-sm" />
           </div>
 
           {/* For robots only. People never see it and screen readers skip it. */}
@@ -153,7 +176,7 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
 
           <Button type="submit" variant="primary" disabled={sending} className="group w-full h-14 rounded-full py-0.5 px-1 pl-5 shadow-[0_0_20px_rgba(245,187,0,0.5)] hover:shadow-[0_0_30px_rgba(245,187,0,0.6)] transition-shadow duration-300">
             <span className="flex items-center justify-between w-full px-4">
-              <span>{sending ? 'Sending…' : visit ? 'Save my seat' : error === 'failed' ? 'Try again' : 'Send Message'}</span>
+              <span>{sending ? 'Sending…' : error === 'failed' ? 'Try again' : copy.send}</span>
               <span aria-hidden="true" className="p-2 bg-white rounded-full transition-transform group-hover:translate-x-1">
                 {sending ? <Loader2 className="w-4 h-4 animate-spin text-[#140152]" /> : <ArrowRight className="w-4 h-4 text-[#140152] -rotate-45" />}
               </span>
@@ -167,6 +190,6 @@ export default function ContactForm({ visit = false }: { visit?: boolean }) {
 
 /** /contact is the message form. /contact?visit=1 is "Tell us you're coming". */
 export function ContactFormFromLink() {
-  const visit = useSearchParams().has('visit')
-  return <ContactForm key={String(visit)} visit={visit} />
+  const kind = useSearchParams().has('visit') ? 'visit' : 'message'
+  return <ContactForm key={kind} kind={kind} />
 }

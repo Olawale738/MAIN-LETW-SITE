@@ -1,13 +1,14 @@
 """
 Contact messages.
 
-- Public: send a message, or tell the church you are coming on a Sunday
+- Public: send a message, ask for prayer, or say you are coming on a Sunday
 - Admin:  read them, mark them answered, delete them
 
 A message is saved before anything is emailed, so a mail problem can delay the
 office seeing it but can never lose it.
 """
 
+import asyncio
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Literal, Optional
 
@@ -18,7 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import AsyncSessionLocal, get_db
 from models.contact_message import ContactMessage
-from models.user import User
+from models.intercession import Intercessor
+from models.user import User, UserStatus
 from utils.dependencies import get_admin_user
 from utils.rate_limit import rate_limit
 
@@ -27,7 +29,7 @@ router = APIRouter(prefix="/api/contact", tags=["Contact"])
 
 
 class MessageIn(BaseModel):
-    kind: Literal["message", "visit"] = "message"
+    kind: Literal["message", "visit", "prayer"] = "message"
     name: str = Field(..., min_length=1, max_length=120)
     email: EmailStr
     subject: str = Field("", max_length=200)
@@ -72,10 +74,11 @@ class StatusIn(BaseModel):
     status: Literal["new", "answered", "spam"]
 
 
-async def _email_office(message_id: str) -> None:
-    """Send the church inbox its copy, and record whether it went."""
+async def _email_church(message_id: str) -> None:
+    """Send the church inbox its copy and record whether it went. A prayer
+    request then goes to everyone on the prayer team as well."""
     try:
-        from services.email_service import send_contact_message_notice
+        from services.email_service import send_contact_message_notice, send_prayer_team_copy
         async with AsyncSessionLocal() as db:
             row = await db.get(ContactMessage, message_id)
             if not row:
@@ -86,8 +89,19 @@ async def _email_office(message_id: str) -> None:
                 visit_date=row.visit_date, party_size=row.party_size,
             )
             await db.commit()
+            if row.kind != "prayer":
+                return
+            team = (await db.execute(
+                select(User.email).join(Intercessor, Intercessor.user_id == User.id)
+                .where(Intercessor.is_active.is_(True), User.status == UserStatus.ACTIVE)
+            )).scalars().all()
+        for address in team:
+            # One each, so nobody sees the others' addresses, and spaced out so
+            # the mail provider does not turn some away for coming too fast.
+            await send_prayer_team_copy(address, name=row.name, message=row.message)
+            await asyncio.sleep(0.6)
     except Exception as e:
-        print(f"[contact] office email failed for {message_id}: {type(e).__name__}: {e}", flush=True)
+        print(f"[contact] email failed for {message_id}: {type(e).__name__}: {e}", flush=True)
 
 
 @router.post("", status_code=201)
@@ -99,7 +113,7 @@ async def send_message(
     # for a family filling the form in together.
     _rl=Depends(rate_limit(10, 600, "contact")),
 ):
-    if body.kind == "message" and not body.message:
+    if body.kind != "visit" and not body.message:
         raise HTTPException(400, "Please write your message.")
     if body.kind == "visit" and not body.visit_date:
         raise HTTPException(400, "Please choose the Sunday you are coming.")
@@ -118,7 +132,7 @@ async def send_message(
     db.add(row)
     await db.commit()
     if row.status == "new":
-        background.add_task(_email_office, row.id)
+        background.add_task(_email_church, row.id)
     return {"ok": True}
 
 

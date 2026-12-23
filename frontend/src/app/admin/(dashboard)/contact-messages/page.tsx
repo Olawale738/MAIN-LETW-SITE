@@ -1,12 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { AlertCircle, Check, Loader2, MailOpen, Reply, RotateCcw, Trash2 } from 'lucide-react'
 import { contactApi, type ContactMessage, type ContactStatus } from '@/lib/api'
 import { longDate } from '@/lib/sundays'
 
 const TABS: { status: ContactStatus; label: string; empty: string }[] = [
-    { status: 'new', label: 'New', empty: 'No new messages. Anything sent from the Contact page appears here.' },
+    { status: 'new', label: 'New', empty: 'No new messages. Anything sent from the Contact and Prayer Request pages appears here.' },
     { status: 'answered', label: 'Answered', empty: 'Messages you mark as answered are kept here.' },
     { status: 'spam', label: 'Spam', empty: 'Nothing here. Messages from robots are held here and never emailed to you.' },
 ]
@@ -36,7 +37,7 @@ export default function ContactMessagesPage() {
     return (
         <div className="mx-auto max-w-4xl p-4 pb-20 sm:p-6">
             <h1 className="text-3xl font-black text-[#140152]">Contact messages</h1>
-            <p className="mt-1 text-sm text-gray-600">Sent from the Contact page and from &ldquo;Tell us you&rsquo;re coming&rdquo;. A copy goes to the church email.</p>
+            <p className="mt-1 text-sm text-gray-600">Messages, visits and prayer requests from the website. A copy goes to the church email, and prayer requests also go to everyone in the <Link href="/admin/intercessors" className="font-bold text-[#140152] underline underline-offset-4">Live Prayer Center</Link>.</p>
 
             <div className="mt-6 flex gap-2">
                 {TABS.map(t => (
@@ -61,7 +62,8 @@ export default function ContactMessagesPage() {
                         </li>
                     )}
                     {data?.items.map(m => {
-                        const topic = m.kind === 'visit' ? 'Your visit to Light Encounter Tabernacle' : `Re: ${m.subject || 'Your message'}`
+                        const topic = m.kind === 'visit' ? 'Your visit to Light Encounter Tabernacle'
+                            : m.kind === 'prayer' ? 'Your prayer request' : `Re: ${m.subject || 'Your message'}`
                         return (
                             <li key={m.id} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -74,7 +76,7 @@ export default function ContactMessagesPage() {
                                 <p className="mt-3 font-bold text-[#140152]">
                                     {m.kind === 'visit' && m.visit_date
                                         ? `Coming on ${longDate(m.visit_date)}, ${m.party_size && m.party_size > 1 ? `${m.party_size} people` : '1 person'}`
-                                        : m.subject}
+                                        : m.kind === 'prayer' ? 'Prayer request' : m.subject}
                                 </p>
                                 {m.message && <p className="mt-1 whitespace-pre-wrap break-words leading-relaxed text-gray-800">{m.message}</p>}
                                 {!m.emailed && m.status === 'new' && (

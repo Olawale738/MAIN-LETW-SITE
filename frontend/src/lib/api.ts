@@ -4300,13 +4300,14 @@ export const decisionsApi = {
 };
 
 // ─── Contact messages ───────────────────────────────────────────────────────
+export type ContactKind = 'message' | 'visit' | 'prayer';
 export interface ContactMessageInput {
-    kind: 'message' | 'visit'; name: string; email: string; subject?: string; message: string;
+    kind: ContactKind; name: string; email: string; subject?: string; message: string;
     visit_date?: string; party_size?: number; fax_number?: string;
 }
 export type ContactStatus = 'new' | 'answered' | 'spam';
 export interface ContactMessage {
-    id: string; kind: 'message' | 'visit'; name: string; email: string; subject: string; message: string;
+    id: string; kind: ContactKind; name: string; email: string; subject: string; message: string;
     visit_date: string | null; party_size: number | null; status: ContactStatus; emailed: boolean; created_at: string;
 }
 export const contactApi = {

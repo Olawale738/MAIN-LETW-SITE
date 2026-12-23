@@ -1,35 +1,11 @@
 'use client'
 
-import { useState } from 'react'
 import Hero from '@/components/shared/Hero'
 import SectionWrapper from '@/components/shared/SectionWrapper'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Button } from '@/components/ui/button'
-import { ArrowRight } from 'lucide-react'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
+import ContactForm from '@/components/contact/ContactForm'
 
 export default function PrayerRequestPage() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    prayerRequest: ''
-  })
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    console.log('Prayer request submitted:', formData)
-    alert('Thank you for sharing your prayer request. We will lift you up in prayer.')
-    setFormData({ name: '', email: '', prayerRequest: '' })
-  }
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value
-    }))
-  }
-
   return (
     <>
       <PageCmsOverlay slug="prayer-request" position="top" />
@@ -41,75 +17,8 @@ export default function PrayerRequestPage() {
 
       <SectionWrapper>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
-          <div className="space-y-8 order-2 lg:order-1">
-            <div className="space-y-4 text-center lg:text-left">
-              <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Intercession</span>
-              <h2 className="text-4xl md:text-5xl font-black text-[#140152]">How Can We Pray?</h2>
-            </div>
-            <p className="text-lg text-[#140152]/70 leading-relaxed font-medium text-center lg:text-left">
-              We believe in the power of prayer and would be honored to pray for you. Please share your prayer requests with us, and our prayer team will lift you up before the Lord.
-            </p>
-
-            <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 md:p-10 rounded-[2.5rem] shadow-2xl shadow-gray-100 border border-gray-50">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">
-                    Name
-                  </label>
-                  <Input
-                    id="name"
-                    name="name"
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="Your name"
-                    className="rounded-xl border-gray-100 h-14"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">
-                    Email Address
-                  </label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="your.email@example.com"
-                    className="rounded-xl border-gray-100 h-14"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="prayerRequest" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">
-                  Prayer Request
-                </label>
-                <Textarea
-                  id="prayerRequest"
-                  name="prayerRequest"
-                  required
-                  value={formData.prayerRequest}
-                  onChange={handleChange}
-                  placeholder="Share your prayer request here..."
-                  rows={8}
-                  className="rounded-2xl border-gray-100"
-                />
-              </div>
-
-              <Button type="submit" variant="primary" className="w-full h-14 rounded-full py-0.5 px-1 pl-5 shadow-[0_0_20px_rgba(245,187,0,0.5)] hover:shadow-[0_0_30px_rgba(245,187,0,0.6)] transition-shadow duration-300">
-                <div className="flex items-center justify-between w-full px-4">
-                  <p>Submit Request</p>
-                  <div className="p-2 bg-white fill-current rounded-full transition-transform group-hover:translate-x-1 text-black">
-                    <ArrowRight className="w-4 h-4 text-[#140152] -rotate-45" />
-                  </div>
-                </div>
-              </Button>
-            </form>
+          <div className="order-2 lg:order-1">
+            <ContactForm kind="prayer" />
           </div>
 
           <div className="order-1 lg:order-2 space-y-8">
@@ -125,7 +34,7 @@ export default function PrayerRequestPage() {
                 </div>
                 <h3 className="text-2xl font-black">Prayer Changes Things</h3>
                 <p className="text-lg italic font-medium leading-relaxed opacity-90">
-                  "The prayer of a righteous person is powerful and effective."
+                  &ldquo;The prayer of a righteous person is powerful and effective.&rdquo;
                 </p>
                 <p className="text-[#f5bb00] font-bold uppercase tracking-widest text-sm">- James 5:16</p>
               </div>

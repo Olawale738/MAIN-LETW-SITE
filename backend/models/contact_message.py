@@ -1,6 +1,6 @@
 """
-Messages visitors send from the Contact page, and "Tell us you're coming"
-from the Sunday page.
+Messages visitors send from the Contact page, "Tell us you're coming" from the
+Sunday page, and requests from the Prayer Request page.
 """
 
 import uuid
@@ -11,8 +11,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from database import Base
 
 
-# message = the Contact page form, visit = "Tell us you're coming"
-KINDS = ("message", "visit")
+# message = the Contact page form, visit = "Tell us you're coming",
+# prayer = the Prayer Request page
+KINDS = ("message", "visit", "prayer")
 # spam = filled in a field people cannot see. Kept, never emailed.
 STATUSES = ("new", "answered", "spam")
 
