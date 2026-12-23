@@ -42,6 +42,7 @@ export default function CTAEditor({ data, onChange }: CTAEditorProps) {
                     <SelectContent>
                         <SelectItem value="banner">Banner (Blue Background)</SelectItem>
                         <SelectItem value="simple">Simple (White Background)</SelectItem>
+                        <SelectItem value="gold">Gold Band (Big Words, Two Buttons)</SelectItem>
                     </SelectContent>
                 </Select>
             </div>
@@ -70,6 +71,19 @@ export default function CTAEditor({ data, onChange }: CTAEditorProps) {
                     />
                 </div>
             </div>
+
+            {data.style === 'gold' && (
+                <div className="grid grid-cols-2 gap-4">
+                    <label className="grid gap-2 text-sm font-medium">
+                        Second Button Text (Optional)
+                        <Input value={data.button2_text || ''} onChange={(e) => updateField('button2_text', e.target.value)} />
+                    </label>
+                    <label className="grid gap-2 text-sm font-medium">
+                        Second Button Link
+                        <Input value={data.button2_link || ''} onChange={(e) => updateField('button2_link', e.target.value)} />
+                    </label>
+                </div>
+            )}
         </div>
     );
 }

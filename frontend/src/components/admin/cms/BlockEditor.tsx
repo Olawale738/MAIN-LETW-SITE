@@ -23,6 +23,8 @@ import NewsletterEditor from './editors/NewsletterEditor';
 import ScriptureMarqueeEditor from './editors/ScriptureMarqueeEditor';
 import TimelineEditor from './editors/TimelineEditor';
 import StatementEditor from './editors/StatementEditor';
+import SundayWindowsEditor from './editors/SundayWindowsEditor';
+import SermonNotesEditor from './editors/SermonNotesEditor';
 import FounderCardEditor from './editors/FounderCardEditor';
 
 interface BlockEditorProps {
@@ -52,6 +54,8 @@ const EDITOR_COMPONENTS: Record<string, React.FC<any>> = {
     'scripture-marquee': ScriptureMarqueeEditor,
     timeline: TimelineEditor,
     statement: StatementEditor,
+    'sunday-windows': SundayWindowsEditor,
+    'sermon-notes': SermonNotesEditor,
     'founder-card': FounderCardEditor,
 };
 

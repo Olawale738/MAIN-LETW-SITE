@@ -19,6 +19,7 @@ const sidebarItems: SidebarItem[] = [
     { title: 'Analytics', href: '/admin/analytics', icon: BarChart },
     { title: 'Live Stream', href: '/admin/live-stream', icon: Radio },
     { title: 'Pending Approvals', href: '/admin/approvals', icon: Bell },
+    { title: 'Contact Messages', href: '/admin/contact-messages', icon: Mail },
     { title: 'Service Requests', href: '/admin/service-requests', icon: ClipboardList },
     { title: 'Volunteers', href: '/admin/volunteers', icon: UserCheck },
     { title: 'Announcements', href: '/admin/announcements', icon: Megaphone },

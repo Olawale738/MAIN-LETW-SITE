@@ -1,0 +1,177 @@
+.section {
+    position: relative;
+    overflow: hidden;
+    padding: 112px 0 104px;
+    color: #fff;
+    background: linear-gradient(180deg, #05011c 0, #0d0240 46%, #190763 100%);
+    font-family: var(--font-heading);
+}
+
+.inner {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    margin-bottom: 64px;
+}
+
+.title {
+    font-family: inherit;
+    font-size: clamp(3rem, 6.6vw, 5.75rem);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    white-space: pre-line;
+}
+
+.intro {
+    max-width: 15.5em;
+    padding-bottom: 0.4em;
+    font-family: inherit;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #d5ceff;
+}
+
+/* The middle window is taller. Sharing two rows keeps every sill level and
+   every heading on the same line. */
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1.12fr 1fr;
+    gap: 0 clamp(24px, 4vw, 56px);
+}
+
+.window {
+    position: relative;
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+}
+
+.sunrise { --light: rgba(255, 150, 40, 0.62); --edge: rgba(255, 170, 60, 0.34); }
+.sky { --light: rgba(120, 176, 255, 0.6); --edge: rgba(190, 214, 255, 0.42); }
+.violet { --light: rgba(139, 92, 246, 0.72); --edge: rgba(139, 92, 246, 0.4); }
+
+/* Light around the window, and light falling on the floor below it. */
+.window::before,
+.window::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+}
+
+.window::before {
+    inset: -14% -34% 6%;
+    background: radial-gradient(closest-side, var(--light), transparent);
+    opacity: 0.5;
+}
+
+.window::after {
+    right: -6%;
+    bottom: -2rem;
+    left: -6%;
+    height: 15rem;
+    background: radial-gradient(60% 70% at 50% 0, var(--light), transparent 72%);
+    opacity: 0.36;
+}
+
+.glass {
+    position: relative;
+    z-index: 1;
+    display: block;
+    align-self: end;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 34px var(--edge));
+}
+
+.words {
+    position: relative;
+    z-index: 1;
+    padding-top: 26px;
+}
+
+.name {
+    font-family: inherit;
+    font-size: 2.125rem;
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+}
+
+.text {
+    margin-top: 10px;
+    font-family: inherit;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #dcd6ff;
+    text-wrap: balance;
+}
+
+.link {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 6px 0;
+    font-weight: 700;
+    color: #ffcb2e;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+
+.link:hover { color: #fff; }
+
+.link:focus-visible {
+    border-radius: 4px;
+    outline: 3px solid #ffcb2e;
+    outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+    .section { padding: 72px 0 64px; }
+    .inner { padding: 0 20px; }
+
+    .head {
+        display: block;
+        margin-bottom: 44px;
+    }
+
+    .intro {
+        max-width: 18em;
+        margin-top: 16px;
+        font-size: 1.125rem;
+    }
+
+    .row {
+        grid-template-columns: minmax(0, 34rem);
+        gap: 44px;
+    }
+
+    .window {
+        grid-row: auto;
+        grid-template-rows: auto;
+        grid-template-columns: 42% 1fr;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .window::before { inset: -20% 40% -20% -24%; }
+    .window::after { display: none; }
+    .glass { align-self: center; }
+    .words { padding: 0; }
+    .name { font-size: 1.75rem; }
+
+    .text {
+        font-size: 1.0625rem;
+        line-height: 1.45;
+    }
+}

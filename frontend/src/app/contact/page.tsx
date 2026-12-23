@@ -1,40 +1,16 @@
 'use client'
 
-import { useState } from 'react'
+import { Suspense } from 'react'
 import Link from 'next/link'
 import Hero from '@/components/shared/Hero'
 import SectionWrapper from '@/components/shared/SectionWrapper'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
-import PremiumButton from '@/components/ui/PremiumButton'
-import { MapPin, Phone, Mail, Clock, ArrowRight } from 'lucide-react'
-import { toast } from 'sonner'
+import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
+import ContactForm, { CHURCH_EMAIL, ContactFormFromLink } from '@/components/contact/ContactForm'
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  })
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    console.log('Form submitted:', formData)
-    toast.success('Thank you for contacting us! We will get back to you soon.')
-    setFormData({ name: '', email: '', subject: '', message: '' })
-  }
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData(prev => ({
-      ...prev,
-      [e.target.name]: e.target.value
-    }))
-  }
-
   return (
     <>
       <PageCmsOverlay slug="contact" position="top" />
@@ -46,85 +22,10 @@ export default function ContactPage() {
 
       <SectionWrapper>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
-          {/* Contact Form */}
-          <div className="space-y-8">
-            <div className="space-y-4 text-center lg:text-left">
-              <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Send a Message</span>
-              <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Get in Touch</h2>
-            </div>
-            <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl shadow-gray-100 border border-gray-50">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">
-                    Full Name
-                  </label>
-                  <Input
-                    id="name"
-                    name="name"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    placeholder="John Doe"
-                    className="rounded-xl border-gray-100 h-14"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">
-                    Email Address
-                  </label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="john@example.com"
-                    className="rounded-xl border-gray-100 h-14"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="subject" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">
-                  Subject
-                </label>
-                <Input
-                  id="subject"
-                  name="subject"
-                  required
-                  value={formData.subject}
-                  onChange={handleChange}
-                  placeholder="How can we help you?"
-                  className="rounded-xl border-gray-100 h-14"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">
-                  Message
-                </label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  required
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Tell us what's on your mind..."
-                  rows={4}
-                  className="rounded-2xl border-gray-100"
-                />
-              </div>
-
-              <Button type="submit" variant="primary" className="w-full h-14 rounded-full py-0.5 px-1 pl-5 shadow-[0_0_20px_rgba(245,187,0,0.5)] hover:shadow-[0_0_30px_rgba(245,187,0,0.6)] transition-shadow duration-300">
-                <div className="flex items-center justify-between w-full px-4">
-                  <p>Send Message</p>
-                  <div className="p-2 bg-white fill-current rounded-full transition-transform group-hover:translate-x-1 text-black">
-                    <ArrowRight className="w-4 h-4 text-[#140152] -rotate-45" />
-                  </div>
-                </div>
-              </Button>
-            </form>
+          <div id="form" className="scroll-mt-6">
+            <Suspense fallback={<ContactForm />}>
+              <ContactFormFromLink />
+            </Suspense>
           </div>
 
           {/* Contact Information */}
@@ -138,7 +39,7 @@ export default function ContactPage() {
               {[
                 { icon: MapPin, title: "Headquarters", info: "123 Church Street, Abuja, FCT, Nigeria" },
                 { icon: Phone, title: "Phone Support", info: "+234 123 456 7890 \n +234 098 765 4321" },
-                { icon: Mail, title: "Email Address", info: "info@thelight.org \n contact@thelight.org" },
+                { icon: Mail, title: "Email Address", info: CHURCH_EMAIL },
                 { icon: Clock, title: "Office Hours", info: "Mon-Fri: 9AM - 5PM \n Sun: Worship Services" }
               ].map((item, i) => (
                 <Card key={i} className="group p-2 border-none shadow-xl shadow-gray-100 bg-white">

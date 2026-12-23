@@ -11,6 +11,7 @@ import {
 import BlockEditor from './BlockEditor';
 import { cn } from '@/lib/utils';
 import { WELCOME_STATEMENT } from '@/lib/cmsUpgrade';
+import { SERMON_NOTES, SUNDAY_WINDOWS } from '@/lib/sundayBlocks';
 
 interface PageBuilderProps {
     blocks: Block[];
@@ -22,6 +23,8 @@ const BLOCK_TYPES: { type: BlockType; label: string }[] = [
     { type: 'hero-slider', label: '🎬 Hero Slider (Carousel)' },
     { type: 'content', label: 'Content (Text/HTML)' },
     { type: 'statement', label: 'Who We Are (Big Words + Moving Light)' },
+    { type: 'sunday-windows', label: 'Church Windows (What a Sunday Is Like)' },
+    { type: 'sermon-notes', label: 'Sermon Notes (A Sheet to Write On)' },
     { type: 'features', label: 'Features (Grid)' },
     { type: 'image', label: 'Image' },
     { type: 'gallery', label: '🖼️ Photo Gallery' },
@@ -111,6 +114,8 @@ export default function PageBuilder({ blocks, onChange }: PageBuilderProps) {
                 bg: 'white',
             };
             case 'statement': return structuredClone(WELCOME_STATEMENT);
+            case 'sunday-windows': return structuredClone(SUNDAY_WINDOWS);
+            case 'sermon-notes': return structuredClone(SERMON_NOTES);
             case 'timeline': return {
                 eyebrow: 'A Journey of Faith', title: 'Our Story', subtitle: 'Every chapter has been written by grace.', bg: 'brand',
                 milestones: [

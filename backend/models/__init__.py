@@ -62,6 +62,7 @@ from models.evangelism import EvangelismInterest
 from models.leaflet import EvangelismLeaflet
 from models.theology import TheologyProgram, TheologyApplication
 from models.newsletter import NewsletterSubscriber, NewsletterBroadcast
+from models.contact_message import ContactMessage
 from models.chat_extensions import (
     MessageReaction, MessageAttachment, MessageReply, MessageMention,
     MessageEdit, PinnedMessage, StarredMessage, ConversationSettings,
@@ -189,4 +190,5 @@ __all__ = [
     "RaiseHand",
     "OnlineCommunion",
     "AiConfig",
+    "ContactMessage",
 ]

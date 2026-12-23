@@ -331,6 +331,10 @@ app.include_router(directory_router.router)
 from routers import church_locations as church_locations_router
 app.include_router(church_locations_router.router)
 
+# Contact page messages and "Tell us you're coming"
+from routers import contact as contact_router
+app.include_router(contact_router.router)
+
 # User profile, activity, prayer wall
 try:
     from routers import profile as profile_router

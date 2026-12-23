@@ -2760,7 +2760,7 @@ export const liveStreamApi = {
 
 // ============= CMS Types =============
 
-export type BlockType = 'hero' | 'hero-slider' | 'content' | 'features' | 'cta' | 'image' | 'video' | 'upcoming-events' | 'sermon-list' | 'leadership-list' | 'button-group' | 'stats' | 'testimonies' | 'scripture' | 'service-times' | 'gallery' | 'newsletter' | 'scripture-marquee' | 'timeline' | 'founder-card' | 'statement';
+export type BlockType = 'hero' | 'hero-slider' | 'content' | 'features' | 'cta' | 'image' | 'video' | 'upcoming-events' | 'sermon-list' | 'leadership-list' | 'button-group' | 'stats' | 'testimonies' | 'scripture' | 'service-times' | 'gallery' | 'newsletter' | 'scripture-marquee' | 'timeline' | 'founder-card' | 'statement' | 'sunday-windows' | 'sermon-notes';
 
 export interface Block {
     id: string;
@@ -4297,6 +4297,23 @@ export const decisionsApi = {
     publicTestimonies: (limit = 50) => fetchApi<DecisionEntry[]>(`/decisions/testimonies?limit=${limit}`),
     publicSubmitTestimony: (b: { name?: string; email?: string; testimony: string }) =>
         fetchApi<{ ok: boolean; message: string }>('/decisions/testimonies/submit', { method: 'POST', body: JSON.stringify(b) }),
+};
+
+// ─── Contact messages ───────────────────────────────────────────────────────
+export interface ContactMessageInput {
+    kind: 'message' | 'visit'; name: string; email: string; subject?: string; message: string;
+    visit_date?: string; party_size?: number; fax_number?: string;
+}
+export type ContactStatus = 'new' | 'answered' | 'spam';
+export interface ContactMessage {
+    id: string; kind: 'message' | 'visit'; name: string; email: string; subject: string; message: string;
+    visit_date: string | null; party_size: number | null; status: ContactStatus; emailed: boolean; created_at: string;
+}
+export const contactApi = {
+    send: (b: ContactMessageInput) => fetchApi<{ ok: boolean }>('/contact', { method: 'POST', body: JSON.stringify(b) }),
+    adminList: (status: ContactStatus) => fetchApi<{ items: ContactMessage[]; counts: Partial<Record<ContactStatus, number>> }>(`/contact/admin?status=${status}`),
+    adminSetStatus: (id: string, status: ContactStatus) => fetchApi<{ ok: boolean }>(`/contact/admin/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
+    adminDelete: (id: string) => fetchApi<{ ok: boolean }>(`/contact/admin/${id}`, { method: 'DELETE' }),
 };
 
 // ─── Missionary Sponsorship (#6) ───────────────────────────────────────────

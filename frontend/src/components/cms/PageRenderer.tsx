@@ -22,6 +22,8 @@ import ScriptureMarqueeBlock from './blocks/ScriptureMarqueeBlock';
 import TimelineBlock from './blocks/TimelineBlock';
 import FounderCardBlock from './blocks/FounderCardBlock';
 import StatementBlock from './blocks/StatementBlock';
+import SundayWindowsBlock from './blocks/SundayWindowsBlock';
+import SermonNotesBlock from './blocks/SermonNotesBlock';
 import { upgradeBlocks } from '@/lib/cmsUpgrade';
 
 /**
@@ -71,6 +73,8 @@ const BLOCK_COMPONENTS: Record<string, React.FC<any>> = {
     timeline: TimelineBlock,
     'founder-card': FounderCardBlock,
     statement: StatementBlock,
+    'sunday-windows': SundayWindowsBlock,
+    'sermon-notes': SermonNotesBlock,
 };
 
 export default function PageRenderer({ blocks }: PageRendererProps) {

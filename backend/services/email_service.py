@@ -181,7 +181,7 @@ def invalidate_email_config() -> None:
 
 
 async def send_email(to_email: str, subject: str, html_content: str,
-                     area: Optional[str] = None) -> bool:
+                     area: Optional[str] = None, reply_to: Optional[str] = None) -> bool:
     """
     Send an email to the specified address.
     In development mode (EMAIL_ENABLED=False), logs to console instead.
@@ -197,6 +197,8 @@ async def send_email(to_email: str, subject: str, html_content: str,
     cfg = await _email_config()
     if area and cfg.get("areas", {}).get(area):
         cfg = {**cfg, "from_address": cfg["areas"][area]}
+    if reply_to:
+        cfg = {**cfg, "reply_to": reply_to}
     if not cfg["enabled"]:
         # Development mode: log to console
         print("\n" + "=" * 60)
@@ -236,6 +238,8 @@ async def send_email_resend(to_email: str, subject: str, html_content: str, api_
             "subject": subject,
             "html": html_content,
         }
+        if cfg.get("reply_to"):
+            params["reply_to"] = cfg["reply_to"]
 
         email = resend.Emails.send(params)
         print(f"✅ Email sent successfully via Resend to {to_email} (ID: {email.get('id', 'unknown')})")
@@ -264,6 +268,8 @@ async def send_email_smtp(to_email: str, subject: str, html_content: str,
         message["From"] = f"{_from_name} <{_from_addr}>"
         message["To"] = to_email
         message["Subject"] = subject
+        if cfg.get("reply_to"):
+            message["Reply-To"] = cfg["reply_to"]
 
         html_part = MIMEText(html_content, "html")
         message.attach(html_part)
@@ -1091,6 +1097,33 @@ async def _admin_notify_email() -> str:
     except Exception as e:
         logger.warning("Failed to read admin notify email from footer key: %s", e)
     return getattr(settings, "CONTACT_EMAIL", None) or "info@letw.org"
+
+
+async def send_contact_message_notice(
+    kind: str, name: str, email: str, subject: str, message: str,
+    visit_date=None, party_size: Optional[int] = None,
+) -> bool:
+    """Send the church inbox a visitor's message. Pressing Reply answers the
+    visitor. Returns False when email is switched off, so the dashboard can say
+    the message was never emailed."""
+    if not (await _email_config())["enabled"]:
+        return False
+    if kind == "visit":
+        day = f"{visit_date:%A} {visit_date.day} {visit_date:%B}"
+        people = f"{party_size} people" if (party_size or 1) > 1 else "1 person"
+        line = f"[Visit] {name} is coming on {day}"
+        body = "{name} is coming on {day}.\nHow many: {people}\nEmail: {email}\n"
+    else:
+        day = people = ""
+        line = f"[Contact] {subject or 'New message'} from {name}"
+        body = "{name} sent a message from the Contact page.\nEmail: {email}\nSubject: {subject}\n"
+    if message:
+        body += "Message:\n{message}\n"
+    body += f"Press Reply to answer. All messages: {settings.FRONTEND_URL}/admin/contact-messages"
+    # {message} is filled in last, so braces a visitor types are left as typed.
+    html_body = _render_admin_template_body(
+        body, name=name, day=day, people=people, email=email, subject=subject, message=message)
+    return await send_email(await _admin_notify_email(), line, html_body, reply_to=email)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
