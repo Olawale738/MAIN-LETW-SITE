@@ -1,30 +1,22 @@
 import type { Block } from '@/lib/api'
 
-export type StatementIcon = 'sunrise' | 'heart' | 'send'
-export interface StatementPoint { icon?: StatementIcon; title: string; text?: string }
 export interface StatementData {
-    eyebrow?: string
-    title?: string
-    title_highlight?: string
+    /** First sentence, set in bold. */
     lead?: string
-    points?: StatementPoint[]
-    closing?: string
-    closing_highlight?: string
+    /** The rest of the same paragraph. */
+    text?: string
+    image?: string
+    image_alt?: string
 }
 
-/** The homepage "We Are More Than A Church" section. */
+export const WELCOME_PHOTO = '/who-we-are-1500.webp'
+
+/** The homepage "We are more than a church" section. */
 export const WELCOME_STATEMENT: StatementData = {
-    eyebrow: 'Who we are',
-    title: 'We Are More Than',
-    title_highlight: 'A Church',
-    lead: 'We are a movement of people held together by unshakeable faith, genuine love and sacrificial service.',
-    points: [
-        { icon: 'sunrise', title: 'Awaken destinies', text: 'God has a purpose for your life. We help you find it and step into it.' },
-        { icon: 'heart', title: 'Restore the broken', text: 'No one is too far gone. Here, wounded hearts find healing and hope.' },
-        { icon: 'send', title: 'Release into purpose', text: 'Through the living Word, you are equipped to serve, to lead and to live fully for Him.' },
-    ],
-    closing: "God's light is real, and His Kingdom is advancing.",
-    closing_highlight: 'One transformed life at a time.',
+    lead: 'We are more than a church.',
+    text: 'We are a movement built on unshakeable faith, genuine love and sacrificial service, here to awaken destinies, restore the broken and release people into the fullness of God\u2019s purpose.',
+    image: WELCOME_PHOTO,
+    image_alt: 'A woman worshipping with her eyes closed and her hand on her heart, among the congregation',
 }
 
 // The text this section was first published with, as saved in the database.

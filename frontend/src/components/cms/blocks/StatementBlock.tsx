@@ -1,58 +1,45 @@
 import React from 'react'
-import { HeartHandshake, Send, Sunrise } from 'lucide-react'
-import type { StatementData, StatementIcon } from '@/lib/cmsUpgrade'
+import { cmsApi } from '@/lib/api'
+import { WELCOME_PHOTO, type StatementData } from '@/lib/cmsUpgrade'
 
-const ICONS: Record<StatementIcon, React.ElementType> = { sunrise: Sunrise, heart: HeartHandshake, send: Send }
+function resolveImg(src?: string): string | null {
+    if (!src) return null
+    return src.startsWith('http') || src.startsWith('/') ? src : cmsApi.getImageUrl(src)
+}
 
 /**
- * A short statement of who the church is: the claim on one side, what it means
- * on the other. On a phone the two stack, and every line shares one margin.
+ * Who the church is, in one paragraph beside an edge-to-edge photo. The first
+ * sentence is the section's heading but reads as part of the paragraph. On a
+ * phone the photo sits on top. Type is sized so that the first sentence, as
+ * written by default, fits on one line at every width.
  */
 export default function StatementBlock({ data }: { data: StatementData }) {
-    const { eyebrow, title, title_highlight, lead, points = [], closing, closing_highlight } = data
-    if (!title && !lead && points.length === 0) return null
+    const { lead, text, image, image_alt = '' } = data
+    const src = resolveImg(image)
+    if (!lead && !text) return null
 
     return (
-        <section
-            className="relative overflow-hidden bg-white py-16 md:py-24"
-            style={{ backgroundImage: 'radial-gradient(46rem 30rem at 12% 0%, rgba(245,187,0,0.13), transparent 70%)' }}
-        >
-            <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16">
-                <div className="lg:col-span-5">
-                    {eyebrow && <p className="mb-4 text-sm font-bold text-gold-ink">{eyebrow}</p>}
-                    {(title || title_highlight) && (
-                        <h2 className="text-[clamp(1.75rem,9.8vw,3.75rem)] font-black leading-[1.05] tracking-tight text-[#140152] lg:text-[3.75rem]">
-                            {title && <span className="block text-balance">{title}</span>}
-                            {title_highlight && <span className="block text-[#a87600]">{title_highlight}</span>}
-                        </h2>
-                    )}
-                    {lead && <p className="mt-6 max-w-[36ch] text-pretty text-lg leading-relaxed text-[#140152]/80 md:text-xl md:leading-relaxed">{lead}</p>}
+        <section className={`bg-white text-[#140152] ${src ? 'lg:grid lg:min-h-[42.5rem] lg:grid-cols-2' : ''}`}>
+            {src && (
+                <div className="relative aspect-square overflow-hidden bg-[#140152] sm:aspect-[3/2] lg:aspect-auto">
+                    <img
+                        src={src}
+                        srcSet={src === WELCOME_PHOTO ? '/who-we-are-800.webp 800w, /who-we-are-1500.webp 1500w' : undefined}
+                        sizes="(min-width: 1024px) 50vw, 100vw"
+                        alt={image_alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover object-[42%_30%]"
+                    />
                 </div>
-
-                <div className="lg:col-span-7">
-                    {points.length > 0 && (
-                        <ul className="border-t border-[#140152]/15">
-                            {points.map((p, i) => {
-                                const Icon = ICONS[p.icon ?? 'sunrise'] ?? Sunrise
-                                return (
-                                    <li key={i} className="flex gap-4 border-b border-[#140152]/15 py-6 sm:gap-6 md:py-7">
-                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#140152]" aria-hidden="true">
-                                            <Icon className="h-5 w-5 text-[#f5bb00]" />
-                                        </span>
-                                        <div className="min-w-0">
-                                            <h3 className="text-xl font-black leading-snug text-[#140152] md:text-2xl">{p.title}</h3>
-                                            {p.text && <p className="mt-1.5 max-w-[52ch] text-pretty text-base leading-relaxed text-gray-600 md:text-lg md:leading-relaxed">{p.text}</p>}
-                                        </div>
-                                    </li>
-                                )
-                            })}
-                        </ul>
-                    )}
-                    {(closing || closing_highlight) && (
-                        <p className="mt-7 text-lg font-bold leading-snug text-[#140152] md:text-xl">
-                            {closing} {closing_highlight && <span className="block text-gold-ink">{closing_highlight}</span>}
-                        </p>
-                    )}
+            )}
+            <div className={`flex items-center px-5 pb-16 pt-10 sm:px-10 sm:py-16 lg:px-[6vw] lg:py-20 ${src ? '' : 'justify-center'}`}>
+                <div
+                    className="max-w-[13.5em] text-pretty text-[clamp(1.25rem,6.8vw,1.875rem)] font-medium leading-[1.24] tracking-[-0.028em] sm:max-w-[20em] sm:text-[2.125rem] lg:max-w-[13.5em] lg:text-[clamp(1.75rem,2.95vw,2.875rem)] lg:leading-[1.22]"
+                    style={{ fontFamily: 'var(--font-heading)' }}
+                >
+                    {lead && <h2 className="inline font-black">{lead}</h2>}{' '}
+                    {text && <p className="inline" style={{ fontFamily: 'inherit' }}>{text}</p>}
                 </div>
             </div>
         </section>

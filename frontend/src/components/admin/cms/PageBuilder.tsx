@@ -21,7 +21,7 @@ const BLOCK_TYPES: { type: BlockType; label: string }[] = [
     { type: 'hero', label: 'Hero Section' },
     { type: 'hero-slider', label: '🎬 Hero Slider (Carousel)' },
     { type: 'content', label: 'Content (Text/HTML)' },
-    { type: 'statement', label: 'Who We Are (Heading + Points)' },
+    { type: 'statement', label: 'Who We Are (Photo + Paragraph)' },
     { type: 'features', label: 'Features (Grid)' },
     { type: 'image', label: 'Image' },
     { type: 'gallery', label: '🖼️ Photo Gallery' },
