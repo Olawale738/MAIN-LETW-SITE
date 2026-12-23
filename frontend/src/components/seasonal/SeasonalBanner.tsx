@@ -1,7 +1,8 @@
 'use client'
 import React, { useMemo } from 'react'
 import Link from 'next/link'
-import { Sparkles, Calendar, Cross, Flame, Sun } from 'lucide-react'
+import { Cross, Sun } from 'lucide-react'
+import NightBanner from './NightBanner'
 
 /**
  * Conditionally renders a season-appropriate band on the homepage.
@@ -10,9 +11,9 @@ import { Sparkles, Calendar, Cross, Flame, Sun } from 'lucide-react'
  *   - Holy Week  (Palm Sunday → Easter Saturday)         — purple / cross
  *   - Easter Day (Easter Sunday only)                    — sunrise gold
  *   - Lent       (Ash Wednesday → Easter Saturday)       — purple
- *   - Christmas  (Dec 25 → Dec 26)                       — green/red sparkle
- *   - Advent     (Dec 1 → Dec 24)                        — countdown
- *   - New Year   (Dec 27 → Jan 5)                        — gold
+ *   - Christmas  (Dec 25 → Dec 26)                       — night sky, star
+ *   - Advent     (Dec 1 → Dec 24)                        — night sky, star, countdown
+ *   - New Year   (Dec 27 → Jan 5)                        — night sky, sunrise
  *   - Pre-Advent (Nov 15 → Nov 30)                       — "Christmas is coming"
  *
  * Outside these windows, renders nothing.
@@ -47,7 +48,8 @@ function detectSeason(now: Date): SeasonDef | null {
 
 function shell(props: { gradient: string; eyebrow: string; title: React.ReactNode; body: React.ReactNode; cta?: { href: string; label: string }; icon: React.ReactNode }) {
     return (
-        <section className={`py-12 px-4 ${props.gradient} text-white relative overflow-hidden`}>
+        // Clears the menu floating over the page, unless a live service is shown above.
+        <section className={`pt-32 pb-12 [section+&]:pt-12 px-4 ${props.gradient} text-white relative overflow-hidden`}>
             <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, rgba(255,255,255,0.4), transparent 50%), radial-gradient(circle at 80% 70%, rgba(245,187,0,0.3), transparent 50%)' }} />
             <div className="max-w-4xl mx-auto relative z-10 text-center">
                 <p className="inline-flex items-center gap-2 text-[#f5bb00] font-bold tracking-[0.3em] text-xs uppercase mb-3">{props.icon} {props.eyebrow}</p>
@@ -63,50 +65,24 @@ function shell(props: { gradient: string; eyebrow: string; title: React.ReactNod
     )
 }
 
+const SUNDAY = { href: '/services/sunday-service', label: 'Worship with us on Sunday' }
+
 function adventBanner(now: Date): React.ReactElement {
     const xmas = new Date(now.getFullYear(), 11, 25)
     const days = Math.ceil((xmas.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    return shell({
-        gradient: 'bg-gradient-to-br from-[#0c2440] via-[#140152] to-[#0c2440]',
-        eyebrow: 'Advent',
-        title: <><span className="text-[#f5bb00]">{days}</span> day{days === 1 ? '' : 's'} until Christmas</>,
-        body: 'Prepare your heart. The Light of the world is coming.',
-        cta: { href: '/events', label: 'See our Advent schedule' },
-        icon: <Sparkles className="w-3.5 h-3.5" />,
-    })
+    return <NightBanner title={`${days} day${days === 1 ? '' : 's'} until Christmas`} text="The Light of the world is coming." cta={SUNDAY} />
 }
 
-function preAdventBanner(_: Date): React.ReactElement {
-    return shell({
-        gradient: 'bg-gradient-to-br from-[#0c2440] via-[#140152] to-[#0c2440]',
-        eyebrow: 'Christmas is coming',
-        title: 'Advent begins December 1',
-        body: 'Join us as we prepare for the most wonderful season of the year.',
-        cta: { href: '/events', label: 'Plan your Christmas with us' },
-        icon: <Sparkles className="w-3.5 h-3.5" />,
-    })
+function preAdventBanner(): React.ReactElement {
+    return <NightBanner title="Christmas is coming" text="Advent begins on December 1." cta={SUNDAY} />
 }
 
-function christmasBanner(_: Date): React.ReactElement {
-    return shell({
-        gradient: 'bg-gradient-to-br from-[#143a1f] via-[#1f5230] to-[#9b2c2c]',
-        eyebrow: 'Glory to God',
-        title: 'Merry Christmas from LETW',
-        body: '"For unto us a Child is born, unto us a Son is given." — Isaiah 9:6',
-        cta: { href: '/sermons', label: 'Watch our Christmas message' },
-        icon: <Sparkles className="w-3.5 h-3.5" />,
-    })
+function christmasBanner(): React.ReactElement {
+    return <NightBanner title="Merry Christmas" text="“For unto us a child is born, unto us a son is given.”" source="Isaiah 9:6" cta={SUNDAY} />
 }
 
-function newYearBanner(_: Date): React.ReactElement {
-    return shell({
-        gradient: 'bg-gradient-to-br from-[#140152] via-[#1a0270] to-[#0c0140]',
-        eyebrow: 'New Year Prayer Season',
-        title: 'Begin the year on your knees',
-        body: 'Join us for our annual prayer schedule — fresh consecration, fresh fire, fresh vision.',
-        cta: { href: '/prayer', label: 'See the prayer schedule' },
-        icon: <Flame className="w-3.5 h-3.5" />,
-    })
+function newYearBanner(): React.ReactElement {
+    return <NightBanner dawn title="Begin the year on your knees" text="Fresh consecration, fresh fire, fresh vision." cta={{ href: '/prayer', label: 'Pray with us' }} />
 }
 
 function lentBanner(now: Date): React.ReactElement {
