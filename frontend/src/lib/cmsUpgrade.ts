@@ -1,22 +1,19 @@
 import type { Block } from '@/lib/api'
 
 export interface StatementData {
-    /** First sentence, set in bold. */
+    /** First sentence, set very large (in bold when there is a photo). */
     lead?: string
-    /** The rest of the same paragraph. */
+    /** The rest of the paragraph. */
     text?: string
+    /** Optional. Without one, light moves behind the words instead. */
     image?: string
     image_alt?: string
 }
-
-export const WELCOME_PHOTO = '/who-we-are-1500.webp'
 
 /** The homepage "We are more than a church" section. */
 export const WELCOME_STATEMENT: StatementData = {
     lead: 'We are more than a church.',
     text: 'We are a movement built on unshakeable faith, genuine love and sacrificial service, here to awaken destinies, restore the broken and release people into the fullness of God\u2019s purpose.',
-    image: WELCOME_PHOTO,
-    image_alt: 'A woman worshipping with her eyes closed and her hand on her heart, among the congregation',
 }
 
 // The text this section was first published with, as saved in the database.

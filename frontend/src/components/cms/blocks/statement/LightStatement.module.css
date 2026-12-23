@@ -1,0 +1,137 @@
+.section {
+    --pad: clamp(20px, 3.6vw, 60px);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fff;
+    background: radial-gradient(90% 90% at 40% 36%, #1b0463, #08011f);
+    font-family: var(--font-heading);
+}
+
+.canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+
+.section[data-lit] .canvas {
+    opacity: 1;
+}
+
+.inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: clamp(72px, 8.6vw, 150px) var(--pad) clamp(60px, 7vw, 120px);
+}
+
+.box {
+    container-type: inline-size;
+}
+
+.heading {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 900;
+    color: #f7bf12;
+}
+
+/* One line of the heading, sized so that its letters run from edge to edge.
+   --em is the line's width in ems, --lead the empty space before its first letter. */
+.line {
+    display: block;
+    margin: 0 -0.1em -0.01em calc(var(--lead, 0) * -1em);
+    font-size: min(calc((min(100vw, 1600px) - 2 * var(--pad) - 17px) / var(--em)), 15rem);
+    line-height: 0.94;
+    white-space: nowrap;
+}
+
+@supports (width: 1cqw) {
+    .line {
+        font-size: min(calc(100cqw / var(--em)), 34cqw, 17rem);
+    }
+}
+
+.words {
+    display: inline-block;
+    margin: -0.08em 0 -0.16em;
+    padding: 0.08em 0.1em 0.16em 0;
+    letter-spacing: -0.04em;
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .words {
+        color: transparent;
+        background-image: linear-gradient(100deg, #ffd45c, #f7bf12 28%, #ffd45c 52%, #ffeebc 80%, #fbf8ff);
+        -webkit-background-clip: text;
+        background-clip: text;
+    }
+
+    .section[data-lit] .words {
+        background-image: radial-gradient(
+            circle calc(var(--r) * 1px) at calc((var(--x) - var(--ox)) * 1px) calc((var(--y) - var(--oy)) * 1px),
+            #fffdf6 0, #fff1bd 8%, #ffd34a 20%, #f7bf12 40%, #ffd45c 58%, #ffeebc 76%, #fbf8ff 94%, #f6f3ff 100%
+        );
+    }
+}
+
+.wide {
+    display: none;
+}
+
+.text {
+    margin: clamp(28px, 3.4vw, 54px) 0 0;
+    font-family: inherit;
+    font-size: clamp(1.3125rem, 2.28vw, 2.3125rem);
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: -0.018em;
+    text-wrap: pretty;
+}
+
+/* 40em wide on any computer screen, so the wording breaks in the same place. */
+@supports (width: 1cqw) {
+    .text {
+        font-size: clamp(1.3125rem, 2.5cqw, 2.3125rem);
+    }
+}
+
+/* Straight on both sides. Set only when the last line is nearly full anyway. */
+.text[data-flush] {
+    text-align: justify;
+    text-align-last: justify;
+    text-wrap: wrap;
+}
+
+@media (min-width: 640px) {
+    .wide {
+        display: block;
+    }
+
+    .narrow {
+        display: none;
+    }
+
+    .text {
+        line-height: 1.36;
+    }
+}
+
+@media (max-width: 639.98px) {
+    .line {
+        line-height: 0.92;
+    }
+}
+
+@media (forced-colors: active) {
+    .section .words {
+        color: CanvasText;
+        background: none;
+    }
+
+    .canvas {
+        display: none;
+    }
+}
