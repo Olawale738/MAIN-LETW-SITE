@@ -4306,14 +4306,17 @@ export interface ContactMessageInput {
     visit_date?: string; party_size?: number; fax_number?: string;
 }
 export type ContactStatus = 'new' | 'answered' | 'spam';
+export interface ContactReply { id: string; body: string; sent_by: string; sent: boolean; created_at: string }
 export interface ContactMessage {
     id: string; kind: ContactKind; name: string; email: string; subject: string; message: string;
     visit_date: string | null; party_size: number | null; status: ContactStatus; emailed: boolean; created_at: string;
+    replies: ContactReply[];
 }
 export const contactApi = {
     send: (b: ContactMessageInput) => fetchApi<{ ok: boolean }>('/contact', { method: 'POST', body: JSON.stringify(b) }),
     adminList: (status: ContactStatus) => fetchApi<{ items: ContactMessage[]; counts: Partial<Record<ContactStatus, number>> }>(`/contact/admin?status=${status}`),
     adminSetStatus: (id: string, status: ContactStatus) => fetchApi<{ ok: boolean }>(`/contact/admin/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }),
+    adminReply: (id: string, reply: { id: string; subject: string; body: string }) => fetchApi<{ ok: boolean }>(`/contact/admin/${id}/reply`, { method: 'POST', body: JSON.stringify(reply) }),
     adminDelete: (id: string) => fetchApi<{ ok: boolean }>(`/contact/admin/${id}`, { method: 'DELETE' }),
 };
 

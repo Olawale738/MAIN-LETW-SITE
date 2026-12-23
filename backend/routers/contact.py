@@ -2,7 +2,7 @@
 Contact messages.
 
 - Public: send a message, ask for prayer, or say you are coming on a Sunday
-- Admin:  read them, mark them answered, delete them
+- Admin:  read them, reply by email, mark them answered, delete them
 
 A message is saved before anything is emailed, so a mail problem can delay the
 office seeing it but can never lose it.
@@ -11,14 +11,16 @@ office seeing it but can never lose it.
 import asyncio
 from datetime import date, datetime, timedelta
 from typing import Dict, List, Literal, Optional
+from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import AsyncSessionLocal, get_db
-from models.contact_message import ContactMessage
+from models.contact_message import ContactMessage, ContactReply
 from models.intercession import Intercessor
 from models.user import User, UserStatus
 from utils.dependencies import get_admin_user
@@ -51,6 +53,14 @@ class MessageIn(BaseModel):
         return v.strip() if isinstance(v, str) else v
 
 
+class ReplyOut(BaseModel):
+    id: str
+    body: str
+    sent_by: str
+    sent: bool
+    created_at: datetime
+
+
 class MessageOut(BaseModel):
     id: str
     kind: str
@@ -63,11 +73,29 @@ class MessageOut(BaseModel):
     status: str
     emailed: bool
     created_at: datetime
+    replies: List[ReplyOut]
 
 
 class MessageList(BaseModel):
     items: List[MessageOut]
     counts: Dict[str, int]
+
+
+class ReplyIn(BaseModel):
+    # Made by the dashboard when the reply is started, and kept for every try.
+    id: UUID
+    subject: str = Field(..., min_length=1, max_length=200)
+    body: str = Field(..., min_length=1, max_length=10000)
+
+    @field_validator("subject", mode="before")
+    @classmethod
+    def one_line(cls, v):
+        return " ".join(v.split()) if isinstance(v, str) else v
+
+    @field_validator("body", mode="before")
+    @classmethod
+    def trimmed(cls, v):
+        return v.strip() if isinstance(v, str) else v
 
 
 class StatusIn(BaseModel):
@@ -161,6 +189,47 @@ async def set_status(
     if not row:
         raise HTTPException(404, "Message not found")
     row.status = body.status
+    await db.commit()
+    return {"ok": True}
+
+
+@router.post("/admin/{message_id}/reply")
+async def reply(
+    message_id: str,
+    body: ReplyIn,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_admin_user),
+):
+    """Email an answer to the visitor and move their message to Answered."""
+    from services.email_service import send_contact_reply
+    row = await db.get(ContactMessage, message_id)
+    if not row:
+        raise HTTPException(404, "Message not found")
+
+    # A double click, or the dashboard trying again after the connection drops,
+    # must not email the visitor twice. So the reply is saved before it is sent,
+    # and the database refuses a second one with the same id.
+    note = ContactReply(id=str(body.id), message_id=row.id, body=body.body, sent_by=admin.name or admin.email)
+    db.add(note)
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        earlier = await db.get(ContactReply, str(body.id))
+        if earlier and earlier.sent:
+            return {"ok": True}
+        raise HTTPException(409, "This reply is still being sent. Refresh the page in a minute to see it.")
+    try:
+        sent = await send_contact_reply(row.email, body.subject, body.body)
+    except Exception as e:
+        print(f"[contact] reply failed for {message_id}: {type(e).__name__}: {e}", flush=True)
+        sent = False
+    if not sent:
+        await db.delete(note)
+        await db.commit()
+        raise HTTPException(502, "The email could not be sent.")
+    note.sent = True
+    row.status = "answered"
     await db.commit()
     return {"ok": True}
 

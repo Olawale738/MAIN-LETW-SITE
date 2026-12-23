@@ -5,9 +5,9 @@ Sunday page, and requests from the Prayer Request page.
 
 import uuid
 from datetime import date, datetime
-from typing import Optional
-from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from typing import List, Optional
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 
 
@@ -38,3 +38,20 @@ class ContactMessage(Base):
     emailed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False, index=True)
+
+    replies: Mapped[List["ContactReply"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin", order_by="ContactReply.created_at")
+
+
+class ContactReply(Base):
+    """An answer an admin wrote in the dashboard and the site emailed."""
+    __tablename__ = "contact_replies"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    message_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("contact_messages.id", ondelete="CASCADE"), nullable=False, index=True)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    sent_by: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    # False only while the email is on its way out.
+    sent: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)

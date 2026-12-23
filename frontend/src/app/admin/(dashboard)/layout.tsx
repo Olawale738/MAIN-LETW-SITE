@@ -35,7 +35,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     return (
         <AdminAuthGuard>
-            <div className="min-h-screen bg-gray-100 flex">
+            <div className="admin-shell min-h-screen bg-gray-100 flex flex-col lg:flex-row">
                 <AdminSidebar />
 
                 <main className="flex-1 min-h-screen">

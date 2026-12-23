@@ -114,6 +114,13 @@
   animation: page-load 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* That animation leaves a transform on the page, so anything pinned to the
+   screen is pinned to the page instead. In the dashboard that put the phone
+   menu and pop-ups out of sight on a scrolled page. */
+.animate-page-load:has(.admin-shell) {
+  animation: none;
+}
+
 :root {
   --background: #FFFFFF;
   --foreground: #171717;

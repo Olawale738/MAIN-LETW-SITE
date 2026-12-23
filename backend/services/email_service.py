@@ -1123,11 +1123,20 @@ async def send_contact_message_notice(
         body = "{name} sent a message from the Contact page.\nEmail: {email}\nSubject: {subject}\n"
     if message:
         body += "Message:\n{message}\n"
-    body += f"Press Reply to answer. All messages: {settings.FRONTEND_URL}/admin/contact-messages"
+    body += f"Answer from the dashboard: {settings.FRONTEND_URL}/admin/contact-messages\nOr press Reply on this email."
     # {message} is filled in last, so braces a visitor types are left as typed.
     html_body = _render_admin_template_body(
         body, name=name, day=day, people=people, email=email, subject=subject, message=message)
     return await send_email(await _admin_notify_email(), line, html_body, reply_to=email)
+
+
+async def send_contact_reply(to_email: str, subject: str, message: str) -> bool:
+    """An answer an admin wrote in the dashboard. If the visitor writes back it
+    reaches the church inbox. Returns False when email is switched off."""
+    if not (await _email_config())["enabled"]:
+        return False
+    return await send_email(to_email, subject, _render_admin_template_body("{message}", message=message),
+                            reply_to=await _admin_notify_email())
 
 
 async def send_prayer_team_copy(to_email: str, name: str, message: str) -> bool:
