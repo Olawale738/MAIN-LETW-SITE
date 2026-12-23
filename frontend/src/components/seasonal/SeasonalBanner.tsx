@@ -32,10 +32,9 @@ function detectSeason(now: Date): SeasonDef | null {
     const easter = easterSunday(y)
     const palmSunday = addDays(easter, -7)
     const ashWednesday = addDays(easter, -46)
-    const easterSaturday = addDays(easter, -1)
 
     if (sameDay(now, easter)) return { kind: 'easter', render: easterBanner }
-    if (now >= palmSunday && now <= easterSaturday) return { kind: 'holyweek', render: holyWeekBanner }
+    if (now >= palmSunday && now < easter) return { kind: 'holyweek', render: holyWeekBanner }
     if (now >= ashWednesday && now < palmSunday) return { kind: 'lent', render: lentBanner }
     if (sameMonthDay(now, 12, 25) || sameMonthDay(now, 12, 26)) return { kind: 'christmas', render: christmasBanner }
     if (now.getMonth() === 11 && now.getDate() >= 1 && now.getDate() <= 24) return { kind: 'advent', render: adventBanner }
@@ -66,6 +65,7 @@ function shell(props: { gradient: string; eyebrow: string; title: React.ReactNod
 }
 
 const SUNDAY = { href: '/services/sunday-service', label: 'Worship with us on Sunday' }
+const PRAY = { href: '/prayer', label: 'Pray with us' }
 
 function adventBanner(now: Date): React.ReactElement {
     const xmas = new Date(now.getFullYear(), 11, 25)
@@ -81,8 +81,9 @@ function christmasBanner(): React.ReactElement {
     return <NightBanner title="Merry Christmas" text="“For unto us a child is born, unto us a son is given.”" source="Isaiah 9:6" cta={SUNDAY} />
 }
 
-function newYearBanner(): React.ReactElement {
-    return <NightBanner dawn title="Begin the year on your knees" text="Fresh consecration, fresh fire, fresh vision." cta={{ href: '/prayer', label: 'Pray with us' }} />
+function newYearBanner(now: Date): React.ReactElement {
+    if (now.getMonth() === 0) return <NightBanner dawn title="Happy New Year" text="Begin the year on your knees." cta={PRAY} />
+    return <NightBanner dawn title="Begin the year on your knees" text="Fresh consecration, fresh fire, fresh vision." cta={PRAY} />
 }
 
 function lentBanner(now: Date): React.ReactElement {
