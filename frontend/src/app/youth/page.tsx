@@ -8,6 +8,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import PremiumButton from '@/components/ui/PremiumButton'
 import SectionWrapper from '@/components/shared/SectionWrapper'
+import { signedIn } from '@/components/contact/formHelp'
+import { userApi } from '@/lib/api'
 import {
     Users, BookOpen, Briefcase, TrendingUp, Heart,
     Music, MessageCircle, Star, ArrowRight, CheckCircle,
@@ -159,17 +161,15 @@ export default function YouthMinistryPage() {
     }, [slidesPaused])
 
     useEffect(() => {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-        if (!token) { setAuthChecked(true); return }
-        import('@/lib/dept-api').then(({ getCurrentUser }) =>
-            getCurrentUser()
-                .then(user => {
-                    setIsLoggedIn(true)
-                    setFormData(p => ({ ...p, name: user.name || '', email: user.email || '' }))
-                })
-                .catch(() => { /* token invalid */ })
-                .finally(() => setAuthChecked(true))
-        )
+        if (!signedIn()) { setAuthChecked(true); return }
+        // userApi renews a sign-in after a break, so a member is not sent to the login page.
+        userApi.getProfile()
+            .then(user => {
+                setIsLoggedIn(true)
+                setFormData(p => ({ ...p, name: user.name || '', email: user.email || '' }))
+            })
+            .catch(() => { /* ask them to sign in */ })
+            .finally(() => setAuthChecked(true))
     }, [])
 
     // Once we know the visitor is logged in, fetch their per-program status so

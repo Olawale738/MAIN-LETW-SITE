@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { MessageCircle, X, Send, Loader2, RefreshCw, WifiOff, AlertTriangle, ChevronLeft, Plus, Shield } from 'lucide-react'
-import { authApi, messageApi, ApiError, type ChatConversation, type ChatMessage } from '@/lib/api'
+import { messageApi, userApi, ApiError, type ChatConversation, type ChatMessage } from '@/lib/api'
 import { signedIn } from '@/components/contact/formHelp'
 
 type SendState = 'idle' | 'sending' | 'error'
@@ -37,13 +37,13 @@ export default function ChatWidget() {
         setMounted(true)
         // This is on every page, so it must never send a visitor to sign in:
         // someone whose sign-in has run out simply has no chat button, and a
-        // member back after a break has their sign-in renewed by authApi.
+        // member back after a break has their sign-in renewed by userApi.
         const member = signedIn()
         setIsLoggedIn(member)
         // Resolve the real logged-in user id so we can align messages correctly.
         // Store in BOTH a ref (for WS callbacks) and state (so the UI re-renders
         // with the correct counterpart/alignment once it resolves).
-        if (member) authApi.getCurrentUser()
+        if (member) userApi.getProfile()
             .then(u => { const id = u?.id ?? null; myIdRef.current = id; if (mountedRef.current) setMyId(id) })
             .catch(() => {})
         return () => { mountedRef.current = false }

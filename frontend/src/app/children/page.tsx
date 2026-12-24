@@ -9,6 +9,8 @@ import {
   LogIn, UserPlus, Lock, Loader2,
 } from 'lucide-react'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
+import { signedIn } from '@/components/contact/formHelp'
+import { userApi } from '@/lib/api'
 
 const ageGroups = [
   {
@@ -115,17 +117,15 @@ export default function ChildrenMinistryPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
 
   useEffect(() => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-    if (!token) { setAuthChecked(true); return }
-    import('@/lib/dept-api').then(({ getCurrentUser }) =>
-      getCurrentUser()
-        .then(user => {
-          setIsLoggedIn(true)
-          setForm(p => ({ ...p, parentName: user.name || '', email: user.email || '' }))
-        })
-        .catch(() => { /* token invalid */ })
-        .finally(() => setAuthChecked(true))
-    )
+    if (!signedIn()) { setAuthChecked(true); return }
+    // userApi renews a sign-in after a break, so a member is not sent to the login page.
+    userApi.getProfile()
+      .then(user => {
+        setIsLoggedIn(true)
+        setForm(p => ({ ...p, parentName: user.name || '', email: user.email || '' }))
+      })
+      .catch(() => { /* ask them to sign in */ })
+      .finally(() => setAuthChecked(true))
   }, [])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {

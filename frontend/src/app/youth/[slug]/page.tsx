@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import * as LucideIcons from 'lucide-react'
 import { youthProgramApi, YouthProgram, serviceRequestApi } from '@/lib/api'
+import { signedIn } from '@/components/contact/formHelp'
 
 const getIcon = (name?: string) => {
     if (!name) return Sparkles
@@ -54,8 +55,7 @@ export default function YouthProgramDetailPage() {
     }, [slug])
 
     useEffect(() => {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-        setIsLoggedIn(!!token)
+        setIsLoggedIn(signedIn())
         setAuthChecked(true)
     }, [])
 

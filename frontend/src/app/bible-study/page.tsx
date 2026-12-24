@@ -18,6 +18,7 @@ import Link from 'next/link'
 import { bibleStudyApi, QuarterlyTheme, BibleStudyPageSettings, BibleStudyWeeklyTopic } from '@/lib/api'
 import MentoringSection from '@/components/bible/MentoringSection'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
+import { signedIn } from '@/components/contact/formHelp'
 
 // ── Static data ────────────────────────────────────────────────────────────────
 
@@ -214,7 +215,7 @@ export default function BibleStudyPage() {
         }).finally(() => setLoading(false))
 
         try { setJoinedGroups(JSON.parse(localStorage.getItem('letw_bs_joined_groups') || '[]')) } catch { /* ignore */ }
-        const loggedIn = !!localStorage.getItem('isLoggedIn') || !!localStorage.getItem('access_token')
+        const loggedIn = signedIn()
         setIsLoggedIn(loggedIn)
         // Server is the source of truth for joined groups (cross-device)
         if (loggedIn) {
