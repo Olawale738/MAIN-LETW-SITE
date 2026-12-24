@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { MessageCircle, X, Send, Loader2, RefreshCw, WifiOff, AlertTriangle, ChevronLeft, Plus, Shield } from 'lucide-react'
-import { messageApi, ApiError, type ChatConversation, type ChatMessage } from '@/lib/api'
-import { getCurrentUser } from '@/lib/dept-api'
+import { authApi, messageApi, ApiError, type ChatConversation, type ChatMessage } from '@/lib/api'
+import { signedIn } from '@/components/contact/formHelp'
 
 type SendState = 'idle' | 'sending' | 'error'
 type View = 'list' | 'thread'
@@ -35,12 +35,16 @@ export default function ChatWidget() {
     useEffect(() => {
         mountedRef.current = true
         setMounted(true)
-        setIsLoggedIn(!!localStorage.getItem('isLoggedIn') || !!localStorage.getItem('access_token'))
+        // This is on every page, so it must never send a visitor to sign in:
+        // someone whose sign-in has run out simply has no chat button, and a
+        // member back after a break has their sign-in renewed by authApi.
+        const member = signedIn()
+        setIsLoggedIn(member)
         // Resolve the real logged-in user id so we can align messages correctly.
         // Store in BOTH a ref (for WS callbacks) and state (so the UI re-renders
         // with the correct counterpart/alignment once it resolves).
-        getCurrentUser()
-            .then(u => { const id = (u as { id?: string })?.id ?? null; myIdRef.current = id; if (mountedRef.current) setMyId(id) })
+        if (member) authApi.getCurrentUser()
+            .then(u => { const id = u?.id ?? null; myIdRef.current = id; if (mountedRef.current) setMyId(id) })
             .catch(() => {})
         return () => { mountedRef.current = false }
     }, [])

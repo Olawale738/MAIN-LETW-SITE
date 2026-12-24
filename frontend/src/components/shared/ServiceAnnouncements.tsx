@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import { Megaphone, X, Loader2 } from 'lucide-react'
 import { announcementApi, Announcement } from '@/lib/api'
+import { signedIn } from '@/components/contact/formHelp'
 
 interface ServiceAnnouncementsProps {
     serviceName: string
@@ -16,6 +17,9 @@ export default function ServiceAnnouncements({ serviceName, quiet = false }: Ser
 
     useEffect(() => {
         const fetchAnnouncements = async () => {
+            // Only members may read these. Asking with a sign-in that has run out
+            // sends people to the login page just for opening a church page.
+            if (!signedIn()) return setLoading(false)
             try {
                 const data = await announcementApi.getForService(serviceName)
                 setAnnouncements(data.announcements)
