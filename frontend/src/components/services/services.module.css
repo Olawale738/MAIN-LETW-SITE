@@ -1,0 +1,405 @@
+.page {
+    color: #140152;
+    background: #fff;
+    font-family: var(--font-heading);
+}
+
+.inner {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+.heading {
+    font-family: inherit;
+    font-size: clamp(2.75rem, 5.6vw, 4.75rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 32px;
+    border-radius: 999px;
+    background: #140152;
+    color: #fff;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    transition: background-color 0.2s;
+}
+
+.button:hover { background: #2a0a8c; }
+.gold { background: #f5bb00; color: #140152; }
+.gold:hover { background: #ffd24a; }
+
+.page a:focus-visible {
+    outline: 3px solid #140152;
+    outline-offset: 4px;
+    border-radius: 6px;
+}
+
+.page .button:focus-visible { border-radius: 999px; }
+.page .week a:focus-visible { outline-color: #fff; }
+
+/* ── The week ─────────────────────────────────────────────────────── */
+
+.week {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(100svh, 940px);
+    padding: 168px 0 76px;
+    color: #fff;
+    background: linear-gradient(180deg, #05011c 0, #0d0240 52%, #1b0666 100%);
+}
+
+.top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 48px;
+}
+
+.title {
+    font-family: inherit;
+    font-size: clamp(3.25rem, 8.2vw, 7.25rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+}
+
+.welcome { max-width: 21.5rem; padding-bottom: 0.4rem; }
+
+.welcome p {
+    margin-bottom: 26px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: #d5ceff;
+}
+
+.days {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0 32px;
+    margin-top: 96px;
+}
+
+.days li { position: relative; }
+
+.day {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    padding-top: 28px;
+}
+
+.day::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: rgba(213, 206, 255, 0.24);
+    transition: background-color 0.3s;
+}
+
+.day:hover::before { background: #d5ceff; }
+
+.dayName, .date { font-size: 1.0625rem; line-height: 1.4; }
+.dayName { font-weight: 700; }
+.date { font-weight: 500; color: #b9afee; }
+
+.time {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    gap: 0.12em;
+    margin-top: 18px;
+    font-size: clamp(3.5rem, 6.6vw, 5.75rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+.time small { font-size: 0.26em; font-weight: 700; letter-spacing: 0; }
+
+.meeting {
+    grid-column: 1 / -1;
+    margin-top: 14px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.next .day::before { background: #f5bb00; box-shadow: 0 0 24px 2px rgba(245, 187, 0, 0.65); }
+.next .date { font-weight: 700; color: #ffe08a; }
+
+/* The light that falls on the next meeting. */
+.beam {
+    position: absolute;
+    z-index: -1;
+    right: -46%;
+    bottom: -80px;
+    left: -46%;
+    height: 1040px;
+    pointer-events: none;
+    filter: blur(22px);
+    animation: arrive 1.4s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transform-origin: 50% 0;
+}
+
+.beam::before, .beam::after { content: ''; position: absolute; }
+
+.beam::before {
+    inset: 0;
+    clip-path: polygon(47% 0, 53% 0, 86% 100%, 14% 100%);
+    background: linear-gradient(180deg, rgba(255, 224, 150, 0.1), rgba(255, 206, 84, 0.24) 58%, rgba(245, 187, 0, 0.26));
+}
+
+.beam::after {
+    right: 0;
+    bottom: -40px;
+    left: 0;
+    height: 280px;
+    background: radial-gradient(closest-side, rgba(255, 190, 50, 0.34), transparent);
+}
+
+@keyframes arrive {
+    from { opacity: 0; transform: rotate(16deg); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ── Find your place ──────────────────────────────────────────────── */
+
+.find { padding: 128px 0 72px; }
+
+.columns {
+    display: grid;
+    grid-template-columns: 9.5rem 21.5rem 1fr;
+    gap: 0 56px;
+    margin-top: 56px;
+}
+
+.jump, .side {
+    position: sticky;
+    top: 112px;
+    align-self: start;
+}
+
+.jump { display: grid; gap: 2px; padding-top: 56px; }
+
+.jump a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #655d8c;
+    transition: color 0.3s;
+}
+
+.jump a:hover, .jump a[aria-current] { color: #140152; }
+
+.jump a::before {
+    content: '';
+    width: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: #f5bb00;
+    transition: width 0.35s, margin 0.35s;
+}
+
+.jump a[aria-current]::before { width: 28px; margin-right: 12px; }
+
+.side { --glow: #c4a5ff; isolation: isolate; max-width: calc((100svh - 150px) * 316 / 608); filter: drop-shadow(0 30px 40px rgba(20, 1, 82, 0.28)); }
+.side[data-reading='grow'] { --glow: #ffb27a; }
+.side[data-reading='care'] { --glow: #ffd98a; }
+.side[data-reading='family'] { --glow: #ffd34d; }
+.side[data-reading='youth'] { --glow: #8fc2ff; }
+.side[data-reading='reach'] { --glow: #ffa86b; }
+
+.side::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -4% -38% -8%;
+    background: radial-gradient(closest-side, var(--glow), transparent);
+    opacity: 0.42;
+}
+
+.side .photo {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 0.7s, transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.side .photo[data-on] { opacity: 1; transform: none; }
+
+.group { padding: 56px 0 64px; scroll-margin-top: 0; }
+.small { display: none; }
+
+.groupName {
+    font-family: inherit;
+    font-size: clamp(2.25rem, 3.4vw, 3rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.groupText {
+    max-width: 30em;
+    margin-top: 12px;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #4d4570;
+}
+
+.ways { margin-top: 28px; border-bottom: 1px solid rgba(20, 1, 82, 0.16); }
+
+.way {
+    display: grid;
+    grid-template: 'name when go' auto 'text when go' auto / 1fr auto auto;
+    align-items: center;
+    gap: 4px 24px;
+    padding: 20px 0;
+    border-top: 1px solid rgba(20, 1, 82, 0.16);
+}
+
+.wayName { grid-area: name; font-size: 1.375rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; }
+.wayText { grid-area: text; font-size: 1rem; font-weight: 500; line-height: 1.5; color: #5b5380; }
+.when { grid-area: when; font-size: 1rem; font-weight: 700; color: var(--color-gold-ink); white-space: nowrap; }
+
+.go {
+    grid-area: go;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #f1effa;
+    transition: background-color 0.2s;
+}
+
+.way:hover .go { background: #f5bb00; }
+
+.way:hover .wayName {
+    text-decoration: underline;
+    text-decoration-color: #f5bb00;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+}
+
+/* ── Recent sermons ───────────────────────────────────────────────── */
+
+.sermons { padding: 24px 0 120px; }
+
+.sermonList {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px 32px;
+    margin: 48px 0;
+}
+
+.sermon { display: grid; }
+
+.picture {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 6px;
+    background: linear-gradient(160deg, #0d0240, #3a0d9c);
+}
+
+.picture img { width: 100%; height: 100%; object-fit: cover; }
+.sermonTitle { margin-top: 18px; font-size: 1.375rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; }
+.preacher { margin-top: 6px; font-size: 1rem; font-weight: 500; color: #5b5380; }
+
+/* ── Serve ────────────────────────────────────────────────────────── */
+
+.serve { padding: 104px 0; background: #f5bb00; }
+
+.serve .inner {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    align-items: end;
+    gap: 72px;
+}
+
+.serve p {
+    max-width: 25em;
+    margin: 24px 0 36px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.serve ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+
+.serve li {
+    padding: 14px 0;
+    border-top: 2px solid #140152;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* ── Smaller screens ──────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+    .days { gap: 0 20px; }
+    .day { grid-template-columns: 1fr; }
+    .columns { display: block; margin-top: 28px; }
+    .side { display: none; }
+    .small { display: block; flex: none; width: 104px; filter: drop-shadow(0 14px 18px rgba(20, 1, 82, 0.22)); }
+    .groupHead { display: flex; align-items: center; gap: 22px; }
+
+    .jump { position: static; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; }
+    .jump a { padding: 0 18px; border-radius: 999px; background: #f1effa; color: #140152; font-size: 1rem; }
+    .jump a::before { display: none; }
+}
+
+@media (max-width: 760px) {
+    .inner { padding: 0 20px; }
+
+    .week { display: block; min-height: 0; padding: 136px 0 48px; }
+    .top { display: block; }
+    .welcome { margin-top: 22px; }
+    .welcome p { font-size: 1.125rem; }
+
+    .days { display: block; margin-top: 44px; }
+    .day { grid-template: 'day time' auto 'meeting time' auto 'date time' auto / 1fr auto; align-items: center; padding: 20px 0; }
+    .dayName { grid-area: day; font-size: 1.375rem; letter-spacing: -0.02em; }
+    .meeting { grid-area: meeting; margin: 0; font-size: 1.0625rem; font-weight: 500; color: #d5ceff; }
+    .date { grid-area: date; margin-top: 2px; font-size: 1rem; }
+    .time { grid-area: time; margin: 0; font-size: 3.25rem; }
+
+    .beam { right: -20px; bottom: -30px; left: 20%; height: 190px; animation-name: brighten; }
+    .beam::before { display: none; }
+    .beam::after { right: -20%; bottom: 0; height: 190px; }
+
+    .find { padding: 72px 0 32px; }
+    .group { padding: 44px 0 20px; }
+    .groupText { font-size: 1.0625rem; }
+    .ways { margin-top: 24px; }
+    .way { grid-template: 'name go' auto 'when go' auto 'text go' auto / 1fr auto; row-gap: 2px; padding: 18px 0; }
+
+    .sermons { padding: 16px 0 72px; }
+    .sermonList { grid-template-columns: 1fr; margin: 32px 0; }
+
+    .serve { padding: 72px 0; }
+    .serve .inner { display: block; }
+    .serve ul { gap: 0 20px; margin-top: 40px; }
+    .serve li { font-size: 1.125rem; }
+}
+
+@keyframes brighten { from { opacity: 0; } }
