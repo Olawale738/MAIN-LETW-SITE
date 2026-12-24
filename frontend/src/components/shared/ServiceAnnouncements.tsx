@@ -5,9 +5,11 @@ import { announcementApi, Announcement } from '@/lib/api'
 
 interface ServiceAnnouncementsProps {
     serviceName: string
+    /** Show nothing until there is something to announce. */
+    quiet?: boolean
 }
 
-export default function ServiceAnnouncements({ serviceName }: ServiceAnnouncementsProps) {
+export default function ServiceAnnouncements({ serviceName, quiet = false }: ServiceAnnouncementsProps) {
     const [announcements, setAnnouncements] = useState<Announcement[]>([])
     const [loading, setLoading] = useState(true)
     const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set())
@@ -65,7 +67,7 @@ export default function ServiceAnnouncements({ serviceName }: ServiceAnnouncemen
     // Filter out dismissed announcements
     const visibleAnnouncements = announcements.filter(a => !dismissedIds.has(a.id))
 
-    if (loading) {
+    if (loading && !quiet) {
         return (
             <div className="mb-6 p-4 bg-blue-50 rounded-xl flex items-center justify-center">
                 <Loader2 className="w-5 h-5 animate-spin text-blue-500" />

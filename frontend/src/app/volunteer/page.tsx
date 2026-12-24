@@ -16,7 +16,8 @@ import {
   Heart, Users, Music, BookOpen, Camera, Coffee,
   Shield, Mic2, Baby, ArrowRight, CheckCircle, Star, Sparkles,
 } from 'lucide-react'
-import { ministryContentApi, serviceRequestApi } from '@/lib/api'
+import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { contactApi, ministryContentApi, serviceRequestApi } from '@/lib/api'
 
 // ─── Fixed icon allow-list — admin picks by name; we resolve at render. ──
 const ICONS: Record<string, any> = {
@@ -94,16 +95,26 @@ const DEFAULTS: VolunteerConfig = {
   },
 }
 
+/** Signed in, and still within the week a sign-in lasts. */
+function signedIn(): boolean {
+  try {
+    const [, body] = localStorage.getItem('refresh_token')!.split('.')
+    return JSON.parse(atob(body.replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 > Date.now()
+  } catch {
+    return false
+  }
+}
+
 function iconOf(name: string) {
   return ICONS[name] || Heart
 }
 
 export default function VolunteerPage() {
   const [cfg, setCfg] = useState<VolunteerConfig>(DEFAULTS)
-  const [form, setForm] = useState({ name: '', email: '', phone: '', department: '', availability: '', experience: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '', department: '', availability: '', experience: '', fax_number: '' })
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState<NotSentReason | ''>('')
 
   // Field-level merge so partial admin saves never blank a section.
   useEffect(() => {
@@ -137,16 +148,33 @@ export default function VolunteerPage() {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
+  const subject = `Volunteer: ${form.department}`
+  const lines = [
+    `I would like to serve with: ${form.department}`,
+    `When I am free: ${form.availability}`,
+    form.phone && `Phone: ${form.phone}`,
+    form.experience,
+  ]
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError('')
     try {
-      const note = `Department: ${form.department} | Availability: ${form.availability} | Phone: ${form.phone} | Experience: ${form.experience}`
-      await serviceRequestApi.submitRequests(['Volunteer'], note)
+      if (signedIn()) {
+        // Members go straight onto the Volunteers list in the dashboard.
+        await serviceRequestApi.submitRequests(['Volunteer'],
+          `Name: ${form.name} | Email: ${form.email} | Department: ${form.department} | Availability: ${form.availability} | Phone: ${form.phone} | Experience: ${form.experience}`)
+      } else {
+        // Everyone else reaches the church inbox, where the office can reply.
+        await contactApi.send({
+          kind: 'message', name: form.name, email: form.email.trim(), subject, message: lines.filter(Boolean).join('\n'),
+          fax_number: form.fax_number,
+        })
+      }
       setSubmitted(true)
-    } catch {
-      setError('Submission failed. Please try again or contact us directly.')
+    } catch (err) {
+      setError(whyNotSent(err))
     } finally {
       setLoading(false)
     }
@@ -273,7 +301,8 @@ export default function VolunteerPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="text-center bg-green-50 border-2 border-green-200 rounded-3xl p-12"
+              role="status" ref={showThanks} tabIndex={-1}
+              className="outline-none text-center bg-green-50 border-2 border-green-200 rounded-3xl p-12"
             >
               <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-100 flex items-center justify-center">
                 <CheckCircle className="w-10 h-10 text-green-600" />
@@ -286,12 +315,12 @@ export default function VolunteerPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-sm font-bold text-[#140152] mb-2">Full Name *</label>
-                  <input name="name" required value={form.name} onChange={handleChange} placeholder="Your full name"
+                  <input name="name" required value={form.name} onChange={handleChange} maxLength={120} autoComplete="name" aria-label="Full name" placeholder="Your full name"
                     className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white" />
                 </div>
                 <div>
                   <label className="block text-sm font-bold text-[#140152] mb-2">Email Address *</label>
-                  <input name="email" required type="email" value={form.email} onChange={handleChange} placeholder="you@email.com"
+                  <input name="email" required type="email" value={form.email} onChange={handleChange} maxLength={254} autoComplete="email" aria-label="Email address" placeholder="you@email.com"
                     className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white" />
                 </div>
               </div>
@@ -320,12 +349,13 @@ export default function VolunteerPage() {
               </div>
               <div>
                 <label className="block text-sm font-bold text-[#140152] mb-2">Relevant Experience or Skills</label>
-                <textarea name="experience" value={form.experience} onChange={handleChange}
+                <textarea name="experience" value={form.experience} onChange={handleChange} maxLength={4000}
                   placeholder="Tell us a little about your background, skills, or why you want to serve..."
                   rows={4}
                   className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white resize-none" />
               </div>
-              {error && <p className="text-red-500 text-sm">{error}</p>}
+              <RobotTrap value={form.fax_number} onChange={handleChange} />
+              <NotSent reason={error} subject={subject} lines={[...lines, form.name]} />
               <button type="submit" disabled={loading}
                 className="w-full bg-[#140152] text-white font-black py-4 rounded-xl text-lg hover:bg-[#140152]/90 transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-xl">
                 {loading ? 'Submitting…' : cfg.form.submit_label}

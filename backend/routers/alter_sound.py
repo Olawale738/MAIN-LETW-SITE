@@ -3,11 +3,11 @@ Alter Sound API endpoints for audio worship content management
 """
 import mimetypes
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File, Form
 from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
-from sqlalchemy.orm import selectinload
+from sqlalchemy import select, update
+from sqlalchemy.orm import defer, selectinload
 from database import get_db
 from models.alter_sound import AudioCategory, AudioTrack, AlterSoundPageSettings
 from schemas.alter_sound import (
@@ -17,6 +17,7 @@ from schemas.alter_sound import (
     AlterSoundPageData
 )
 from utils.dependencies import get_current_user, get_admin_user
+from utils.media_response import audio_response
 from models.user import User
 
 router = APIRouter(prefix="/api/alter-sound", tags=["alter-sound"])
@@ -26,6 +27,15 @@ ALLOWED_AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".ogg", ".flac"}
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_AUDIO_SIZE = 50 * 1024 * 1024  # 50MB
 MAX_IMAGE_SIZE = 5 * 1024 * 1024   # 5MB
+
+
+# A list of songs shows their names. The songs and covers themselves stay in the
+# database: together they can be bigger than the server's memory.
+WITHOUT_FILES = (
+    selectinload(AudioTrack.category),
+    defer(AudioTrack.audio_data),
+    defer(AudioTrack.cover_image_data),
+)
 
 
 def get_file_extension(filename: str) -> str:
@@ -54,7 +64,7 @@ async def get_alter_sound_page_data(db: AsyncSession = Depends(get_db)):
     # Get featured tracks
     featured_result = await db.execute(
         select(AudioTrack)
-        .options(selectinload(AudioTrack.category))
+        .options(*WITHOUT_FILES)
         .where(AudioTrack.is_featured == True, AudioTrack.is_active == True)
         .order_by(AudioTrack.order_index)
     )
@@ -71,7 +81,7 @@ async def get_alter_sound_page_data(db: AsyncSession = Depends(get_db)):
     # Get all active tracks
     tracks_result = await db.execute(
         select(AudioTrack)
-        .options(selectinload(AudioTrack.category))
+        .options(*WITHOUT_FILES)
         .where(AudioTrack.is_active == True)
         .order_by(AudioTrack.order_index)
     )
@@ -88,16 +98,19 @@ async def get_alter_sound_page_data(db: AsyncSession = Depends(get_db)):
 @router.post("/tracks/{track_id}/play")
 async def increment_play_count(track_id: str, db: AsyncSession = Depends(get_db)):
     """Increment play count for a track"""
-    result = await db.execute(select(AudioTrack).where(AudioTrack.id == track_id))
-    track = result.scalar_one_or_none()
+    result = await db.execute(
+        update(AudioTrack).where(AudioTrack.id == track_id)
+        .values(play_count=AudioTrack.play_count + 1)
+        .returning(AudioTrack.play_count)
+    )
+    play_count = result.scalar_one_or_none()
 
-    if not track:
+    if play_count is None:
         raise HTTPException(status_code=404, detail="Track not found")
 
-    track.play_count += 1
     await db.commit()
 
-    return {"message": "Play count incremented", "play_count": track.play_count}
+    return {"message": "Play count incremented", "play_count": play_count}
 
 
 # ============================================================================
@@ -180,7 +193,7 @@ async def get_all_tracks(
     current_user: User = Depends(get_admin_user)
 ):
     """Get all audio tracks (admin)"""
-    query = select(AudioTrack).options(selectinload(AudioTrack.category))
+    query = select(AudioTrack).options(*WITHOUT_FILES)
 
     if category_id:
         query = query.where(AudioTrack.category_id == category_id)
@@ -374,6 +387,7 @@ async def delete_track(
 @router.get("/tracks/{track_id}/audio")
 async def get_track_audio(
     track_id: str,
+    request: Request,
     db: AsyncSession = Depends(get_db)
 ):
     """Get audio file for a track"""
@@ -383,13 +397,9 @@ async def get_track_audio(
     if not track or not track.audio_data:
         raise HTTPException(status_code=404, detail="Audio not found")
 
-    return Response(
-        content=track.audio_data,
-        media_type=track.audio_mime_type or 'audio/mpeg',
-        headers={
-            'Content-Disposition': f'inline; filename="{track.audio_filename}"',
-            'Accept-Ranges': 'bytes'
-        }
+    return audio_response(
+        track.audio_data, track.audio_mime_type or 'audio/mpeg',
+        track.audio_filename or 'song', request.headers.get('range', '')
     )
 
 

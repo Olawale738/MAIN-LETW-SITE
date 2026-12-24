@@ -6,10 +6,11 @@ import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { ApiError, contactApi, type ContactKind } from '@/lib/api'
+import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { contactApi, type ContactKind } from '@/lib/api'
 import { longDate, sunday } from '@/lib/sundays'
 
-export const CHURCH_EMAIL = 'info@letw.org'
+export { CHURCH_EMAIL } from '@/components/contact/formHelp'
 
 const label = 'block text-xs font-bold text-[#140152] uppercase tracking-widest pl-2'
 // 16px on phones: iPhones zoom the page when a smaller box is tapped.
@@ -40,13 +41,6 @@ const COPY: Record<ContactKind, {
   },
 }
 
-// The thank you is shorter than the form it replaces, so on a phone it would
-// otherwise land off screen.
-const showThanks = (el: HTMLElement | null) => {
-  el?.scrollIntoView({ block: 'center' })
-  el?.focus({ preventScroll: true })
-}
-
 /** The Sundays someone can still choose. This morning's drops off at noon. */
 function comingSundays(): string[] {
   const now = new Date()
@@ -61,7 +55,7 @@ export default function ContactForm({ kind = 'message' }: { kind?: ContactKind }
   const [days] = useState(() => (visit ? comingSundays() : []))
   const [day, setDay] = useState(days[0] ?? '')
   const [sending, setSending] = useState(false)
-  const [error, setError] = useState<'' | 'details' | 'wait' | 'failed'>('')
+  const [error, setError] = useState<NotSentReason | ''>('')
   const [sentTo, setSentTo] = useState<{ name: string; email: string } | null>(null)
 
   const set = (field: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -82,17 +76,13 @@ export default function ContactForm({ kind = 'message' }: { kind?: ContactKind }
       setSentTo({ name: form.name.trim(), email: form.email.trim() })
       setForm(EMPTY)
     } catch (err) {
-      const status = err instanceof ApiError ? err.status : 0
-      setError(status === 429 ? 'wait' : status === 400 || status === 422 ? 'details' : 'failed')
+      setError(whyNotSent(err))
     } finally {
       setSending(false)
     }
   }
 
-  // Everything they typed, ready in their own email app, if our server is down.
   const subject = visit ? `Coming on ${day && longDate(day)}` : kind === 'prayer' ? 'Prayer request' : form.subject
-  const mailto = `mailto:${CHURCH_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
-    [form.message, visit && `How many of us: ${form.people}`, form.name].filter(Boolean).join('\n\n'))}`
 
   return (
     <div className="space-y-8">
@@ -153,26 +143,9 @@ export default function ContactForm({ kind = 'message' }: { kind?: ContactKind }
               placeholder={copy.hint} className="rounded-2xl border-gray-200 text-base md:text-sm" />
           </div>
 
-          {/* For robots only. People never see it and screen readers skip it. */}
-          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
-            <label htmlFor="fax_number">Leave this empty</label>
-            <input id="fax_number" name="fax_number" tabIndex={-1} autoComplete="off" value={form.fax_number} onChange={set('fax_number')} />
-          </div>
+          <RobotTrap value={form.fax_number} onChange={set('fax_number')} />
 
-          <div role="alert" className="empty:hidden">
-            {error && (
-              <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900">
-                {error === 'details' && <p>Please check your email address and try again.</p>}
-                {error === 'wait' && <p>You have sent several messages in a short time. Please wait ten minutes, then try again.</p>}
-                {error === 'failed' && (
-                  <p>
-                    <strong>This has not been sent.</strong> Your words are still here. Try again, or{' '}
-                    <a href={mailto} className="font-bold underline underline-offset-4">send it from your own email</a> to {CHURCH_EMAIL}.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+          <NotSent reason={error} subject={subject} lines={[form.message, visit && `How many of us: ${form.people}`, form.name]} />
 
           <Button type="submit" variant="primary" disabled={sending} className="group w-full h-14 rounded-full py-0.5 px-1 pl-5 shadow-[0_0_20px_rgba(245,187,0,0.5)] hover:shadow-[0_0_30px_rgba(245,187,0,0.6)] transition-shadow duration-300">
             <span className="flex items-center justify-between w-full px-4">

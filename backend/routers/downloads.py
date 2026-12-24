@@ -18,6 +18,7 @@ from database import get_db
 from models.user import User
 from models.download_resource import DownloadResource
 from utils.dependencies import get_admin_user
+from utils.media_response import parse_range
 import io
 
 
@@ -69,36 +70,6 @@ async def list_categories():
     return {"categories": CATEGORIES}
 
 
-def _parse_range(header: str, size: int):
-    """Turn a Range header into (start, end) inclusive, or None.
-
-    Only the single-range form is handled, which is all any browser sends for
-    media. A malformed or multi-range header is ignored rather than refused —
-    the whole file is a valid answer to a range we do not understand.
-    """
-    if not header:
-        return None
-    header = header.strip().lower()
-    if not header.startswith("bytes=") or "," in header:
-        return None
-    spec = header[6:].strip()
-    try:
-        if spec.startswith("-"):
-            # "-500" means the last 500 bytes.
-            length = int(spec[1:])
-            if length <= 0:
-                return None
-            return (max(0, size - length), size - 1)
-        first, _, last = spec.partition("-")
-        start = int(first)
-        end = int(last) if last else size - 1
-    except ValueError:
-        return None
-    if start >= size or start < 0 or end < start:
-        return None
-    return (start, min(end, size - 1))
-
-
 @router.api_route("/{rid}/file", methods=["GET", "HEAD"])
 async def stream_file(rid: str, request: Request, db: AsyncSession = Depends(get_db)):
     """Serve a hosted file, honouring byte ranges.
@@ -125,7 +96,7 @@ async def stream_file(rid: str, request: Request, db: AsyncSession = Depends(get
     # documents get the download-attachment treatment.
     disposition = "inline" if mime.split("/")[0] in {"video", "audio", "image"} else "attachment"
 
-    rng = _parse_range(request.headers.get("range", ""), size)
+    rng = parse_range(request.headers.get("range", ""), size)
 
     # Count a download, not a playback. A playing video issues many range
     # requests, so counting those would turn one viewer into dozens.

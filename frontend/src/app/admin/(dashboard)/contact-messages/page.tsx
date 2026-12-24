@@ -8,7 +8,7 @@ import { ApiError, contactApi, type ContactMessage, type ContactStatus } from '@
 import { longDate } from '@/lib/sundays'
 
 const TABS: { status: ContactStatus; label: string; empty: string }[] = [
-    { status: 'new', label: 'New', empty: 'No new messages. Anything sent from the Contact and Prayer Request pages appears here.' },
+    { status: 'new', label: 'New', empty: 'No new messages. Anything sent from the Contact, Prayer Request, Volunteer and Alter Sound pages appears here.' },
     { status: 'answered', label: 'Answered', empty: 'Messages you have replied to or marked as answered are kept here.' },
     { status: 'spam', label: 'Spam', empty: 'Nothing here. Messages from robots are held here and never emailed to you.' },
 ]

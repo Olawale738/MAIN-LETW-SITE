@@ -1123,7 +1123,7 @@ async def send_contact_message_notice(
     else:
         day = people = ""
         line = f"[Contact] {subject or 'New message'} from {name}"
-        body = "{name} sent a message from the Contact page.\nEmail: {email}\nSubject: {subject}\n"
+        body = "{name} sent a message from the website.\nEmail: {email}\nSubject: {subject}\n"
     if message:
         body += "Message:\n{message}\n"
     body += f"Answer from the dashboard: {settings.FRONTEND_URL}/admin/contact-messages\nOr press Reply on this email."
