@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import {
   Users, Video, Phone, BookOpen, HandHeart, MessageCircle, UserCheck,
   ArrowRight, Loader2, CheckCircle2, Bell, Star, Plus, TrendingUp, X,
 } from 'lucide-react'
-import { serviceRequestApi, bibleStudyApi, BibleStudyMentor } from '@/lib/api'
+import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { contactApi, serviceRequestApi, bibleStudyApi, BibleStudyMentor } from '@/lib/api'
 
 const MENTORING_KEY = 'bibleMentoringRequest'
 const FOCUS_AREAS = [
@@ -30,7 +31,8 @@ const MENTOR_BENEFITS = [
   { icon: MessageCircle, title: 'Ask anything', desc: 'A safe space to bring your questions, doubts, and discoveries.' },
 ]
 
-interface MentoringRequest { focus: string; style: string; availability: string; message: string; status: 'pending' | 'connected'; createdAt: string }
+// `sent` is only on requests the server accepted. Before 24 Dec 2026 a request was kept here even when it never went.
+interface MentoringRequest { focus: string; style: string; availability: string; message: string; status: 'pending' | 'connected'; createdAt: string; sent?: true }
 
 const EVAL_KEY = 'bibleMentoringEvaluations'
 const EVAL_AREAS = ['Understanding Scripture', 'Prayer & devotion', 'Applying the Word', 'Consistency'] as const
@@ -43,14 +45,35 @@ export default function MentoringSection() {
   const [loggedIn, setLoggedIn] = useState(false)
   const [mentors, setMentors] = useState<BibleStudyMentor[]>([])
   const [form, setForm] = useState({ focus: FOCUS_AREAS[0], style: 'virtual', availability: '', message: '' })
+  const [who, setWho] = useState({ name: '', email: '', fax_number: '' })
+  const [error, setError] = useState<NotSentReason | ''>('')
+  const [neverArrived, setNeverArrived] = useState(false)
+  const justSent = useRef(false)
   const [evaluations, setEvaluations] = useState<Evaluation[]>([])
   const [showEval, setShowEval] = useState(false)
   const [evalForm, setEvalForm] = useState<{ ratings: Record<string, number>; note: string }>({ ratings: {}, note: '' })
 
   useEffect(() => {
-    try { const r = localStorage.getItem(MENTORING_KEY); if (r) setRequest(JSON.parse(r)) } catch { /* ignore */ }
+    const member = signedIn()
+    const askAgain = ({ focus, style, availability, message }: MentoringRequest) => {
+      setForm({ focus, style, availability, message })
+      setNeverArrived(true)
+      setShowForm(true)
+    }
+    try {
+      const saved: MentoringRequest | null = JSON.parse(localStorage.getItem(MENTORING_KEY) ?? 'null')
+      if (saved && (saved.sent || member)) setRequest(saved)
+      else if (saved) askAgain(saved)
+      if (saved && !saved.sent && member) {
+        serviceRequestApi.getMyRequests().then(mine => {
+          if ([...mine.pending, ...mine.approved, ...mine.rejected].some(r => r.service_name === 'Bible Mentoring')) return
+          setRequest(null)
+          askAgain(saved)
+        }).catch(() => { /* cannot tell, so leave it as it is */ })
+      }
+    } catch { /* ignore */ }
     try { const e = localStorage.getItem(EVAL_KEY); if (e) setEvaluations(JSON.parse(e)) } catch { /* ignore */ }
-    setLoggedIn(!!localStorage.getItem('isLoggedIn'))
+    setLoggedIn(member)
     bibleStudyApi.getPublicSettings()
       .then(s => { if (s?.mentors?.length) setMentors(s.mentors) })
       .catch(() => { /* fall back to no mentor list */ })
@@ -70,19 +93,48 @@ export default function MentoringSection() {
     localStorage.setItem(EVAL_KEY, JSON.stringify(next))
   }
 
-  const submit = async () => {
-    setSubmitting(true)
-    const composed = `Bible Mentoring Request — Focus: ${form.focus} | Preferred: ${MEETING_STYLES.find(s => s.id === form.style)?.label} | Availability: ${form.availability || 'Flexible'} | Note: ${form.message || '—'}`
-    try {
-      await serviceRequestApi.submitRequests(['Bible Mentoring'], composed)
-    } catch {
-      /* still record locally so the user sees confirmation */
-    }
-    const newReq: MentoringRequest = { ...form, status: 'pending', createdAt: new Date().toISOString() }
-    localStorage.setItem(MENTORING_KEY, JSON.stringify(newReq))
-    setRequest(newReq)
+  const subject = 'Bible mentoring request'
+  const lines = [
+    `Focus: ${form.focus}`,
+    `Preferred: ${MEETING_STYLES.find(s => s.id === form.style)?.label}`,
+    `Availability: ${form.availability || 'Flexible'}`,
+    `Note: ${form.message || '—'}`,
+  ]
+
+  const cancel = () => {
+    // They have seen that the old request never arrived, so do not ask every visit.
+    if (neverArrived) localStorage.removeItem(MENTORING_KEY)
+    setNeverArrived(false)
     setShowForm(false)
-    setSubmitting(false)
+  }
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (submitting) return
+    setSubmitting(true)
+    setError('')
+    try {
+      if (signedIn()) {
+        await serviceRequestApi.submitRequests(['Bible Mentoring'], `Bible Mentoring Request — ${lines.join(' | ')}`)
+      } else if (!who.name.trim() || !who.email.trim()) {
+        // Their sign-in ran out while the page was open: ask who they are.
+        setLoggedIn(false)
+        return
+      } else {
+        // Visitors reach the church inbox, where the office can reply.
+        await contactApi.send({ kind: 'message', name: who.name, email: who.email.trim(), subject, message: lines.join('\n'), fax_number: who.fax_number })
+      }
+      const newReq: MentoringRequest = { ...form, status: 'pending', createdAt: new Date().toISOString(), sent: true }
+      localStorage.setItem(MENTORING_KEY, JSON.stringify(newReq))
+      justSent.current = true
+      setRequest(newReq)
+      setNeverArrived(false)
+      setShowForm(false)
+    } catch (err) {
+      setError(whyNotSent(err))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -99,7 +151,7 @@ export default function MentoringSection() {
 
         {request ? (
           <div className="bg-white rounded-2xl p-6 border border-[#ddd6fe]">
-            <div className="flex items-center gap-3 mb-3">
+            <div role="status" ref={el => { if (el && justSent.current) { justSent.current = false; showThanks(el) } }} tabIndex={-1} className="flex items-center gap-3 mb-3 outline-none">
               <CheckCircle2 className="w-6 h-6 text-emerald-500" />
               <div>
                 <h3 className="font-black text-[#140152]">Request received! 🙏</h3>
@@ -236,17 +288,34 @@ export default function MentoringSection() {
                 Request a Mentor <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
-                className="bg-white rounded-2xl p-5 border border-[#ddd6fe] space-y-4">
+              <motion.form onSubmit={submit} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
+                className="relative bg-white rounded-2xl p-5 border border-[#ddd6fe] space-y-4">
+                {neverArrived && (
+                  <p className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-900">
+                    Your earlier request may not have reached us. Your answers are still here, so please send it again.
+                  </p>
+                )}
                 {!loggedIn && (
                   <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 flex items-center gap-2">
                     <Bell className="w-4 h-4 flex-shrink-0" />
-                    <span>Tip: <Link href="/auth/login" className="font-bold underline">sign in</Link> so your mentor can be matched to your account. You can still submit below.</span>
+                    <span>Tip: <Link href="/auth/login" className="font-bold underline">sign in</Link> so your mentor can be matched to your account. You can also send this without an account.</span>
+                  </div>
+                )}
+                {!loggedIn && (
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    {([['name', 'Your name', 'text', 120], ['email', 'Your email address', 'email', 254]] as const).map(([field, label, type, max]) => (
+                      <div key={field}>
+                        <label htmlFor={`mentoring-${field}`} className="text-xs font-bold text-gray-600 mb-1.5 block">{label}</label>
+                        <input id={`mentoring-${field}`} type={type} autoComplete={field} required maxLength={max}
+                          value={who[field]} onChange={e => setWho({ ...who, [field]: e.target.value })}
+                          className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-[#7c3aed]" />
+                      </div>
+                    ))}
                   </div>
                 )}
                 <div>
-                  <label className="text-xs font-bold text-gray-600 mb-1.5 block">What would you like to grow in?</label>
-                  <select value={form.focus} onChange={e => setForm({ ...form, focus: e.target.value })}
+                  <label htmlFor="mentoring-focus" className="text-xs font-bold text-gray-600 mb-1.5 block">What would you like to grow in?</label>
+                  <select id="mentoring-focus" value={form.focus} onChange={e => setForm({ ...form, focus: e.target.value })}
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm bg-white text-gray-900 focus:outline-none focus:border-[#7c3aed]">
                     {FOCUS_AREAS.map(f => <option key={f}>{f}</option>)}
                   </select>
@@ -255,7 +324,7 @@ export default function MentoringSection() {
                   <label className="text-xs font-bold text-gray-600 mb-1.5 block">How would you like to meet?</label>
                   <div className="flex gap-2">
                     {MEETING_STYLES.map(s => (
-                      <button key={s.id} onClick={() => setForm({ ...form, style: s.id })}
+                      <button key={s.id} type="button" aria-pressed={form.style === s.id} onClick={() => setForm({ ...form, style: s.id })}
                         className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${form.style === s.id ? 'bg-[#7c3aed] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                         <s.icon className="w-3.5 h-3.5" /> {s.label}
                       </button>
@@ -263,25 +332,27 @@ export default function MentoringSection() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-600 mb-1.5 block">Your availability</label>
-                  <input value={form.availability} onChange={e => setForm({ ...form, availability: e.target.value })}
+                  <label className="text-xs font-bold text-gray-600 mb-1.5 block" htmlFor="mentoring-availability">Your availability</label>
+                  <input id="mentoring-availability" maxLength={300} value={form.availability} onChange={e => setForm({ ...form, availability: e.target.value })}
                     placeholder="e.g. Weekday evenings, Saturday mornings"
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 focus:outline-none focus:border-[#7c3aed]" />
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-gray-600 mb-1.5 block">Anything you&apos;d like your mentor to know? (optional)</label>
-                  <textarea value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}
+                  <label className="text-xs font-bold text-gray-600 mb-1.5 block" htmlFor="mentoring-note">Anything you&apos;d like your mentor to know? (optional)</label>
+                  <textarea id="mentoring-note" maxLength={4000} value={form.message} onChange={e => setForm({ ...form, message: e.target.value })}
                     rows={3} placeholder="Share where you are in your walk, or any specific questions…"
                     className="w-full px-3 py-2.5 border border-gray-200 rounded-xl text-sm text-gray-900 resize-none focus:outline-none focus:border-[#7c3aed]" />
                 </div>
+                {!loggedIn && <RobotTrap value={who.fax_number} onChange={e => setWho({ ...who, fax_number: e.target.value })} />}
+                <NotSent reason={error} subject={subject} lines={[...lines, who.name && `Name: ${who.name}`, who.email && `Email: ${who.email}`]} />
                 <div className="flex gap-2">
-                  <button onClick={submit} disabled={submitting}
+                  <button type="submit" disabled={submitting}
                     className="bg-[#7c3aed] text-white font-bold px-6 py-3 rounded-xl hover:bg-[#6d28d9] transition-all flex items-center gap-2 disabled:opacity-60">
-                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />} Submit Request
+                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />} {error === 'failed' ? 'Try again' : 'Submit Request'}
                   </button>
-                  <button onClick={() => setShowForm(false)} className="px-5 py-3 text-sm font-semibold text-gray-500 hover:text-gray-700">Cancel</button>
+                  <button type="button" onClick={cancel} className="px-5 py-3 text-sm font-semibold text-gray-500 hover:text-gray-700">Cancel</button>
                 </div>
-              </motion.div>
+              </motion.form>
             )}
           </>
         )}

@@ -1,22 +1,12 @@
 'use client'
 
 import React, { useRef, useState } from 'react'
-import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
 import { contactApi, serviceRequestApi } from '@/lib/api'
 import type { VolunteerConfig } from '@/lib/volunteerPage'
 import Lanyard from './Lanyard'
 import { TEAM_ICONS } from './teamIcons'
 import css from './volunteer.module.css'
-
-/** Signed in, and still within the week a sign-in lasts. */
-function signedIn(): boolean {
-    try {
-        const [, body] = localStorage.getItem('refresh_token')!.split('.')
-        return JSON.parse(atob(body.replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 > Date.now()
-    } catch {
-        return false
-    }
-}
 
 const SWING = [0, 2.6, -1.8, 1, -0.4, 0].map(deg => ({ rotate: `${deg}deg` }))
 

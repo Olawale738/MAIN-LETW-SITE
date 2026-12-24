@@ -5,6 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { User, Users, Heart, MessageCircle, Shield, Leaf, Clock } from 'lucide-react'
 import ServiceAnnouncements from '@/components/shared/ServiceAnnouncements'
+import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { contactApi, serviceRequestApi } from '@/lib/api'
 
 export default function CounsellingPage() {
     const [name, setName] = useState('')
@@ -13,22 +15,27 @@ export default function CounsellingPage() {
     const [message, setMessage] = useState('')
     const [loading, setLoading] = useState(false)
     const [success, setSuccess] = useState(false)
-    const [error, setError] = useState('')
+    const [error, setError] = useState<NotSentReason | ''>('')
+    const [fax, setFax] = useState('')
+
+    const subject = `Counselling: ${sessionType}`
+    const lines = [`Session type: ${sessionType}`, `Message: ${message}`]
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
+        if (loading) return
         setLoading(true)
         setError('')
         try {
-            const { serviceRequestApi } = await import('@/lib/api')
-            await serviceRequestApi.submitRequests(
-                ['Counselling'],
-                `Session type: ${sessionType}\nMessage: ${message}`
-            )
+            if (signedIn()) {
+                await serviceRequestApi.submitRequests(['Counselling'], [`Name: ${name}`, `Email: ${email}`, ...lines].join('\n'))
+            } else {
+                // Visitors reach the church inbox, where the office can reply.
+                await contactApi.send({ kind: 'message', name, email: email.trim(), subject, message: lines.join('\n'), fax_number: fax })
+            }
             setSuccess(true)
-        } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Failed to send request. Please try again.'
-            setError(msg)
+        } catch (err) {
+            setError(whyNotSent(err))
         } finally {
             setLoading(false)
         }
@@ -125,11 +132,11 @@ export default function CounsellingPage() {
                         <Card className="border-none shadow-xl sticky top-24">
                             <CardHeader className="bg-[#f5bb00] text-[#140152] rounded-t-xl p-6">
                                 <CardTitle className="text-2xl font-black">Book a Session</CardTitle>
-                                <p className="text-sm font-medium opacity-90 mt-1">Fill out the form and we'll get in touch.</p>
+                                <p className="text-sm font-medium opacity-90 mt-1">Fill out the form and we&apos;ll get in touch.</p>
                             </CardHeader>
                             <CardContent className="p-6">
                                 {success ? (
-                                    <div className="text-center py-8 space-y-4">
+                                    <div role="status" ref={showThanks} tabIndex={-1} className="text-center py-8 space-y-4 outline-none">
                                         <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">
                                             <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -146,14 +153,12 @@ export default function CounsellingPage() {
                                     </div>
                                 ) : (
                                     <form className="space-y-4" onSubmit={handleSubmit}>
-                                        {error && (
-                                            <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm border border-red-100">
-                                                {error}
-                                            </div>
-                                        )}
                                         <div>
-                                            <label className="block text-sm font-bold text-gray-700 mb-1">Full Name</label>
+                                            <label htmlFor="counselling-name" className="block text-sm font-bold text-gray-700 mb-1">Full Name</label>
                                             <input
+                                                id="counselling-name"
+                                                autoComplete="name"
+                                                maxLength={120}
                                                 type="text"
                                                 required
                                                 className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#f5bb00] outline-none transition-all"
@@ -163,8 +168,11 @@ export default function CounsellingPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-bold text-gray-700 mb-1">Email</label>
+                                            <label htmlFor="counselling-email" className="block text-sm font-bold text-gray-700 mb-1">Email</label>
                                             <input
+                                                id="counselling-email"
+                                                autoComplete="email"
+                                                maxLength={254}
                                                 type="email"
                                                 required
                                                 className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#f5bb00] outline-none transition-all"
@@ -174,8 +182,9 @@ export default function CounsellingPage() {
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-bold text-gray-700 mb-1">Session Type</label>
+                                            <label htmlFor="counselling-type" className="block text-sm font-bold text-gray-700 mb-1">Session Type</label>
                                             <select
+                                                id="counselling-type"
                                                 value={sessionType}
                                                 onChange={e => setSessionType(e.target.value)}
                                                 className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#f5bb00] outline-none transition-all bg-white"
@@ -187,8 +196,10 @@ export default function CounsellingPage() {
                                             </select>
                                         </div>
                                         <div>
-                                            <label className="block text-sm font-bold text-gray-700 mb-1">How can we help?</label>
+                                            <label htmlFor="counselling-message" className="block text-sm font-bold text-gray-700 mb-1">How can we help?</label>
                                             <textarea
+                                                id="counselling-message"
+                                                maxLength={4000}
                                                 required
                                                 className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#f5bb00] outline-none transition-all h-28 resize-none"
                                                 placeholder="Briefly describe what you'd like to discuss…"
@@ -196,15 +207,17 @@ export default function CounsellingPage() {
                                                 onChange={e => setMessage(e.target.value)}
                                             />
                                         </div>
+                                        <RobotTrap value={fax} onChange={e => setFax(e.target.value)} />
+                                        <NotSent reason={error} subject={subject} lines={[...lines, `Name: ${name}`, `Email: ${email}`]} />
                                         <Button
                                             type="submit"
                                             disabled={loading}
                                             className="w-full bg-[#140152] hover:bg-[#1d0175] text-white font-bold py-6 text-base rounded-xl disabled:opacity-50"
                                         >
-                                            {loading ? 'Sending…' : 'Book Session'}
+                                            {loading ? 'Sending…' : error === 'failed' ? 'Try again' : 'Book Session'}
                                         </Button>
-                                        <p className="text-xs text-gray-400 text-center">
-                                            You must be logged in to submit a booking request.
+                                        <p className="text-sm text-gray-600 text-center">
+                                            Only the church office reads this.
                                         </p>
                                     </form>
                                 )}

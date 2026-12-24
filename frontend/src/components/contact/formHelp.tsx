@@ -4,6 +4,18 @@ export const CHURCH_EMAIL = 'info@letw.org'
 
 export type NotSentReason = 'details' | 'wait' | 'failed'
 
+/** Signed in, and still within the week a sign-in lasts. Service requests need
+ *  this: without it lib/api sends the visitor to the login page and what they
+ *  typed is lost, so everyone else's request goes through contactApi. */
+export function signedIn(): boolean {
+  try {
+    const [, body] = localStorage.getItem('refresh_token')!.split('.')
+    return JSON.parse(atob(body.replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 > Date.now()
+  } catch {
+    return false
+  }
+}
+
 /** Why a message to the church did not go. */
 export function whyNotSent(err: unknown): NotSentReason {
   const status = err instanceof ApiError ? err.status : 0
