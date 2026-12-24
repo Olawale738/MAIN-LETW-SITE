@@ -399,7 +399,7 @@ async def send_email_with_ics(to_email: str, subject: str, html_content: str,
 
 async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
                               pdf_bytes: bytes, filename: str = "document.pdf",
-                              area: Optional[str] = None) -> bool:
+                              area: Optional[str] = None, reply_to: Optional[str] = None) -> bool:
     """Send an email carrying a PDF. Resend when configured (base64 attachment),
     else SMTP with a MIME attachment, else logs. Never raises.
 
@@ -432,6 +432,7 @@ async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
             resend.Emails.send({
                 "from": f"{_from_name} <{_from_addr}>",
                 "to": [to_email], "subject": subject, "html": html_content,
+                **({"reply_to": reply_to} if reply_to else {}),
                 "attachments": [{
                     "filename": filename,
                     "content": base64.b64encode(pdf_bytes).decode("ascii"),
@@ -446,6 +447,8 @@ async def send_email_with_pdf(to_email: str, subject: str, html_content: str,
         message["From"] = f"{_from_name} <{_from_addr}>"
         message["To"] = to_email
         message["Subject"] = subject
+        if reply_to:
+            message["Reply-To"] = reply_to
         message.attach(MIMEText(html_content, "html"))
         part = MIMEBase("application", "pdf", name=filename)
         part.set_payload(pdf_bytes)
@@ -1392,13 +1395,43 @@ async def send_life_event_admin_notice(
     return await send_email(admin_email, subject, _render_admin_template_body(body))
 
 
+async def send_dedication_certificate(
+    *, to_email: str, name: str, child: str, until: str, link: str, pdf: bytes, filename: str,
+) -> bool:
+    """The finished certificate, to whoever asked for the dedication. Replies
+    reach the church office."""
+    body = (
+        "Hi {name},\n"
+        "We thank God for {child}. The certificate of dedication is attached to this email.\n"
+        "You can also download it from the church website until <strong>{until}</strong>. "
+        "After that the download closes, so please keep this email.\n"
+        f'<a href="{html.escape(link)}" style="display:inline-block;background:#f5bb00;color:#140152;'
+        'font-weight:700;text-decoration:none;padding:14px 26px;border-radius:10px;">Open the certificate page</a>\n'
+        "If a name or date is wrong, reply to this email and we will correct it.\n"
+        "This is a church record. It does not replace the birth certificate issued by the government.\n"
+        "With joy,\n"
+        "Light Encounter Tabernacle Worldwide"
+    )
+    return await send_email_with_pdf(
+        to_email, f"{child}: certificate of dedication",
+        _render_admin_template_body(body, until=until, name=name or "Friend", child=child),
+        pdf, filename, area="dedication", reply_to=await _admin_notify_email())
+
+
 async def send_life_event_decision(
     to_email: str, name: str, kind: str,
     decision: str,   # 'approved' | 'declined'
-    approved_date=None, admin_note: str | None = None,
+    approved_date=None, certificate_link: str | None = None,
 ) -> bool:
+    """The answer to the person who asked. The admin's internal notes are
+    private: never pass them in here."""
     if not to_email:
         return False
+    # Child dedications: the certificate follows on the day itself.
+    certificate = (
+        f"\nThe certificate of dedication will be emailed to you on the day.\n"
+        f'<a href="{certificate_link}" style="color:#140152;font-weight:700;">See the certificate page</a>\n'
+    ) if certificate_link and decision == "approved" else ""
     kind_label = _LIFE_EVENT_LABELS.get(kind, kind)
     date_str = (approved_date.strftime("%A %d %B %Y")
                 if approved_date and hasattr(approved_date, "strftime")
@@ -1409,32 +1442,31 @@ async def send_life_event_decision(
         subj = admin_tpl["subject"].replace("{name}", name).replace("{kind}", kind_label)
         body = (admin_tpl["body"]
                 .replace("{kind}", kind_label).replace("{date}", date_str)
-                .replace("{admin_note}", admin_note or ""))
+                .replace("{admin_note}", "")) + certificate
         return await send_email(to_email, subj, _render_admin_template_body(body, name=name),
                              area=_LIFE_EVENT_AREAS.get(kind))
 
     if decision == "approved":
         subject = f"Your {kind_label} is confirmed"
-        note_block = f"\nNote from the pastor:\n\n  {admin_note}\n" if admin_note else ""
         body = (
             f"Hi {name or 'Friend'},\n\n"
             f"Wonderful — your {kind_label} is confirmed.\n\n"
             f"Confirmed date: {date_str or 'as previously discussed'}\n"
-            f"{note_block}\n"
+            f"\n"
             f"What happens next:\n\n"
             f"1. Your pastor will call to arrange rehearsal / preparation session(s).\n"
             f"2. We'll send you an information pack covering order of service and expectations.\n"
-            f"3. Save the date. We're praying for you.\n\n"
+            f"3. Save the date. We're praying for you.\n"
+            f"{certificate}\n"
             f"With joy,\n"
             f"Light Encounter Tabernacle Worldwide"
         )
     else:
         subject = f"About your {kind_label} request"
-        note_block = f"\nNote from the pastor:\n\n  {admin_note}\n" if admin_note else ""
         body = (
             f"Hi {name or 'Friend'},\n\n"
             f"We were not able to confirm your {kind_label} for the date requested.\n"
-            f"{note_block}\n"
+            f"\n"
             f"Next steps:\n\n"
             f"1. Reply to this email with an alternative date and we'll try again.\n"
             f"2. Or submit a fresh request at\n"

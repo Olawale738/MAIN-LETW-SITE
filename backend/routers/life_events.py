@@ -14,7 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
 from models.life_event import LifeEventRequest
 from models.user import User
-from utils.dependencies import get_admin_user
+from services import dedication_service
+from utils.dependencies import get_admin_user, get_optional_user
 
 
 router = APIRouter(prefix="/api/life-events", tags=["Life Events"])
@@ -32,6 +33,18 @@ class RequestIn(BaseModel):
     details: Optional[Any] = None
 
 
+class CertificateOut(BaseModel):
+    number: str
+    token: str
+    state: str
+    opens_at: datetime
+    closes_at: datetime
+    emailed_at: Optional[datetime]
+    outdated: bool
+    attempts: int
+    downloads: int
+
+
 class RequestOut(BaseModel):
     id: str
     kind: str
@@ -47,17 +60,19 @@ class RequestOut(BaseModel):
     certificate_number: Optional[str] = None
     photo_url: Optional[str] = None
     created_at: datetime
+    certificate: Optional[CertificateOut] = None
 
 
 @router.post("/", response_model=RequestOut, status_code=201)
 async def submit_request(
     body: RequestIn,
     db: AsyncSession = Depends(get_db),
+    me: Optional[User] = Depends(get_optional_user),
     _rl=Depends(rate_limit(3, 600, "life-events")),  # 3 requests / 10 min / IP
 ):
     if body.kind not in KINDS:
         raise HTTPException(400, f"kind must be one of {sorted(KINDS)}")
-    r = LifeEventRequest(**body.model_dump())
+    r = LifeEventRequest(**body.model_dump(), user_id=me.id if me else None)
     db.add(r)
     await db.commit()
     await db.refresh(r)
@@ -118,6 +133,7 @@ async def update_request(rid: str, body: RequestUpdate, db: AsyncSession = Depen
     r = res.scalar_one_or_none()
     if not r:
         raise HTTPException(404, "Not found")
+    was = r.status
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(r, k, v)
     # A baptism that becomes approved/completed gets a certificate number and is
@@ -125,8 +141,25 @@ async def update_request(rid: str, body: RequestUpdate, db: AsyncSession = Depen
     if r.kind == "baptism" and r.status in ("approved", "completed") and not r.certificate_number:
         from routers.integrations import _make_baptism_number
         r.certificate_number = _make_baptism_number(r.id)
+    # An approved dedication makes the child's certificate.
+    if r.kind == "dedication" and body.status:
+        if body.status in ("approved", "completed"):
+            r.approved_date = r.approved_date or r.preferred_date
+            if need := dedication_service.missing(dedication_service.facts(r)):
+                raise HTTPException(422, f"Add {', '.join(need)} first, so the certificate can be made.")
+            await dedication_service.issue(db, r)
+        elif r.certificate:
+            r.certificate.withdrawn_at = datetime.utcnow()
     await db.commit()
     await db.refresh(r)
+
+    if r.kind == "dedication" and body.status in ("approved", "completed"):
+        # Goes out now if the dedication has happened, or by itself on the day.
+        if await dedication_service.deliver(db, r.id) != "skipped":
+            await db.refresh(r)
+            return r
+        if body.status == was:
+            return r
 
     if r.kind == "baptism" and body.status in ("approved", "completed") and r.certificate_number:
         try:
@@ -142,7 +175,8 @@ async def update_request(rid: str, body: RequestUpdate, db: AsyncSession = Depen
             await send_life_event_decision(
                 to_email=r.requester_email, name=r.requester_name,
                 kind=r.kind, decision=body.status,
-                approved_date=r.approved_date, admin_note=r.admin_notes,
+                approved_date=r.approved_date,
+                certificate_link=dedication_service.page_url(r.certificate) if r.certificate else None,
             )
         except Exception as e:
             print(f"[life-events] decision email failed: {type(e).__name__}: {e}", flush=True)

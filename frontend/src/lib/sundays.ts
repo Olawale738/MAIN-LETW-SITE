@@ -10,10 +10,10 @@ export function sunday(weeks = 0, from = new Date()): string {
 }
 
 /** "Sunday 27 December". The year is added when it is not this year. */
-export function longDate(isoDay: string): string {
+export function longDate(isoDay: string, alwaysYear = false): string {
     const [y, m, d] = isoDay.split('-').map(Number)
     const date = new Date(y, m - 1, d)
     const month = date.toLocaleDateString('en-GB', { month: 'long' })
     const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' })
-    return `${weekday} ${d} ${month}${y === new Date().getFullYear() ? '' : ` ${y}`}`
+    return `${weekday} ${d} ${month}${!alwaysYear && y === new Date().getFullYear() ? '' : ` ${y}`}`
 }

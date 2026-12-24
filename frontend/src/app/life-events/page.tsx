@@ -24,6 +24,9 @@ export default function LifeEventsPage() {
     const [preferred, setPreferred] = useState('')
     const [alternate, setAlternate] = useState('')
     const [details, setDetails] = useState('')
+    const [child, setChild] = useState({ child_name: '', child_dob: '', birth_place: '', father_name: '', mother_name: '' })
+    const dedication = kind === 'dedication'
+    const childReady = !dedication || !!(child.child_name.trim() && child.child_dob && (child.father_name.trim() || child.mother_name.trim()))
     const [submitting, setSubmitting] = useState(false)
     const [submitted, setSubmitted] = useState(false)
     const [err, setErr] = useState<string | null>(null)
@@ -35,13 +38,13 @@ export default function LifeEventsPage() {
     }, [])
 
     const submit = async () => {
-        if (!name || !email || !preferred) return
+        if (!name || !email || !preferred || !childReady) return
         setSubmitting(true); setErr(null)
         try {
             await lifeEventApi.submit({
                 kind, requester_name: name, requester_email: email, requester_phone: phone || undefined,
                 preferred_date: preferred, alternate_date: alternate || undefined,
-                details: details ? { notes: details } : undefined,
+                details: dedication || details ? { ...(dedication && child), ...(details && { notes: details }) } : undefined,
             })
             setSubmitted(true)
         } catch (e) { setErr((e as Error).message) }
@@ -64,6 +67,7 @@ export default function LifeEventsPage() {
                             <li>A pastor will reach out within <strong>3 working days</strong> to introduce themselves.</li>
                             <li>You&apos;ll be invited to a <strong>30-minute planning conversation</strong> — in person, on Zoom, or by phone.</li>
                             <li>Together we confirm the date, walk through the order of service, and answer questions.</li>
+                            {dedication && <li>On the day, <strong>{child.child_name.trim()}&apos;s certificate of dedication</strong> is emailed to you. If you have an account here, it is on your dashboard too.</li>}
                         </ol>
                     </div>
                 </div>
@@ -101,6 +105,31 @@ export default function LifeEventsPage() {
 
                     <input value={phone} onChange={e => setPhone(e.target.value)} placeholder="Phone (optional)" className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm mb-5" />
 
+                    {dedication && (
+                        <fieldset className="mb-5 rounded-2xl border border-[#f5bb00]/50 bg-[#fffdf7] p-4 sm:p-5">
+                            <legend className="px-2 text-sm font-black text-[#140152]">About the child</legend>
+                            <p className="mb-4 text-sm text-gray-600">Write the names exactly as you want them on the certificate.</p>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {([
+                                    ['child_name', "Child's full name *", 'text', 'sm:col-span-2'],
+                                    ['child_dob', 'Date of birth *', 'date', ''],
+                                    ['birth_place', 'Place of birth', 'text', ''],
+                                    ['father_name', "Father's full name", 'text', ''],
+                                    ['mother_name', "Mother's full name", 'text', ''],
+                                ] as const).map(([key, label, type, span]) => (
+                                    <label key={key} className={`block ${span}`}>
+                                        <span className="mb-1 block text-sm font-bold text-gray-700">{label}</span>
+                                        <input type={type} value={child[key]} maxLength={type === 'text' ? 120 : undefined} autoComplete="off"
+                                            max={type === 'date' ? new Date().toISOString().slice(0, 10) : undefined}
+                                            onChange={e => setChild(c => ({ ...c, [key]: e.target.value }))}
+                                            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-base md:text-sm" />
+                                    </label>
+                                ))}
+                            </div>
+                            <p className="mt-3 text-sm text-gray-600">Give at least one parent&apos;s name. Only the church office sees these details.</p>
+                        </fieldset>
+                    )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
                         <div>
                             <label className="text-xs font-bold uppercase text-gray-500 block mb-1">Preferred date *</label>
@@ -114,7 +143,7 @@ export default function LifeEventsPage() {
 
                     <textarea value={details} onChange={e => setDetails(e.target.value)} rows={4} placeholder="Tell us anything else we should know — number of guests expected, special requests, location, etc." className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm mb-5" />
 
-                    <button onClick={submit} disabled={submitting || !name || !email || !preferred}
+                    <button onClick={submit} disabled={submitting || !name || !email || !preferred || !childReady}
                         className="w-full inline-flex items-center justify-center gap-2 bg-[#140152] hover:bg-[#1d0175] text-white font-black px-6 py-4 rounded-xl text-lg shadow-lg disabled:opacity-50">
                         {submitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />} Submit Request
                     </button>

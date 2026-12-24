@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+import asyncio
 import os
 
 # ── Sentry error tracking ────────────────────────────────────────────────────
@@ -40,7 +41,11 @@ async def lifespan(app: FastAPI):
     print("🚀 Starting Light Encounter Tabernacle API...")
     await init_db()
     print("✅ Database initialized")
+    # Emails dedication certificates on the day of the dedication.
+    from services.dedication_service import clock
+    certificates = asyncio.create_task(clock())
     yield
+    certificates.cancel()
     # Shutdown
     print("👋 Shutting down...")
 
@@ -207,6 +212,8 @@ app.include_router(counselling.router)
 # Life event requests (wedding / baptism / dedication / funeral)
 from routers import life_events
 app.include_router(life_events.router)
+from routers import dedication_certificates
+app.include_router(dedication_certificates.router)
 
 # Payments (provider registry + checkout + webhooks + donation log)
 from routers import payments

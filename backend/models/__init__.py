@@ -43,6 +43,7 @@ from models.welcome_flow import WelcomeStep, WelcomeStepSent
 from models.discipleship import DiscipleshipStage, DiscipleshipProgress
 from models.counselling import CounsellingAvailability, CounsellingBooking
 from models.life_event import LifeEventRequest
+from models.dedication_certificate import DedicationCertificate
 from models.payment import PaymentProvider, Donation
 from models.daily_verse import DailyVerse
 from models.moderator_grant import ModeratorGrant

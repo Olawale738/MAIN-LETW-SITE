@@ -3876,8 +3876,51 @@ export interface LifeEventRequest {
     requester_phone: string | null; preferred_date: string; alternate_date: string | null;
     details: any; status: string; admin_notes: string | null; approved_date: string | null;
     certificate_number?: string | null; photo_url?: string | null; created_at: string;
+    certificate?: DedicationCertificate | null;
+}
+/** What is printed on a child dedication certificate. */
+export interface DedicationDetails {
+    child_name: string; child_dob: string; birth_place: string; father_name: string; mother_name: string;
+    minister: string; place: string; dedicated_on: string;
+}
+export type CertificateState = 'waiting' | 'open' | 'closed' | 'withdrawn';
+export interface DedicationCertificate {
+    number: string; token: string; state: CertificateState; opens_at: string; closes_at: string;
+    emailed_at: string | null; outdated: boolean; attempts: number; downloads: number;
+}
+export interface CertificatePage {
+    state: CertificateState; number: string; child_name?: string; dedicated_on?: string; place?: string;
+    opens_on?: string; closes_on?: string;
+}
+export interface MyCertificate {
+    token: string; state: CertificateState; number: string; child_name: string; opens_on: string; closes_on: string;
+}
+export interface CertificateCheck {
+    valid: boolean; number?: string; fingerprint?: string; child_name?: string; dedicated_on?: string; minister?: string;
 }
 export const lifeEventApi = {
+    // Child dedication certificates
+    certificatePage: (token: string) => fetchApi<CertificatePage>(`/life-events/certificates/${encodeURIComponent(token)}`),
+    certificateFileUrl: (token: string) => `${API_BASE_URL}/life-events/certificates/${encodeURIComponent(token)}/file`,
+    checkCertificate: (ref: string, code: string) =>
+        fetchApi<CertificateCheck>(`/life-events/certificates/check/${encodeURIComponent(ref)}?s=${encodeURIComponent(code)}`),
+    myCertificates: () => fetchApi<MyCertificate[]>('/life-events/mine'),
+    certificateDefaults: () => fetchApi<{ minister: string; place: string }>('/life-events/certificates-defaults'),
+    saveCertificate: (id: string, b: DedicationDetails) =>
+        fetchApi<LifeEventRequest>(`/life-events/${id}/certificate`, {
+            method: 'PUT', body: JSON.stringify({ ...b, child_dob: b.child_dob || null, dedicated_on: b.dedicated_on || null }),
+        }),
+    sendCertificate: (id: string) => fetchApi<LifeEventRequest>(`/life-events/${id}/certificate/send`, { method: 'POST' }),
+    /** 0 days closes the download now. */
+    setCertificateDownload: (id: string, days: number) =>
+        fetchApi<LifeEventRequest>(`/life-events/${id}/certificate/download`, { method: 'PUT', body: JSON.stringify({ days }) }),
+    previewCertificate: async (id: string): Promise<Blob> => {
+        const res = await fetch(`${API_BASE_URL}/life-events/${id}/certificate/preview`, {
+            headers: { Authorization: `Bearer ${localStorage.getItem('access_token') ?? ''}` },
+        });
+        if (!res.ok) throw new Error('The preview could not be made. Please try again.');
+        return res.blob();
+    },
     submit: (b: { kind: string; requester_name: string; requester_email: string; requester_phone?: string; preferred_date: string; alternate_date?: string; details?: any }) =>
         fetchApi<LifeEventRequest>('/life-events/', { method: 'POST', body: JSON.stringify(b) }),
     list: (status?: string, kind?: string) => {

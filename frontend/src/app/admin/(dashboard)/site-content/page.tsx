@@ -475,8 +475,8 @@ function EmailsTab({ d, setD }: TabProps) {
         // Life events — 3 slots (received / approved / declined + admin notice)
         { key: 'life_event_received',                label: 'Life event — request received (to requester)',      tokens: '{name}, {kind}, {date}, {reference}' },
         { key: 'life_event_admin_notice',            label: 'Life event — new request (to admin inbox)',         tokens: '{name}, {email}, {kind}, {date}, {reference}' },
-        { key: 'life_event_approved',                label: 'Life event — request approved (to requester)',      tokens: '{name}, {kind}, {date}, {admin_note}' },
-        { key: 'life_event_declined',                label: 'Life event — request declined (to requester)',      tokens: '{name}, {kind}, {admin_note}' },
+        { key: 'life_event_approved',                label: 'Life event — request approved (to requester)',      tokens: '{name}, {kind}, {date}' },
+        { key: 'life_event_declined',                label: 'Life event — request declined (to requester)',      tokens: '{name}, {kind}' },
     ]
     return (
         <div className="space-y-6">

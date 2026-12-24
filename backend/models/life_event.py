@@ -4,12 +4,15 @@ Couple/family submits → admin approves/declines → reminders sent.
 """
 
 from datetime import datetime, date
-from typing import Optional, Any
+from typing import Optional, Any, TYPE_CHECKING
 from sqlalchemy import String, DateTime, Date, Text, ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 import uuid
+
+if TYPE_CHECKING:
+    from models.dedication_certificate import DedicationCertificate
 
 
 class LifeEventRequest(Base):
@@ -34,3 +37,7 @@ class LifeEventRequest(Base):
     photo_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # Child dedications only: made when the request is approved.
+    certificate: Mapped[Optional["DedicationCertificate"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin", uselist=False)
