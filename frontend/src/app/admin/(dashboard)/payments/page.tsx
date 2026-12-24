@@ -6,11 +6,11 @@ import { paymentsApi, type PaymentProvider } from '@/lib/api'
 
 const SLUGS = [
     { value: 'paystack', label: 'Paystack', help: 'Set secret_key. Webhook: POST /api/payments/webhook/paystack' },
-    { value: 'flutterwave', label: 'Flutterwave', help: 'Set secret_key + webhook_secret (Verif-Hash header). Webhook: POST /api/payments/webhook/flutterwave' },
-    { value: 'stripe', label: 'Stripe', help: 'Set secret_key (sk_...). Webhook: POST /api/payments/webhook/stripe' },
+    { value: 'flutterwave', label: 'Flutterwave', help: 'Set the Secret Key and the Webhook Secret (the "secret hash" you choose in Flutterwave). Webhook: https://letw-backend.onrender.com/api/payments/webhook/flutterwave' },
+    { value: 'stripe', label: 'Stripe', help: 'Set the Secret Key (sk_...) and the Webhook Secret (whsec_...). In Stripe, add the webhook https://letw-backend.onrender.com/api/payments/webhook/stripe for all checkout.session events.' },
     { value: 'paypal', label: 'PayPal', help: 'Set config.paypal_me_handle (e.g. "letw") for PayPal.me redirect, OR config.business_email for hosted donate button. No secret keys needed.' },
     { value: 'manual', label: 'Manual / Bank Transfer', help: 'Put instructions in config.instructions_md (markdown). No API calls.' },
-    { value: 'custom', label: 'Custom (any other provider)', help: 'Put config.checkout_url_template with {amount}, {ref}, {currency}, {email}, {name}.' },
+    { value: 'custom', label: 'Custom (any other provider)', help: 'Put config.checkout_url_template with {amount}, {ref}, {currency}, {email}, {name}. To confirm payments, set a Webhook Secret that the provider sends in an X-Webhook-Secret header.' },
 ]
 
 export default function AdminPaymentsPage() {

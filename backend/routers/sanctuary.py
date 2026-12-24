@@ -160,6 +160,12 @@ async def confirm_booking_payment(db: AsyncSession, reference: str) -> bool:
     b = (await db.execute(select(SanctuaryBooking).where(SanctuaryBooking.payment_reference == reference))).scalar_one_or_none()
     if not b or b.payment_status == "paid":
         return False
+    # The browser chooses which payment to link, so check it covers the fee.
+    from models.payment import Donation
+    d = (await db.execute(select(Donation).where(Donation.reference == reference))).scalar_one_or_none()
+    if not d or d.amount < b.amount or d.currency.upper() != b.currency.upper():
+        print(f"[sanctuary] payment {reference} does not cover booking {b.id}", flush=True)
+        return False
     b.payment_status = "paid"
     b.paid_at = datetime.utcnow()
     room = (await db.execute(select(SanctuaryRoom).where(SanctuaryRoom.id == b.room_id))).scalar_one_or_none()
@@ -207,7 +213,13 @@ async def attach_payment_reference(booking_id: str, body: AttachPaymentIn, db: A
     b = (await db.execute(select(SanctuaryBooking).where(SanctuaryBooking.id == booking_id))).scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Booking not found")
-    b.payment_reference = body.reference.strip()
+    ref = body.reference.strip()
+    if b.payment_status == "paid":
+        raise HTTPException(409, "This booking is already paid.")
+    if (await db.execute(select(SanctuaryBooking.id).where(
+            SanctuaryBooking.payment_reference == ref, SanctuaryBooking.id != b.id).limit(1))).first():
+        raise HTTPException(409, "That payment belongs to another booking.")
+    b.payment_reference = ref
     await db.commit()
     return {"ok": True}
 

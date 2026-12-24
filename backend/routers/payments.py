@@ -4,11 +4,15 @@ Payments API — pluggable provider registry + donation log.
 Native integrations:
 - paystack      — server-side `transaction/initialize` + HMAC SHA512 webhook
 - flutterwave   — server-side `/v3/payments` + hash-header webhook
-- stripe        — Checkout Session create + signature-bearing webhook (acks all events)
+- stripe        — Checkout Session create + signed webhook
 - manual        — no API; admin's instructions_md is shown verbatim (bank transfer, Wise, etc.)
 - custom        — admin pastes a checkout_url_template like
                   "https://pay.example.com/checkout?amount={amount}&ref={ref}&email={email}"
-                  and we redirect with placeholders filled. Webhook is best-effort.
+                  and we redirect with placeholders filled. Its webhook must send
+                  the saved Webhook Secret in an X-Webhook-Secret header.
+
+A webhook is the only thing that marks a payment as paid, so every one must
+prove who sent it, and one we cannot check is refused.
 
 All providers populate the same `donations` table so the admin sees one log.
 """
@@ -18,9 +22,11 @@ import hashlib
 import json
 import logging
 import secrets
+import time
 import urllib.parse
 from datetime import datetime
-from typing import List, Optional, Any
+from decimal import Decimal
+from typing import Callable, List, Optional, Any
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -84,6 +90,17 @@ def _mask(value: Optional[str]) -> Optional[str]:
     return value[:4] + "•" * (len(value) - 8) + value[-4:]
 
 
+def _check_can_confirm(slug: str, is_active: bool, webhook_secret: Optional[str]) -> None:
+    """Without the webhook secret, a real payment could never be told from a
+    fake one, and gifts would stay pending after the money was taken."""
+    if is_active and slug in ("stripe", "flutterwave") and not (webhook_secret or "").strip():
+        raise HTTPException(
+            400,
+            "Please add the Webhook Secret (under Edit secrets) before you switch this on. "
+            "Without it, the site cannot tell a real payment from a fake one.",
+        )
+
+
 @router.get("/providers/public", response_model=List[ProviderOutPublic])
 async def list_providers_public(db: AsyncSession = Depends(get_db)):
     res = await db.execute(
@@ -107,6 +124,7 @@ async def list_providers_admin(db: AsyncSession = Depends(get_db), _: User = Dep
 
 @router.post("/providers", response_model=ProviderOutAdmin, status_code=201)
 async def create_provider(body: ProviderIn, request: Request, db: AsyncSession = Depends(get_db), admin: User = Depends(get_admin_user)):
+    _check_can_confirm(body.slug, body.is_active, body.webhook_secret)
     p = PaymentProvider(**body.model_dump())
     db.add(p)
     await log_action(
@@ -138,6 +156,7 @@ async def update_provider(pid: str, body: ProviderIn, db: AsyncSession = Depends
         v = data.get(sensitive)
         if v is not None and "•" in v:
             data[sensitive] = getattr(p, sensitive)
+    _check_can_confirm(data["slug"], data["is_active"], data["webhook_secret"])
     for k, v in data.items():
         setattr(p, k, v)
     await db.commit()
@@ -234,6 +253,8 @@ async def checkout(body: CheckoutIn, request: Request, db: AsyncSession = Depend
     p = res.scalar_one_or_none()
     if not p:
         raise HTTPException(404, "Provider not found or inactive")
+    if body.currency and body.currency.upper() != p.currency.upper():
+        raise HTTPException(400, f"{p.name} takes payments in {p.currency}, not {body.currency}.")
 
     # If a signed-in member is giving, tie the gift to their account so their
     # giving history/statements are exact rather than email-matched.
@@ -249,7 +270,7 @@ async def checkout(body: CheckoutIn, request: Request, db: AsyncSession = Depend
     ref = _gen_ref()
     d = Donation(
         reference=ref, provider_id=p.id, payer_name=body.payer_name,
-        payer_email=body.payer_email, amount=body.amount, currency=body.currency or p.currency,
+        payer_email=body.payer_email, amount=body.amount, currency=p.currency,
         fund=body.fund, status="pending", message=body.message, interval=interval,
         user_id=donor_user_id,
     )
@@ -419,11 +440,52 @@ async def checkout(body: CheckoutIn, request: Request, db: AsyncSession = Depend
 
 # ─── Webhooks ────────────────────────────────────────────────────────────────
 
-async def _mark_donation(db: AsyncSession, reference: str, status: str, raw: Any):
+# Stripe signs the time into each message; an older one may be a copy.
+_STRIPE_MAX_AGE = 300
+
+
+def _same(ours: str, theirs: str) -> bool:
+    return hmac.compare_digest(ours.encode(), theirs.encode())
+
+
+def _signed_by_stripe(secret: str, header: str, raw: bytes) -> bool:
+    """https://docs.stripe.com/webhooks#verify-events"""
+    parts = [x.strip().split("=", 1) for x in header.split(",") if "=" in x]
+    sent = next((v for k, v in parts if k == "t"), "")
+    if not (sent.isascii() and sent.isdigit()) or abs(time.time() - int(sent)) > _STRIPE_MAX_AGE:
+        return False
+    expected = hmac.new(secret.encode(), f"{sent}.".encode() + raw, hashlib.sha256).hexdigest()
+    return any(_same(expected, v) for k, v in parts if k == "v1")
+
+
+async def _senders(db: AsyncSession, slug: str, field: str, genuine: Callable[[str], bool]) -> set[str]:
+    """The saved entries for this company whose secret proves they sent the
+    message. Includes entries that are switched off, because a payment can finish
+    after that. Refuses the message when there are none."""
+    rows = (await db.execute(select(PaymentProvider).where(PaymentProvider.slug == slug))).scalars().all()
+    ids = {p.id for p in rows if (secret := (getattr(p, field) or "").strip()) and genuine(secret)}
+    if not ids:
+        logger.warning("Refused a %s webhook that could not be verified", slug)
+        raise HTTPException(400, "Invalid signature")
+    return ids
+
+
+async def _mark_donation(db: AsyncSession, reference: str, status: str, raw: Any, senders: set[str],
+                         paid: Optional[tuple[Any, Any]] = None):
+    """`paid` is the (amount, currency) the company says it took."""
     res = await db.execute(select(Donation).where(Donation.reference == reference))
     d = res.scalar_one_or_none()
     if not d:
         return
+    if d.provider_id and d.provider_id not in senders:
+        logger.warning("Ignored a webhook for %s: the payment was started with another provider", reference)
+        return
+    if status == "success" and paid:
+        amount, currency = Decimal(str(paid[0] or 0)), str(paid[1] or "").upper()
+        # More is fine: some companies add their fee for the payer.
+        if amount < Decimal(str(d.amount)) or currency != d.currency.upper():
+            logger.warning("Left %s pending: %s %s was paid, %s %s was due", reference, currency, amount, d.currency, d.amount)
+            return
     d.status = status
     d.raw_payload = raw
     await db.commit()
@@ -453,68 +515,70 @@ async def _mark_donation(db: AsyncSession, reference: str, status: str, raw: Any
 async def webhook_paystack(req: Request, db: AsyncSession = Depends(get_db)):
     raw = await req.body()
     sig = req.headers.get("x-paystack-signature", "")
-    res = await db.execute(select(PaymentProvider).where(PaymentProvider.slug == "paystack", PaymentProvider.is_active == True))
-    p = res.scalar_one_or_none()
-    if p and p.secret_key:
-        expected = hmac.new(p.secret_key.encode(), raw, hashlib.sha512).hexdigest()
-        if not hmac.compare_digest(expected, sig):
-            raise HTTPException(400, "Invalid signature")
-    payload = json.loads(raw or b"{}")
+    senders = await _senders(db, "paystack", "secret_key", lambda key: _same(
+        hmac.new(key.encode(), raw, hashlib.sha512).hexdigest(), sig))
+    payload = json.loads(raw)
     event = payload.get("event")
-    data = payload.get("data", {})
+    data = payload.get("data") or {}
     ref = data.get("reference")
     if event == "charge.success" and ref:
-        await _mark_donation(db, ref, "success", payload)
-    elif event in ("charge.failed",) and ref:
-        await _mark_donation(db, ref, "failed", payload)
+        await _mark_donation(db, ref, "success", payload, senders,
+                             paid=(Decimal(str(data.get("amount") or 0)) / 100, data.get("currency")))
+    elif event == "charge.failed" and ref:
+        await _mark_donation(db, ref, "failed", payload, senders)
     return {"ok": True}
 
 
 @router.post("/webhook/flutterwave")
 async def webhook_flutterwave(req: Request, db: AsyncSession = Depends(get_db)):
-    raw = await req.body()
-    hash_hdr = req.headers.get("verif-hash", "")
-    res = await db.execute(select(PaymentProvider).where(PaymentProvider.slug == "flutterwave", PaymentProvider.is_active == True))
-    p = res.scalar_one_or_none()
-    if p and p.webhook_secret and hash_hdr != p.webhook_secret:
-        raise HTTPException(400, "Invalid hash")
-    payload = json.loads(raw or b"{}")
-    data = payload.get("data", {})
+    sent = req.headers.get("verif-hash", "")
+    senders = await _senders(db, "flutterwave", "webhook_secret", lambda secret: _same(secret, sent))
+    payload = await req.json()
+    data = payload.get("data") or {}
     ref = data.get("tx_ref") or data.get("txRef")
     status = (data.get("status") or "").lower()
     mapped = {"successful": "success", "success": "success", "failed": "failed"}.get(status, "pending")
     if ref:
-        await _mark_donation(db, ref, mapped, payload)
+        await _mark_donation(db, ref, mapped, payload, senders, paid=(data.get("amount"), data.get("currency")))
     return {"ok": True}
 
 
 @router.post("/webhook/stripe")
 async def webhook_stripe(req: Request, db: AsyncSession = Depends(get_db)):
-    payload = await req.json()
-    event_type = payload.get("type", "")
-    obj = (payload.get("data") or {}).get("object", {})
-    ref = obj.get("client_reference_id") or obj.get("metadata", {}).get("ref")
-    if event_type == "checkout.session.completed" and ref:
-        await _mark_donation(db, ref, "success", payload)
-    elif event_type in ("checkout.session.expired", "payment_intent.payment_failed") and ref:
-        await _mark_donation(db, ref, "failed", payload)
+    raw = await req.body()
+    sig = req.headers.get("stripe-signature", "")
+    senders = await _senders(db, "stripe", "webhook_secret", lambda secret: _signed_by_stripe(secret, sig, raw))
+    payload = json.loads(raw)
+    event = payload.get("type", "")
+    obj = (payload.get("data") or {}).get("object") or {}
+    ref = obj.get("client_reference_id") or (obj.get("metadata") or {}).get("ref")
+    if not ref:
+        return {"ok": True}
+    # A card is paid when checkout completes; a bank payment can take days more.
+    if event in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
+        if obj.get("payment_status") == "paid":
+            await _mark_donation(db, ref, "success", payload, senders,
+                                 paid=(Decimal(str(obj.get("amount_total") or 0)) / 100, obj.get("currency")))
+    elif event in ("checkout.session.expired", "checkout.session.async_payment_failed", "payment_intent.payment_failed"):
+        await _mark_donation(db, ref, "failed", payload, senders)
     return {"ok": True}
 
 
 @router.post("/webhook/custom/{pid}")
 async def webhook_custom(pid: str, req: Request, db: AsyncSession = Depends(get_db)):
-    """Generic webhook for custom providers. Expects {reference, status} in JSON body."""
-    res = await db.execute(select(PaymentProvider).where(PaymentProvider.id == pid))
-    p = res.scalar_one_or_none()
-    if not p:
-        raise HTTPException(404, "Provider not found")
+    """Generic webhook for custom providers. Expects {reference, status} in the
+    JSON body and the saved Webhook Secret in an X-Webhook-Secret header."""
+    sent = req.headers.get("x-webhook-secret", "")
+    senders = await _senders(db, "custom", "webhook_secret", lambda secret: _same(secret, sent))
+    if pid not in senders:
+        raise HTTPException(400, "Invalid signature")
     body = await req.json()
     ref = body.get("reference") or body.get("ref")
     status = (body.get("status") or "pending").lower()
     if status not in {"success", "failed", "pending", "refunded"}:
         status = "pending"
     if ref:
-        await _mark_donation(db, ref, status, body)
+        await _mark_donation(db, ref, status, body, senders & {pid})
     return {"ok": True}
 
 

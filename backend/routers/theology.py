@@ -711,9 +711,13 @@ async def confirm_payment(app_id: str, body: ConfirmPaymentIn, db: AsyncSession 
 
     from models.payment import Donation
     ref = (body.reference or "").strip()
-    d = (await db.execute(select(Donation).where(Donation.reference == ref))).scalar_one_or_none()
+    # Locked, so the same payment cannot be confirmed twice at the same moment.
+    d = (await db.execute(select(Donation).where(Donation.reference == ref).with_for_update())).scalar_one_or_none()
     if not d:
         raise HTTPException(404, "We could not find that payment reference.")
+    if (await db.execute(select(TheologyApplication.id).where(
+            TheologyApplication.payment_reference == ref, TheologyApplication.id != a.id).limit(1))).first():
+        raise HTTPException(409, "That payment belongs to another application. Please contact the school office.")
     if (d.status or "").lower() != "success":
         raise HTTPException(400, f"That payment is not settled yet (status: {d.status}).")
     expected = Decimal(str(program.tuition_amount or 0))
