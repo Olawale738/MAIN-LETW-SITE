@@ -1,0 +1,498 @@
+.page {
+    color: #140152;
+    background: #fff;
+    font-family: var(--font-heading);
+}
+
+.page :is(h1, h2, h3) { font-family: inherit; font-weight: 900; }
+
+.inner {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+.page h2 {
+    font-size: clamp(2.75rem, 5.6vw, 4.75rem);
+    line-height: 1.03;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60px;
+    padding: 8px 36px;
+    border-radius: 999px;
+    background: #140152;
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.button:hover { background: #2a0a8c; }
+.button:disabled { opacity: 0.65; cursor: default; }
+
+.page :is(a, button, input, textarea):focus-visible {
+    outline: 3px solid #140152;
+    outline-offset: 4px;
+}
+
+/* ── A name badge on its strap ────────────────────────────────────── */
+
+.hang {
+    --drop: 292px;
+    width: var(--wide);
+    transform-origin: 50% 0;
+}
+
+.strap {
+    position: relative;
+    display: block;
+    height: calc(var(--drop) + 14px);
+    margin-top: -14px;
+    overflow: hidden;
+}
+
+.strap svg {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    overflow: visible;
+}
+
+.clip {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 20%;
+    margin: -8px auto -11.5%;
+    filter: drop-shadow(0 3px 3px rgba(20, 1, 82, 0.25));
+}
+
+.badge {
+    position: relative;
+    padding: 17.5% 4.6% 0;
+    border-radius: 26px;
+    background: #fff;
+    outline: 5px solid rgba(255, 255, 255, 0.42);
+    box-shadow: 0 34px 50px -26px rgba(74, 44, 0, 0.55);
+}
+
+/* The hole the clip goes through. */
+.slot {
+    position: absolute;
+    top: 16px;
+    left: 40%;
+    width: 20%;
+    height: 13px;
+    border-radius: 9px;
+    background: var(--ground);
+    box-shadow: inset 0 2px 2px rgba(20, 1, 82, 0.25);
+}
+
+.face {
+    aspect-ratio: 1 / 1.12;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #e6e1f5;
+}
+
+.face img,
+.whyPhoto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.badge b {
+    display: block;
+    padding: 18px 6px 24px;
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    overflow-wrap: break-word;
+}
+
+/* ── Your time. God's work. ───────────────────────────────────────── */
+
+.hero {
+    --ground: #f5bb00;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    height: clamp(720px, 100svh, 900px);
+    overflow: hidden;
+    background: var(--ground);
+}
+
+.hero .inner { padding-bottom: 88px; }
+
+.hero h1 {
+    max-width: 5.6em;
+    font-size: clamp(4.25rem, 8.75vw, 7.875rem);
+    line-height: 0.86;
+    letter-spacing: -0.055em;
+}
+
+.hero h1 span { display: block; overflow-wrap: break-word; }
+
+.hero p {
+    max-width: 22em;
+    margin: 32px 0 34px;
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.42;
+    text-wrap: balance;
+}
+
+.rail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: 90rem;
+    margin: 0 auto;
+    pointer-events: none;
+}
+
+.rail .hang {
+    --wide: 18.2%;
+    position: absolute;
+    top: 0;
+    left: 59.4%;
+    transform: rotate(1.8deg);
+}
+
+.rail .hang + .hang {
+    --drop: 132px;
+    left: 79.2%;
+    transform: rotate(-1.6deg);
+}
+
+/* ── Why serve ────────────────────────────────────────────────────── */
+
+.why {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 88px;
+}
+
+.whyPhoto { height: 820px; overflow: hidden; }
+.whyPhoto img { object-position: 76% 50%; }
+.why > div + div { max-width: 520px; padding: 80px 32px 80px 0; }
+.why ul { display: grid; gap: 30px; margin-top: 48px; }
+
+.why h3 {
+    font-size: 1.625rem;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.why li p {
+    margin-top: 8px;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #3a3160;
+    text-wrap: pretty;
+}
+
+/* ── Pick your team ───────────────────────────────────────────────── */
+
+.apply { --ground: #efecfb; background: var(--ground); }
+
+.form {
+    position: relative;
+    display: grid;
+    grid-template-columns: 372px minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: 92px;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+.mine { grid-area: 1 / 1 / 3 / 2; clip-path: inset(0 -100vw); }
+.mine .hang { --wide: 100%; --drop: clamp(96px, 100svh - 620px, 158px); position: sticky; top: 0; padding-bottom: 56px; }
+.mine .clip { margin-bottom: -11%; }
+
+.mine .badge {
+    container-type: inline-size;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 32px;
+    box-shadow: 0 44px 60px -34px rgba(20, 1, 82, 0.5);
+}
+
+.mine .badge::before { content: ''; display: block; height: 62px; background: #140152; }
+.mine .slot { top: 23px; height: 16px; }
+
+.church {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 28px 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.church img { width: 48px; height: 48px; flex: none; }
+
+.name {
+    display: flex;
+    align-items: flex-end;
+    min-height: 178px;
+    padding: 30px 28px 32px;
+    font-size: min(3.5rem, calc((100cqw - 56px) / (var(--letters) * 0.6)));
+    font-weight: 900;
+    line-height: 0.96;
+    letter-spacing: -0.055em;
+}
+
+.name span { min-width: 0; }
+.name[data-empty='true'] { color: #a9a2c9; }
+
+.team {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 4px 18px;
+    min-height: 106px;
+    padding: 24px 28px 28px;
+    background: #f5bb00;
+}
+
+.team svg { width: 46px; height: 46px; grid-row: 1 / 3; }
+.team strong { align-self: end; font-size: 1.625rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.team span { align-self: start; font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+
+.questions { grid-area: 1 / 2; padding: 120px 0 0; }
+
+.lead {
+    max-width: 27em;
+    margin-top: 22px;
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #3a3160;
+    text-wrap: pretty;
+}
+
+.questions fieldset { margin-top: 52px; }
+.questions legend { padding: 0; font-size: 1.25rem; font-weight: 900; letter-spacing: -0.02em; }
+
+.teams {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+/* The radio button covers its whole box, so a tap anywhere works. */
+.teams label,
+.times label {
+    position: relative;
+    background: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.teams input,
+.times input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.teams label:hover,
+.times label:hover { box-shadow: inset 0 0 0 2px #140152; }
+
+.teams label:has(input:focus-visible),
+.times label:has(input:focus-visible) { outline: 3px solid #140152; outline-offset: 3px; }
+
+.teams label:has(input:checked),
+.times label:has(input:checked) { background: #140152; color: #fff; }
+
+.teams label {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    align-content: start;
+    gap: 4px 16px;
+    padding: 22px;
+    border-radius: 20px;
+}
+
+.teams label:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.teams svg { width: 30px; height: 30px; grid-row: 1 / 3; transition: color 0.2s; }
+.teams strong { font-size: 1.1875rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.015em; }
+.teams span { font-size: 1.0625rem; font-weight: 500; line-height: 1.4; color: #4d4570; text-wrap: pretty; transition: color 0.2s; }
+.teams input:checked ~ span { color: #d8d1ff; }
+.teams input:checked ~ svg { color: #f5bb00; }
+
+.times { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+.times label {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 8px 24px;
+    border-radius: 999px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; margin-top: 20px; }
+.fields label { font-size: 1.0625rem; font-weight: 700; }
+.fields i { font-style: normal; font-weight: 500; color: #5a5280; }
+.wide { grid-column: 1 / -1; }
+
+.fields :is(input, textarea) {
+    display: block;
+    width: 100%;
+    min-height: 60px;
+    margin-top: 8px;
+    padding: 16px 20px;
+    border: 1.5px solid #8f88b3;
+    border-radius: 16px;
+    background: #fff;
+    color: #140152;
+    font-size: 1.125rem;
+    font-weight: 500;
+}
+
+.fields textarea { resize: vertical; }
+.fields :is(input, textarea):focus-visible { border-color: #140152; outline-offset: 0; }
+
+.send { grid-area: 2 / 2; display: grid; justify-items: start; gap: 24px; padding: 36px 0 128px; }
+
+.thanks { align-self: center; padding: 120px 0; outline: none; }
+
+/* ── The verse ────────────────────────────────────────────────────── */
+
+.verse { padding: 120px 0 116px; background: #140152; color: #fff; }
+
+.verse blockquote {
+    max-width: 16.5em;
+    font-size: clamp(2.25rem, 4.7vw, 4.125rem);
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+}
+
+.verse .inner > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 40px;
+}
+
+.verse cite { font-size: 1.25rem; font-style: normal; font-weight: 600; color: #d8d1ff; }
+.verse .button { background: #f5bb00; color: #140152; }
+.verse .button:hover { background: #ffd24a; }
+.page .verse .button:focus-visible { outline-color: #fff; }
+
+/* ── Tablets and phones ───────────────────────────────────────────── */
+
+@media (min-width: 1001px) and (max-width: 1240px) {
+    .form { grid-template-columns: 320px minmax(0, 1fr); column-gap: 56px; }
+    .why { gap: 56px; }
+    .rail .badge b { font-size: 1.25rem; }
+}
+
+@media (max-width: 1000px) {
+    .inner { padding: 0 20px; }
+    .button { width: min(100%, 26rem); }
+
+    .hero { display: block; height: auto; padding-top: 128px; }
+    .hero .inner { padding-bottom: 0; }
+    .hero h1 { max-width: none; font-size: min((100vw - 40px) / 5.3, 8.1rem); }
+    .hero p { margin: 24px 0 26px; font-size: 1.1875rem; }
+
+    .rail {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 6%;
+        margin-top: 36px;
+        padding-bottom: 48px;
+        border-top: 10px solid #140152;
+        max-width: none;
+    }
+
+    .rail .hang { --wide: min(43%, 15rem); --drop: 96px; position: static; transform: rotate(2deg); }
+    .rail .hang + .hang { --drop: 44px; transform: rotate(-2deg); }
+    .rail .strap { height: calc(var(--drop) + 10px); margin-top: -10px; }
+    .rail .badge { border-radius: 20px; }
+    .rail .badge b { padding: 13px 4px 18px; font-size: 1.125rem; }
+    .rail .slot { top: 13px; height: 11px; }
+    .face { border-radius: 13px; }
+
+    .why { display: block; }
+    .whyPhoto { height: min(92vw, 640px); }
+    .why > div + div { max-width: 40rem; padding: 64px 20px 84px; }
+    .why ul { gap: 26px; margin-top: 36px; }
+
+    .form { display: flex; flex-direction: column; max-width: 44rem; padding: 0 20px; }
+    .questions { padding-top: 84px; }
+
+    /* The finished badge hangs in a navy band, just above the button. */
+    .mine,
+    .send { --ground: #140152; position: relative; }
+    .mine { margin-top: 64px; }
+
+    .mine::before,
+    .send::before {
+        content: '';
+        position: absolute;
+        inset: 0 50%;
+        width: 100vw;
+        margin-left: -50vw;
+        background: var(--ground);
+    }
+
+    .mine .hang { --wide: min(100%, 320px); --drop: 104px; position: relative; margin: 0 auto; padding-bottom: 6px; }
+    .mine .badge::before { height: 52px; background: #fff; }
+    .mine .slot { top: 19px; }
+    .church { padding-top: 4px; }
+    .name { min-height: 140px; }
+
+    .send { justify-items: center; padding: 34px 0 56px; }
+    .send > * { position: relative; }
+    .send .button { background: #f5bb00; color: #140152; }
+    .send .button:hover { background: #ffd24a; }
+    .send .button:focus-visible { outline-color: #fff; }
+    .thanks { align-self: auto; padding: 84px 0 0; }
+    .thanks + .mine .hang { padding-bottom: 64px; }
+
+    .verse { padding: 84px 0; background: #fff; color: #140152; }
+    .verse .inner > div { display: grid; }
+    .verse cite { color: #3a3160; }
+    .page .verse .button:focus-visible { outline-color: #140152; }
+}
+
+@media (max-width: 640px) {
+    .teams,
+    .fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page * { transition: none; }
+}

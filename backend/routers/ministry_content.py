@@ -43,6 +43,8 @@ ALLOWED_KEYS = {
     "download-page",    # /download hero + CTA labels
     "life-events-page", # /life-events hero + form labels
     "fasting-page",     # /fasting hero eyebrow + title + subtitle
+    "blog-page",        # /blog hero copy
+    "alter-sound-page", # /services/alter-sound photos
 }
 
 

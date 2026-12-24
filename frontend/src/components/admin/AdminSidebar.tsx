@@ -52,7 +52,7 @@ const sidebarItems: SidebarItem[] = [
             { title: 'Overview',         href: '/admin/alter-sound',            icon: LayoutDashboard },
             { title: 'Categories',       href: '/admin/alter-sound/categories', icon: Tag },
             { title: 'Tracks',           href: '/admin/alter-sound/tracks',     icon: Music },
-            { title: 'Settings',         href: '/admin/alter-sound/settings',   icon: Settings },
+            { title: 'Photos',           href: '/admin/alter-sound/settings',   icon: ImageIcon },
         ]
     },
     // Prayer expandable group
@@ -123,7 +123,7 @@ const sidebarItems: SidebarItem[] = [
     { title: 'Homepage Hero Video', href: '/admin/hero-video', icon: Video },
     { title: 'Site Chrome (nav · footer · apps · pages · emails)', href: '/admin/site-content', icon: LayoutDashboard },
     { title: 'Onboarding Page (hero · chapters · CTA)', href: '/admin/onboarding-page', icon: Sparkles },
-    { title: 'Volunteer Page (hero · departments · form)', href: '/admin/volunteer-page', icon: Heart },
+    { title: 'Volunteer Page (words and photos)', href: '/admin/volunteer-page', icon: Heart },
     { title: 'Page Copy (apps · sanctuary · marriage-prep · download · life-events)', href: '/admin/page-copy', icon: PenSquare },
     { title: 'Sunday Automation (Whisper → notes/email/blog/social)', href: '/admin/sunday-automation', icon: Sparkles },
     { title: 'Sanctuary / Hall Booking', href: '/admin/sanctuary', icon: Calendar },

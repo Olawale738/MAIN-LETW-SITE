@@ -136,6 +136,19 @@
     background-position: calc(var(--photo-left) + (var(--i) + 1) * var(--step)) var(--photo-top);
 }
 
+/* The church's own photo fills the bars from the first to the last. */
+.own .photo::before {
+    left: calc((var(--i) + 1 - var(--seen, 15)) * var(--step) - var(--gap) / 2);
+    width: calc(var(--seen, 15) * var(--step));
+    background: var(--own) var(--at) / cover;
+    transform: scale(var(--zoom));
+    transform-origin: var(--at);
+}
+
+/* The hero as Admin shows it, beside the Change photo button. */
+.preview { position: relative; aspect-ratio: 1440 / 680; overflow: hidden; border-radius: 12px; background: #0d0240; }
+.preview .wave { inset: 0; z-index: 0; height: 100%; margin: 0; transform: none; }
+
 @keyframes sing {
     from { height: var(--bar); }
 }
@@ -446,11 +459,13 @@
         --photo-width: max(172cqh, 100cqw + 40cqh);
         --photo-left: calc(-40cqh - 100cqw - var(--gap) / 2);
         --photo-top: 0px;
+        --seen: 9;
     }
 
     .wave i:nth-of-type(n + 10) { display: none; }
     .photo { animation-delay: calc(0.2s + (8 - var(--i)) * 0.06s); }
     .photo::before { background-image: url('/alter-sound/team-small.webp'); }
+    .own .photo::before { background-image: var(--own-small); }
 
     .news > * { padding: 40px 20px 0; }
 

@@ -5,7 +5,12 @@ import HearUs from '@/components/alter-sound/HearUs'
 import JoinChoir from '@/components/alter-sound/JoinChoir'
 import SoundWave from '@/components/alter-sound/SoundWave'
 import css from '@/components/alter-sound/alterSound.module.css'
+import OwnPhoto from '@/components/shared/OwnPhoto'
 import ServiceAnnouncements from '@/components/shared/ServiceAnnouncements'
+import { CHOIR_PHOTO, type AlterSoundPhotos } from '@/lib/alterSoundPage'
+import { savedContent } from '@/lib/savedContent'
+
+export const revalidate = 300
 
 export const metadata: Metadata = {
     title: 'Alter Sound | Light Encounter Tabernacle',
@@ -35,11 +40,13 @@ const STEPS = [
     { name: 'Release the sound', text: 'Lead the whole church into worship.' },
 ]
 
-export default function AlterSoundPage() {
+export default async function AlterSoundPage() {
+    const photos: AlterSoundPhotos = await savedContent('alter-sound-page')
+
     return (
         <div className={css.page}>
             <section className={css.hero}>
-                <SoundWave />
+                <SoundWave photo={photos.hero} />
                 <div className={css.inner}>
                     <h1 className={css.title}>Alter<br />Sound</h1>
                     <div className={css.say}>
@@ -56,10 +63,7 @@ export default function AlterSoundPage() {
                     <h2 className={css.heading}>This is not a performance</h2>
                     <p>We do not sing for applause. Every voice and every instrument is an offering to God, and our work is to make room for people to meet Him.</p>
                 </div>
-                <picture className={css.choir}>
-                    <source media="(max-width: 760px)" srcSet="/alter-sound/choir-small.webp" />
-                    <img src="/alter-sound/choir.webp" width={1920} height={1280} alt="A choir in robes singing with their conductor" loading="lazy" decoding="async" />
-                </picture>
+                <OwnPhoto photo={photos.choir} first={CHOIR_PHOTO} className={css.choir} />
             </section>
 
             <section className={css.sounds}>

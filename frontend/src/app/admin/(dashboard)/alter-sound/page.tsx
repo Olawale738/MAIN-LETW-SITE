@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Music, Settings, Folder, Upload, Play, Eye } from 'lucide-react'
+import { Music, ImageUp, Folder, Upload, Play, Eye } from 'lucide-react'
 import Link from 'next/link'
 import { alterSoundApi, AudioCategory, AudioTrack } from '@/lib/api'
 
@@ -109,9 +109,9 @@ export default function AlterSoundAdminPage() {
 
                 <Link href="/admin/alter-sound/settings">
                     <Card className="p-6 hover:shadow-lg transition-shadow cursor-pointer border-2 border-transparent hover:border-purple-500">
-                        <Settings className="w-10 h-10 text-purple-500 mb-4" />
-                        <h3 className="font-bold text-lg text-[#140152] mb-2">Page Settings</h3>
-                        <p className="text-sm text-gray-600">Customize page content</p>
+                        <ImageUp className="w-10 h-10 text-purple-500 mb-4" />
+                        <h3 className="font-bold text-lg text-[#140152] mb-2">Photos</h3>
+                        <p className="text-sm text-gray-600">Change the photos on the page</p>
                     </Card>
                 </Link>
 

@@ -1,15 +1,11 @@
-export interface SundayWindow {
+import type { PagePhoto } from '@/lib/pagePhoto'
+
+/** Without the church's own photo it shows the one in SUNDAY_PHOTOS. */
+export interface SundayWindow extends PagePhoto {
     title: string
     text: string
     link_text?: string
     link?: string
-    /** The church's own photo (an uploaded picture's id). Empty shows the one in SUNDAY_PHOTOS. */
-    photo?: string
-    photo_alt?: string
-    /** Which part of the photo shows, in percent, and how close it is. */
-    photo_x?: number
-    photo_y?: number
-    photo_zoom?: number
 }
 
 /** The photos the windows start with, from Unsplash (free licence) by aduratomi,

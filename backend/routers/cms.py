@@ -157,7 +157,11 @@ async def get_image(image_id: str, db: AsyncSession = Depends(get_db)):
     
     # asyncpg returns memoryview for BYTEA columns in PostgreSQL.
     # Must convert to bytes explicitly, otherwise the response body is corrupted.
-    return Response(content=bytes(image.data), media_type=image.mime_type)
+    # A new photo always gets a new id, so a copy never goes out of date.
+    return Response(
+        content=bytes(image.data), media_type=image.mime_type,
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
 
 @router.delete("/images/{image_id}")
 async def delete_image(
