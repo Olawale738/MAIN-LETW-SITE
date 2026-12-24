@@ -137,12 +137,12 @@ export default function GenericPageEditor() {
                     </Link>
                 </div>
             )}
-            <div className="flex items-center justify-between sticky top-0 bg-gray-50/90 backdrop-blur-sm z-10 py-4 border-b border-gray-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 sticky top-0 bg-gray-50/90 backdrop-blur-sm z-10 py-4 border-b border-gray-200">
                 <div>
-                    <h1 className="text-3xl font-bold text-[#140152]">Edit Page: {title || slug}</h1>
+                    <h1 className="text-xl sm:text-3xl font-bold text-[#140152]">Edit Page: {title || slug}</h1>
                     <p className="text-gray-500">Add and rearrange content sections.</p>
                 </div>
-                <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
+                <div className="flex items-center gap-2 sm:gap-3 flex-wrap sm:justify-end">
                     <a href={previewPath} target="_blank" rel="noopener noreferrer">
                         <Button variant="outline" className="border-gray-300">
                             <Eye className="w-4 h-4 mr-2" /> Preview

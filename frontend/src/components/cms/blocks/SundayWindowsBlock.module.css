@@ -89,7 +89,6 @@
     display: block;
     align-self: end;
     width: 100%;
-    height: auto;
     filter: drop-shadow(0 0 34px var(--edge));
 }
 

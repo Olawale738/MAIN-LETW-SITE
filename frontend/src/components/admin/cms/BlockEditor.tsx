@@ -74,13 +74,13 @@ export default function BlockEditor({
 
     return (
         <Card className={cn("border-l-4 transition-all", expanded ? "border-l-[#140152] ring-1 ring-blue-100" : "border-l-gray-300 hover:border-l-gray-400")}>
-            <CardHeader className="py-3 px-4 flex flex-row items-center justify-between bg-gray-50/50 rounded-t-xl">
-                <div className="flex items-center gap-3 cursor-pointer" onClick={() => setExpanded(!expanded)}>
+            <CardHeader className="py-3 px-4 flex flex-row items-center justify-between gap-2 bg-gray-50/50 rounded-t-xl">
+                <div className="flex min-w-0 flex-1 items-center gap-3 cursor-pointer" onClick={() => setExpanded(!expanded)}>
                     <div className="bg-white p-1.5 rounded-md border shadow-sm">
                         <GripVertical className="w-4 h-4 text-gray-400" />
                     </div>
-                    <div>
-                        <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-x-2">
                             <span className="font-semibold text-sm uppercase text-gray-500">Section {index + 1}</span>
                             <Badge variant="secondary" className="uppercase text-[10px] tracking-wider">{block.type}</Badge>
                         </div>
@@ -93,7 +93,7 @@ export default function BlockEditor({
                     </div>
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="flex shrink-0 items-center sm:gap-1">
                     <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onMove('up')} disabled={isFirst}>
                         <ChevronUp className="w-4 h-4" />
                     </Button>
@@ -111,7 +111,7 @@ export default function BlockEditor({
             </CardHeader>
 
             {expanded && (
-                <CardContent className="p-6 border-t bg-white rounded-b-xl animate-in slide-in-from-top-2 duration-200">
+                <CardContent className="p-4 sm:p-6 border-t bg-white rounded-b-xl animate-in slide-in-from-top-2 duration-200">
                     {EditorComponent ? (
                         <EditorComponent
                             data={block.data}
