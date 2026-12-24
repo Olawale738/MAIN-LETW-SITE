@@ -3,18 +3,18 @@ import { useEffect, useState } from 'react'
 import { Loader2, CheckCircle2, Circle, ArrowRight } from 'lucide-react'
 import * as LucideIcons from 'lucide-react'
 import { discipleshipApi, type DiscipleshipStage } from '@/lib/api'
-import { tokenManager } from '@/lib/api'
+import { signedIn } from '@/components/contact/formHelp'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
 
 export default function PathwayPage() {
     const [stages, setStages] = useState<DiscipleshipStage[]>([])
     const [progress, setProgress] = useState<Set<string>>(new Set())
     const [loading, setLoading] = useState(true)
-    const [signedIn, setSignedIn] = useState(false)
+    const [member, setMember] = useState(false)
 
     useEffect(() => {
-        const loggedIn = tokenManager.isLoggedIn()
-        setSignedIn(loggedIn)
+        const loggedIn = signedIn()
+        setMember(loggedIn)
         Promise.all([
             discipleshipApi.publicStages(),
             loggedIn ? discipleshipApi.myProgress().catch(() => []) : Promise.resolve([]),
@@ -25,7 +25,7 @@ export default function PathwayPage() {
     }, [])
 
     const toggle = async (stageId: string) => {
-        if (!signedIn) return
+        if (!member) return
         try {
             if (progress.has(stageId)) {
                 await discipleshipApi.unmark(stageId)
@@ -48,7 +48,7 @@ export default function PathwayPage() {
                 <p className="text-gold-ink font-bold tracking-[0.3em] text-xs uppercase mb-3">Discipleship Pathway</p>
                 <h1 className="text-4xl md:text-5xl font-black text-[#140152] leading-tight">Your journey of growing in Christ.</h1>
                 <p className="text-gray-600 mt-4 max-w-xl mx-auto">One step at a time. Every step is a step closer to the One who calls you.</p>
-                {!signedIn && <p className="mt-4 text-sm text-gray-500">Sign in to track your progress.</p>}
+                {!member && <p className="mt-4 text-sm text-gray-500">Sign in to track your progress.</p>}
             </section>
 
             <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-24">
@@ -61,7 +61,7 @@ export default function PathwayPage() {
                         return (
                             <div key={s.id} className={`bg-white rounded-2xl shadow-md border-2 p-5 transition-all ${done ? 'border-green-200 bg-green-50/40' : isNext ? 'border-[#f5bb00] ring-4 ring-[#f5bb00]/10' : 'border-gray-100'}`}>
                                 <div className="flex items-start gap-4">
-                                    <button onClick={() => toggle(s.id)} disabled={!signedIn}
+                                    <button onClick={() => toggle(s.id)} disabled={!member}
                                         className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center disabled:cursor-not-allowed">
                                         {done ? <CheckCircle2 className="w-12 h-12 text-green-500" /> :
                                             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isNext ? 'bg-[#f5bb00] text-[#140152]' : 'bg-gray-100 text-gray-400'}`}>

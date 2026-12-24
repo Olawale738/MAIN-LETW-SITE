@@ -1,26 +1,23 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Button } from '@/components/ui/button'
-import PremiumButton from '@/components/ui/PremiumButton'
-import { BookOpen, Users, TrendingUp, ArrowRight, Heart, CheckCircle, Loader2, CheckCircle2, Sparkles, Flame, Crown, Shield, HandHeart } from 'lucide-react'
+import { BookOpen, Users, TrendingUp, ArrowRight, Heart, CheckCircle2, Sparkles } from 'lucide-react'
 import * as LucideIcons from 'lucide-react'
 import SectionWrapper from '@/components/shared/SectionWrapper'
 import { Card, CardContent } from '@/components/ui/card'
-import { discipleshipApi, tokenManager, type DiscipleshipStage } from '@/lib/api'
+import EnrollForm from '@/components/discipleship/EnrollForm'
+import { signedIn } from '@/components/contact/formHelp'
+import { discipleshipApi, type DiscipleshipStage } from '@/lib/api'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
 
 export default function DiscipleshipPage() {
-    const [enrolled, setEnrolled] = useState(false)
-    const [enrollLoading, setEnrollLoading] = useState(false)
-    const [enrollError, setEnrollError] = useState('')
     const [stages, setStages] = useState<DiscipleshipStage[]>([])
     const [progress, setProgress] = useState<Set<string>>(new Set())
-    const [signedIn, setSignedIn] = useState(false)
+    const [member, setMember] = useState(false)
 
     useEffect(() => {
-        const loggedIn = tokenManager.isLoggedIn()
-        setSignedIn(loggedIn)
+        const loggedIn = signedIn()
+        setMember(loggedIn)
         Promise.all([
             discipleshipApi.publicStages(),
             loggedIn ? discipleshipApi.myProgress().catch(() => []) : Promise.resolve([]),
@@ -31,7 +28,7 @@ export default function DiscipleshipPage() {
     }, [])
 
     const toggleStage = async (stageId: string) => {
-        if (!signedIn) return
+        if (!member) return
         try {
             if (progress.has(stageId)) {
                 await discipleshipApi.unmark(stageId)
@@ -44,21 +41,6 @@ export default function DiscipleshipPage() {
     }
 
     const nextStageIdx = stages.findIndex(s => !progress.has(s.id))
-
-    const handleEnroll = async () => {
-        setEnrollLoading(true)
-        setEnrollError('')
-        try {
-            const { serviceRequestApi } = await import('@/lib/api')
-            await serviceRequestApi.submitRequests(['Discipleship Training'], 'I would like to join the Discipleship Training program.')
-            setEnrolled(true)
-        } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Please log in to enroll.'
-            setEnrollError(msg)
-        } finally {
-            setEnrollLoading(false)
-        }
-    }
 
     return (
         <>
@@ -166,7 +148,7 @@ export default function DiscipleshipPage() {
                         <div className="text-center mb-12">
                             <span className="text-gold-ink font-bold tracking-[0.2em] uppercase text-xs">Your Journey</span>
                             <h2 className="text-3xl md:text-5xl font-black text-[#140152] mt-2 mb-3">Walk the Pathway, Step by Step</h2>
-                            <p className="text-gray-600 max-w-xl mx-auto">{signedIn ? 'Tick each step as you walk it. Your next step is highlighted in gold.' : 'Sign in to track your progress through each stage.'}</p>
+                            <p className="text-gray-600 max-w-xl mx-auto">{member ? 'Tick each step as you walk it. Your next step is highlighted in gold.' : 'Sign in to track your progress through each stage.'}</p>
                         </div>
                         <div className="space-y-4">
                             {stages.map((s, i) => {
@@ -176,7 +158,7 @@ export default function DiscipleshipPage() {
                                 return (
                                     <div key={s.id} className={`bg-white rounded-2xl shadow-md border-2 p-5 transition-all ${done ? 'border-green-200 bg-green-50/40' : isNext ? 'border-[#f5bb00] ring-4 ring-[#f5bb00]/10' : 'border-gray-100'}`}>
                                         <div className="flex items-start gap-4">
-                                            <button onClick={() => toggleStage(s.id)} disabled={!signedIn}
+                                            <button onClick={() => toggleStage(s.id)} disabled={!member}
                                                 className="flex-shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center disabled:cursor-not-allowed">
                                                 {done ? <CheckCircle2 className="w-12 h-12 text-green-500" /> :
                                                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${isNext ? 'bg-[#f5bb00] text-[#140152]' : 'bg-gray-100 text-gray-400'}`}>
@@ -214,29 +196,7 @@ export default function DiscipleshipPage() {
                     <p className="text-xl text-black mb-12 max-w-2xl mx-auto relative z-10">
                         Sign up for our next 'Foundations' class. Your journey starts today.
                     </p>
-                    <div className="relative z-10 flex flex-col items-center gap-4">
-                        {enrolled ? (
-                            <div className="flex items-center gap-3 bg-green-100 text-green-700 px-6 py-3 rounded-full font-semibold">
-                                <CheckCircle className="w-5 h-5" />
-                                Enrollment request submitted! We'll be in touch.
-                            </div>
-                        ) : (
-                            <>
-                                {enrollError && (
-                                    <p className="text-red-400 text-sm">{enrollError}</p>
-                                )}
-                                <Button
-                                    onClick={handleEnroll}
-                                    disabled={enrollLoading}
-                                    className="bg-[#f5bb00] text-[#140152] hover:bg-white font-black text-lg px-10 py-6 rounded-full"
-                                >
-                                    {enrollLoading ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-                                    Enroll in Foundations Class
-                                </Button>
-                                <p className="text-gray-400 text-sm">Must be logged in to enroll</p>
-                            </>
-                        )}
-                    </div>
+                    <div className="relative z-10"><EnrollForm /></div>
                 </div>
             </SectionWrapper>
             <PageCmsOverlay slug="discipleship" position="bottom" />
