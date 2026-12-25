@@ -3,7 +3,7 @@ import Link from 'next/link'
 import OwnPhoto from '@/components/shared/OwnPhoto'
 import {
     ABOUT, FOUNDER_PHOTO, TOGETHER_PHOTO,
-    type BeliefsData, type ComeData, type FounderData, type TogetherData, type WhyData, type WindowData,
+    type BeliefsData, type ComeData, type FounderData, type TogetherData, type ValuesData, type WhyData,
 } from '@/lib/aboutPage'
 import css from './about.module.css'
 
@@ -40,23 +40,20 @@ export function AboutWhy({ data }: { data: WhyData }) {
     )
 }
 
-/** What defines the church, as the panes of one lit window. */
-export function AboutWindow({ data }: { data: WindowData }) {
+export function AboutValues({ data }: { data: ValuesData }) {
     const { title, panes = [] } = { ...ABOUT['about-window'], ...data }
     return (
-        <section className={css.house}>
+        <section className={css.values}>
             <div className={css.inner}>
                 <h2>{title}</h2>
-                <div className={css.lamp}>
-                    <ul>
-                        {panes.map((pane, i) => (
-                            <li key={i}>
-                                <h3>{pane.title}</h3>
-                                <p>{pane.text}</p>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+                <ul>
+                    {panes.map((value, i) => (
+                        <li key={i}>
+                            <h3>{value.title}</h3>
+                            <p>{value.text}</p>
+                        </li>
+                    ))}
+                </ul>
             </div>
         </section>
     )

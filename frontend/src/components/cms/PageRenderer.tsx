@@ -25,7 +25,7 @@ import StatementBlock from './blocks/StatementBlock';
 import SundayWindowsBlock from './blocks/SundayWindowsBlock';
 import SermonNotesBlock from './blocks/SermonNotesBlock';
 import AboutTown from '@/components/about/AboutTown';
-import { AboutBeliefs, AboutCome, AboutFounder, AboutTogether, AboutWhy, AboutWindow } from '@/components/about/AboutSections';
+import { AboutBeliefs, AboutCome, AboutFounder, AboutTogether, AboutValues, AboutWhy } from '@/components/about/AboutSections';
 import { upgradeBlocks } from '@/lib/cmsUpgrade';
 
 /**
@@ -80,7 +80,7 @@ const BLOCK_COMPONENTS: Record<string, React.FC<any>> = {
     'about-town': AboutTown,
     'about-founder': AboutFounder,
     'about-why': AboutWhy,
-    'about-window': AboutWindow,
+    'about-window': AboutValues,
     'about-beliefs': AboutBeliefs,
     'about-together': AboutTogether,
     'about-come': AboutCome,

@@ -39,11 +39,11 @@ const FORMS: Record<AboutType, Form> = {
     },
     'about-why': {
         fields: [title, { key: 'closing', label: 'Last sentence', rows: 2 }],
-        list: { key: 'rows', one: 'Line', fields: [{ key: 'word', label: 'Big word' }, { key: 'text', label: 'The words after it' }] },
+        list: { key: 'rows', one: 'Line', fields: [{ key: 'word', label: 'Word' }, { key: 'text', label: 'The words after it' }] },
     },
     'about-window': {
         fields: [title],
-        list: { key: 'panes', one: 'Window pane', fields: [title, { key: 'text', label: 'Words (up to about 12 looks best)', rows: 2 }] },
+        list: { key: 'panes', one: 'Value', most: 12, fields: [title, { key: 'text', label: 'Words', rows: 2 }] },
     },
     'about-beliefs': {
         fields: [title, { key: 'text', label: 'Short sentence (optional)', rows: 2 }],

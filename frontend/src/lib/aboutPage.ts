@@ -14,7 +14,8 @@ export interface TownData {
 }
 export interface FounderData extends PagePhoto { quote?: string; name?: string; role?: string; bio?: string }
 export interface WhyData { title?: string; rows?: { word: string; text: string }[]; closing?: string }
-export interface WindowData { title?: string; panes?: { title: string; text: string }[] }
+/** What defines the church. Saved pages call it a window with panes, which is how it was first drawn. */
+export interface ValuesData { title?: string; panes?: { title: string; text: string }[] }
 export interface BeliefsData { title?: string; text?: string; points?: { title: string; text: string; verse?: string }[] }
 export interface TogetherData extends PagePhoto { verse?: string; reference?: string }
 export interface ComeData { title?: string; text?: string; button_text?: string; button_link?: string; button2_text?: string; button2_link?: string }
@@ -23,7 +24,7 @@ export interface AboutSections {
     'about-town': TownData
     'about-founder': FounderData
     'about-why': WhyData
-    'about-window': WindowData
+    'about-window': ValuesData
     'about-beliefs': BeliefsData
     'about-together': TogetherData
     'about-come': ComeData
@@ -62,9 +63,9 @@ export const ABOUT: AboutSections = {
     'about-why': {
         title: 'We exist to',
         rows: [
-            { word: 'Awaken', text: 'the destiny God has placed in you,' },
-            { word: 'Restore', text: 'what was broken,' },
-            { word: 'Release', text: 'every soul into the fullness of God\u2019s purpose.' },
+            { word: 'Awaken', text: 'the destiny God has placed in you' },
+            { word: 'Restore', text: 'what was broken' },
+            { word: 'Release', text: 'every soul into the fullness of God\u2019s purpose' },
         ],
         closing: 'We do it through the living, life-changing power of His Word.',
     },

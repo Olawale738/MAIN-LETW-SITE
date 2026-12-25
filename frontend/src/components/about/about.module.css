@@ -5,7 +5,7 @@
     padding: 0 32px;
 }
 
-.night, .founder, .why, .house, .faith, .together, .come {
+.night, .founder, .why, .values, .faith, .together, .come {
     font-family: var(--font-heading);
     font-size: 1.1875rem;
     font-weight: 500;
@@ -13,7 +13,7 @@
     color: #140152;
 }
 
-.night h1, .night h2, .founder h2, .why h2, .house h2, .house h3, .faith h2, .come h2 {
+.night h1, .night h2, .founder h2, .why h2, .values h2, .values h3, .faith h2, .come h2 {
     font-family: inherit;
     font-weight: 900;
     line-height: 1.03;
@@ -21,9 +21,9 @@
     text-wrap: balance;
 }
 
-.house h2, .faith h2 { font-size: clamp(2.75rem, 5.6vw, 4.75rem); }
+.why h2, .values h2, .faith h2 { font-size: clamp(2.375rem, 4.4vw, 3.75rem); }
 
-.night p, .founder p, .why dd, .house p, .faith dd, .come p { text-wrap: pretty; }
+.night p, .founder p, .why dd, .values p, .faith dd, .come p { text-wrap: pretty; }
 
 .row {
     display: flex;
@@ -253,94 +253,57 @@
 
 /* ── Awaken, restore, release ──────────────────────────────────────── */
 
-.why { padding: 148px 0 140px; background: #fff; }
+.why { padding: 128px 0; background: #fff; }
 
-.why h2 {
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    letter-spacing: -0.035em;
-}
-
-.why .inner {
-    --words: min(36.5rem, 53%);
-}
-
-.why dl { margin-top: 22px; }
-
-.why dl div {
+/* The colours of the sunrise in the opening, from night to day. */
+.why dl {
     display: grid;
-    grid-template-columns: var(--words) minmax(0, 1fr);
-    gap: 40px;
-    align-items: baseline;
-    padding: 6px 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 56px;
+    margin-top: 56px;
+    padding-top: 40px;
+    background: linear-gradient(90deg, #33197f, #8d3f86 34%, #e0785f 62%, #ffc36b) top / 100% 4px no-repeat;
 }
 
 .why dt {
-    font-size: clamp(4rem, 11.2vw, 9.5rem);
+    font-size: 2.25rem;
     font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.06em;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
 }
 
 .why dd {
-    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-}
-
-.why p {
-    max-width: 36rem;
-    margin: 40px 0 0 calc(var(--words) + 40px);
-    font-size: 1.375rem;
+    max-width: 19rem;
+    margin-top: 12px;
+    font-size: 1.25rem;
     line-height: 1.45;
 }
 
-/* ── One lit window ────────────────────────────────────────────────── */
+.why p { margin-top: 56px; font-size: 1.25rem; }
 
-.house {
-    padding: 136px 0 150px;
-    overflow: hidden;
+/* ── What defines us ───────────────────────────────────────────────── */
+
+.values {
+    padding: 128px 0;
     background: #0b0234;
+    color: #fff;
 }
 
-.house h2 { color: #fff; text-align: center; }
+.values ul { margin-top: 56px; }
 
-.lamp { position: relative; margin-top: 72px; }
-
-.lamp::before {
-    content: '';
-    position: absolute;
-    inset: -6% -14% -16%;
-    background: radial-gradient(closest-side, rgba(255, 186, 40, 0.42), rgba(255, 170, 30, 0.13) 58%, transparent);
-}
-
-.lamp ul {
-    position: relative;
+/* The words line up with the beliefs below. */
+.values li {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    overflow: hidden;
-    border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px;
-    background: #0b0234;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 8px 64px;
+    align-items: baseline;
+    padding: 28px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
 }
 
-/* The light is strongest in the middle of the whole window. */
-.lamp li {
-    --x: 50%;
-    --y: -20%;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: 268px;
-    padding: 44px 34px 36px;
-    background: #f5bb00 radial-gradient(150% 260% at var(--x) var(--y), #fff1bd 0, #ffd75e 30%, #f5bb00 62%, #eda500 100%);
-}
-
-.lamp li:nth-child(3n + 1) { --x: 120%; }
-.lamp li:nth-child(3n) { --x: -20%; }
-.lamp li:nth-child(-n + 3) { --y: 130%; min-height: 352px; }
-
-.lamp h3 { font-size: clamp(1.625rem, 2.35vw, 2.125rem); line-height: 1.05; }
-.lamp p { margin-top: 12px; font-size: 1.125rem; line-height: 1.45; }
+.values li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+.values h3 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.035em; }
+.values p { max-width: 38rem; font-size: 1.25rem; line-height: 1.5; color: #d9d2f7; }
 
 /* ── What we believe ───────────────────────────────────────────────── */
 
@@ -467,27 +430,17 @@
         mask: linear-gradient(0deg, transparent 0, #000 16%);
     }
 
-    .why { padding: 96px 0; }
-    .why dl div { display: block; padding: 12px 0; }
-    .why dd { margin-top: 8px; }
-    .why p { margin: 28px 0 0; font-size: 1.25rem; }
+    .why { padding: 88px 0; }
+    .why dl { grid-template-columns: 1fr; gap: 30px; margin-top: 36px; padding-top: 32px; }
+    .why dt { font-size: 1.875rem; }
+    .why dd { max-width: none; margin-top: 6px; font-size: 1.1875rem; }
+    .why p { margin-top: 36px; font-size: 1.1875rem; }
 
-    .house { padding: 92px 0 100px; }
-    .lamp { margin-top: 44px; }
-
-    .lamp ul {
-        grid-template-columns: 1fr 1fr;
-        gap: 9px;
-        border-radius: 50% 50% 5px 5px / 13% 13% 5px 5px;
-    }
-
-    .lamp li,
-    .lamp li:nth-child(-n + 3) { min-height: 230px; padding: 26px 18px 22px; }
-    .lamp li:nth-child(-n + 2) { min-height: 290px; }
-    .lamp li:nth-child(odd) { --x: 120%; }
-    .lamp li:nth-child(even) { --x: -20%; }
-    .lamp h3 { font-size: 1.3125rem; }
-    .lamp p { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
+    .values { padding: 88px 0; }
+    .values ul { margin-top: 36px; }
+    .values li { display: block; padding: 24px 0; }
+    .values h3 { font-size: 1.5rem; }
+    .values p { margin-top: 8px; font-size: 1.125rem; }
 
     .faith { padding: 96px 0; }
     .faith .inner, .come .inner { display: block; }
