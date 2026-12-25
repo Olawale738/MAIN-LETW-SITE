@@ -13,7 +13,7 @@
     color: #140152;
 }
 
-.night h1, .night h2, .founder h2, .why h2, .values h2, .values h3, .faith h2, .come h2 {
+.night h1, .night h2, .founder h2, .why h2, .card h2, .card h3, .faith h2, .come h2 {
     font-family: inherit;
     font-weight: 900;
     line-height: 1.03;
@@ -21,9 +21,9 @@
     text-wrap: balance;
 }
 
-.why h2, .values h2, .faith h2 { font-size: clamp(2.375rem, 4.4vw, 3.75rem); }
+.why h2, .card h2, .faith h2 { font-size: clamp(2.375rem, 4.4vw, 3.75rem); }
 
-.night p, .founder p, .why dd, .values p, .faith dd, .come p { text-wrap: pretty; }
+.night p, .founder p, .why dd, .card p, .faith dd, .come p { text-wrap: pretty; }
 
 .row {
     display: flex;
@@ -281,29 +281,45 @@
 
 .why p { margin-top: 56px; font-size: 1.25rem; }
 
-/* ── What defines us ───────────────────────────────────────────────── */
+/* ── What defines us: one dark card with fine gold lines, like the emblem ── */
 
-.values {
-    padding: 128px 0;
-    background: #0b0234;
+.values { padding: 0 0 128px; background: #fff; }
+
+.card {
+    padding: 64px 72px 56px;
+    border: 2px solid transparent;
+    border-radius: 40px;
+    background:
+        radial-gradient(circle at calc(100% - 130px) 116px, rgba(98, 72, 214, 0.55), transparent 460px) padding-box,
+        linear-gradient(160deg, #0b0234, #150650 55%, #1f0c6b) padding-box,
+        linear-gradient(215deg, #f7dfa0, #c8923a 22%, rgba(200, 146, 58, 0.35) 55%, #d9a94f) border-box;
+    box-shadow: 0 48px 90px -44px rgba(11, 2, 52, 0.65);
     color: #fff;
 }
 
-.values ul { margin-top: 56px; }
-
-/* The words line up with the beliefs below. */
-.values li {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 8px 64px;
-    align-items: baseline;
-    padding: 28px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.18);
+.cardTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
 }
 
-.values li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
-.values h3 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.035em; }
-.values p { max-width: 38rem; font-size: 1.25rem; line-height: 1.5; color: #d9d2f7; }
+.cardTop img { width: 124px; height: auto; }
+
+.card ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 0 56px;
+    margin-top: 44px;
+}
+
+.card li {
+    padding: 32px 0 36px;
+    border-top: 1px solid rgba(226, 180, 92, 0.5);
+}
+
+.card h3 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.035em; }
+.card p { margin-top: 12px; font-size: 1.1875rem; line-height: 1.5; color: #e4defb; }
 
 /* ── What we believe ───────────────────────────────────────────────── */
 
@@ -436,11 +452,15 @@
     .why dd { max-width: none; margin-top: 6px; font-size: 1.1875rem; }
     .why p { margin-top: 36px; font-size: 1.1875rem; }
 
-    .values { padding: 88px 0; }
-    .values ul { margin-top: 36px; }
-    .values li { display: block; padding: 24px 0; }
-    .values h3 { font-size: 1.5rem; }
-    .values p { margin-top: 8px; font-size: 1.125rem; }
+    .values { padding: 0 0 88px; }
+    .values .inner { padding: 0 12px; }
+    .card { padding: 32px 24px 12px; border-radius: 28px; }
+    .cardTop { flex-direction: column-reverse; align-items: flex-start; gap: 18px; }
+    .cardTop img { width: 92px; }
+    .card ul { display: block; margin-top: 28px; }
+    .card li { padding: 22px 0 24px; }
+    .card h3 { font-size: 1.5rem; }
+    .card p { margin-top: 8px; font-size: 1.125rem; }
 
     .faith { padding: 96px 0; }
     .faith .inner, .come .inner { display: block; }

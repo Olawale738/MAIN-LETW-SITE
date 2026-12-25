@@ -45,15 +45,21 @@ export function AboutValues({ data }: { data: ValuesData }) {
     return (
         <section className={css.values}>
             <div className={css.inner}>
-                <h2>{title}</h2>
-                <ul>
-                    {panes.map((value, i) => (
-                        <li key={i}>
-                            <h3>{value.title}</h3>
-                            <p>{value.text}</p>
-                        </li>
-                    ))}
-                </ul>
+                <div className={css.card}>
+                    <div className={css.cardTop}>
+                        <h2>{title}</h2>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src="/church-mark.png" alt="" width={288} height={245} loading="lazy" />
+                    </div>
+                    <ul>
+                        {panes.map((value, i) => (
+                            <li key={i}>
+                                <h3>{value.title}</h3>
+                                <p>{value.text}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             </div>
         </section>
     )
