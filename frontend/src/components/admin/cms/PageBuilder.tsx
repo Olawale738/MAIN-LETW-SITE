@@ -12,6 +12,7 @@ import BlockEditor from './BlockEditor';
 import { cn } from '@/lib/utils';
 import { WELCOME_STATEMENT } from '@/lib/cmsUpgrade';
 import { SERMON_NOTES, SUNDAY_WINDOWS } from '@/lib/sundayBlocks';
+import { ABOUT, type AboutType } from '@/lib/aboutPage';
 
 interface PageBuilderProps {
     blocks: Block[];
@@ -38,6 +39,13 @@ const BLOCK_TYPES: { type: BlockType; label: string }[] = [
     { type: 'scripture', label: '📖 Scripture Verse' },
     { type: 'timeline', label: '🕰️ Story Timeline (Milestones)' },
     { type: 'founder-card', label: '🙏 Founder / Leader Card (photo + bio)' },
+    { type: 'about-town', label: 'About: Our Story (A Town That Lights Up)' },
+    { type: 'about-founder', label: 'About: The Founder' },
+    { type: 'about-why', label: 'About: Why We Exist (Big Words)' },
+    { type: 'about-window', label: 'About: What Defines Us (A Lit Window)' },
+    { type: 'about-beliefs', label: 'About: What We Believe' },
+    { type: 'about-together', label: 'About: Bible Verse Beside a Photo' },
+    { type: 'about-come', label: 'About: Come and See (Gold)' },
 ];
 
 export default function PageBuilder({ blocks, onChange }: PageBuilderProps) {
@@ -123,7 +131,7 @@ export default function PageBuilder({ blocks, onChange }: PageBuilderProps) {
                     { year: 'Today', title: 'A worldwide family', description: 'Anchored to the uncompromised Word, raising disciples and extending the hand of compassion.', image: '' },
                 ],
             };
-            default: return {};
+            default: return structuredClone(ABOUT[type as AboutType] ?? {});
         }
     };
 

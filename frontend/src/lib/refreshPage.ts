@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 
-const PAGES = ['/volunteer', '/services/alter-sound']
+const PAGES = ['/volunteer', '/services/alter-sound', '/about']
 
 /** Shows what was just saved in the dashboard to the next visitor. */
 export async function refreshPage(path: string) {

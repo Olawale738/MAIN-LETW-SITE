@@ -1,0 +1,526 @@
+.inner {
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+.night, .founder, .why, .house, .faith, .together, .come {
+    font-family: var(--font-heading);
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.6;
+    color: #140152;
+}
+
+.night h1, .night h2, .founder h2, .why h2, .house h2, .house h3, .faith h2, .come h2 {
+    font-family: inherit;
+    font-weight: 900;
+    line-height: 1.03;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+}
+
+.house h2, .faith h2 { font-size: clamp(2.75rem, 5.6vw, 4.75rem); }
+
+.night p, .founder p, .why dd, .house p, .faith dd, .come p { text-wrap: pretty; }
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 30px;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60px;
+    padding: 8px 34px;
+    border-radius: 999px;
+    background: #140152;
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.button:hover { background: #2a0a8c; }
+
+.gold { background: #f5bb00; color: #140152; }
+.gold:hover { background: #ffcf3a; }
+
+.line {
+    background: none;
+    color: inherit;
+    box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.line:hover { background: rgba(255, 255, 255, 0.12); }
+
+.night :is(a, button):focus-visible,
+.come a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+}
+
+.night .gold:focus-visible { outline-color: #fff; }
+
+/* ── One lit window, then a whole town, then morning ───────────────── */
+
+.night {
+    position: relative;
+    background: #050018;
+    color: #fff;
+}
+
+.stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 540px;
+    overflow: hidden;
+    background: linear-gradient(#050018, #0d0140 30%, #33197f 62%, #160750 72%, #050018);
+}
+
+.stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.6s;
+}
+
+.stage canvas[data-ready] { opacity: 1; }
+
+.words {
+    --top: clamp(96px, 14.5svh, 160px);
+    position: relative;
+    height: 100%;
+}
+
+.say {
+    position: absolute;
+    top: var(--top);
+    left: 32px;
+    right: 32px;
+    max-width: 62rem;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.say[data-on] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: 0.18s;
+}
+
+.say h1 {
+    max-width: 46rem;
+    font-size: clamp(3.1rem, 7.6vw, 6.5rem);
+    line-height: 0.96;
+}
+
+.say h1 span { display: block; color: #f5bb00; }
+
+.say h2 {
+    padding-top: 58px;
+    font-size: clamp(2.6rem, 5.1vw, 4.9rem);
+}
+
+.say p {
+    max-width: 37rem;
+    margin-top: 18px;
+    font-size: clamp(1.125rem, 1.65vw, 1.375rem);
+    line-height: 1.5;
+    color: #e9e4ff;
+}
+
+.say .when {
+    margin-top: 14px;
+    margin-bottom: -8px;
+    font-weight: 700;
+    color: #ffd35a;
+}
+
+.panes {
+    position: absolute;
+    top: var(--top);
+    left: 22px;
+    display: flex;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0s 0.3s;
+}
+
+.panes[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0.15s, 0s;
+}
+
+.panes button {
+    width: 44px;
+    height: 44px;
+    padding: 6px 10px;
+    cursor: pointer;
+}
+
+.panes svg {
+    width: 24px;
+    height: 30px;
+    overflow: visible;
+    fill: rgba(255, 255, 255, 0.1);
+    stroke: rgba(255, 255, 255, 0.55);
+    transition: fill 0.5s, stroke 0.5s;
+}
+
+.panes path { transition: stroke 0.5s; }
+
+.panes [data-lit] svg {
+    fill: #ffcf5c;
+    stroke: #ffe6a0;
+    filter: drop-shadow(0 0 9px rgba(255, 190, 60, 0.75));
+}
+
+.panes [data-lit] path { stroke: #6d3b05; }
+
+/* ── The founder, in the morning light of his own photo ────────────── */
+
+.founder {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, #f4c99f 0, #ebb88e 46%, #e4b189 55%, #f6d5a4 78%, #feebc0 100%);
+}
+
+.founder .inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 740px;
+}
+
+.founderText {
+    position: relative;
+    z-index: 1;
+    width: calc(50% - 6px);
+    padding: 96px 0;
+}
+
+.founder blockquote {
+    font-size: clamp(1.75rem, 3.05vw, 2.65rem);
+    font-weight: 700;
+    line-height: 1.16;
+    letter-spacing: -0.03em;
+}
+
+.founder h2 {
+    margin-top: 34px;
+    font-size: 1.625rem;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+}
+
+.founder p { max-width: 34rem; font-size: 1.0625rem; }
+.founder p + p { margin-top: 18px; font-size: 1.1875rem; }
+
+.portrait {
+    position: absolute;
+    bottom: 0;
+    right: max(-380px, calc((100% - 100vw) / 2));
+    width: min(940px, 54vw);
+    height: 100%;
+    overflow: hidden;
+    mask: linear-gradient(90deg, transparent 0, #000 16%, #000 88%, transparent);
+}
+
+.portrait img,
+.crowd img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 12%;
+}
+
+/* ── Awaken, restore, release ──────────────────────────────────────── */
+
+.why { padding: 148px 0 140px; background: #fff; }
+
+.why h2 {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    letter-spacing: -0.035em;
+}
+
+.why .inner {
+    --words: min(36.5rem, 53%);
+}
+
+.why dl { margin-top: 22px; }
+
+.why dl div {
+    display: grid;
+    grid-template-columns: var(--words) minmax(0, 1fr);
+    gap: 40px;
+    align-items: baseline;
+    padding: 6px 0;
+}
+
+.why dt {
+    font-size: clamp(4rem, 11.2vw, 9.5rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.06em;
+}
+
+.why dd {
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+}
+
+.why p {
+    max-width: 36rem;
+    margin: 40px 0 0 calc(var(--words) + 40px);
+    font-size: 1.375rem;
+    line-height: 1.45;
+}
+
+/* ── One lit window ────────────────────────────────────────────────── */
+
+.house {
+    padding: 136px 0 150px;
+    overflow: hidden;
+    background: #0b0234;
+}
+
+.house h2 { color: #fff; text-align: center; }
+
+.lamp { position: relative; margin-top: 72px; }
+
+.lamp::before {
+    content: '';
+    position: absolute;
+    inset: -6% -14% -16%;
+    background: radial-gradient(closest-side, rgba(255, 186, 40, 0.42), rgba(255, 170, 30, 0.13) 58%, transparent);
+}
+
+.lamp ul {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    overflow: hidden;
+    border-radius: 50% 50% 6px 6px / 30% 30% 6px 6px;
+    background: #0b0234;
+}
+
+/* The light is strongest in the middle of the whole window. */
+.lamp li {
+    --x: 50%;
+    --y: -20%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 268px;
+    padding: 44px 34px 36px;
+    background: #f5bb00 radial-gradient(150% 260% at var(--x) var(--y), #fff1bd 0, #ffd75e 30%, #f5bb00 62%, #eda500 100%);
+}
+
+.lamp li:nth-child(3n + 1) { --x: 120%; }
+.lamp li:nth-child(3n) { --x: -20%; }
+.lamp li:nth-child(-n + 3) { --y: 130%; min-height: 352px; }
+
+.lamp h3 { font-size: clamp(1.625rem, 2.35vw, 2.125rem); line-height: 1.05; }
+.lamp p { margin-top: 12px; font-size: 1.125rem; line-height: 1.45; }
+
+/* ── What we believe ───────────────────────────────────────────────── */
+
+.faith { padding: 148px 0; background: #fff; }
+
+.faith .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 32px 64px;
+}
+
+.faithTitle { position: sticky; top: 56px; align-self: start; }
+.faithTitle p { max-width: 24rem; margin-top: 20px; }
+
+.faith dl { display: grid; gap: 46px; }
+
+.faith dt {
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+}
+
+.faith dd {
+    max-width: 38rem;
+    margin-top: 10px;
+    font-size: 1.25rem;
+    line-height: 1.55;
+    white-space: pre-line;
+}
+
+.faith dd span {
+    display: block;
+    margin-top: 6px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--color-gold-ink);
+}
+
+/* ── If you love one another ───────────────────────────────────────── */
+
+.together {
+    position: relative;
+    overflow: hidden;
+    background: #0b0234;
+    color: #fff;
+}
+
+.together .inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    min-height: 700px;
+}
+
+.crowd {
+    position: absolute;
+    inset: 0 38% 0 0;
+    overflow: hidden;
+    mask: linear-gradient(90deg, #000 58%, transparent);
+}
+
+.crowd img { object-position: 50% 28%; }
+
+.together blockquote {
+    grid-column: 2;
+    padding: 80px 0;
+    font-size: clamp(2rem, 3.7vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.07;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+}
+
+.together cite {
+    display: block;
+    margin-top: 24px;
+    font-size: 1.1875rem;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: #ffd35a;
+}
+
+/* ── Come and see ──────────────────────────────────────────────────── */
+
+.come { padding: 132px 0 136px; background: #f5bb00; }
+
+.come .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 32px 64px;
+    align-items: end;
+}
+
+.come h2 { font-size: clamp(3rem, 7.4vw, 6.25rem); line-height: 0.96; }
+.come p { font-size: 1.3125rem; line-height: 1.5; }
+.come .row { margin-top: 28px; }
+.come .line:hover { background: rgba(20, 1, 82, 0.1); }
+
+@media (max-width: 860px) {
+    .inner { padding: 0 22px; }
+
+    .words { --top: 92px; }
+    .say { left: 22px; right: 22px; }
+    /* Below the menu, which has scrolled away by the first chapter. */
+    .say:first-child { top: 122px; }
+    .panes { left: 12px; }
+    .say .button { min-height: 54px; padding: 6px 26px; font-size: 1.0625rem; }
+
+    .founder { background: linear-gradient(90deg, #e4b189, #f6d5a4 60%, #feebc0); }
+    .founder .inner { display: block; }
+    .founderText { width: auto; padding: 6px 0 84px; }
+
+    .portrait {
+        position: relative;
+        right: auto;
+        display: block;
+        width: calc(100% + 44px);
+        height: auto;
+        margin: 0 -22px;
+        aspect-ratio: 1 / 1.02;
+        mask: linear-gradient(0deg, transparent 0, #000 16%);
+    }
+
+    .why { padding: 96px 0; }
+    .why dl div { display: block; padding: 12px 0; }
+    .why dd { margin-top: 8px; }
+    .why p { margin: 28px 0 0; font-size: 1.25rem; }
+
+    .house { padding: 92px 0 100px; }
+    .lamp { margin-top: 44px; }
+
+    .lamp ul {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        border-radius: 50% 50% 5px 5px / 13% 13% 5px 5px;
+    }
+
+    .lamp li,
+    .lamp li:nth-child(-n + 3) { min-height: 230px; padding: 26px 18px 22px; }
+    .lamp li:nth-child(-n + 2) { min-height: 290px; }
+    .lamp li:nth-child(odd) { --x: 120%; }
+    .lamp li:nth-child(even) { --x: -20%; }
+    .lamp h3 { font-size: 1.3125rem; }
+    .lamp p { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
+
+    .faith { padding: 96px 0; }
+    .faith .inner, .come .inner { display: block; }
+    .faithTitle { position: static; margin-bottom: 44px; }
+    .faith dl { gap: 36px; }
+    .faith dd { font-size: 1.1875rem; }
+
+    .crowd {
+        position: relative;
+        inset: auto;
+        display: block;
+        height: 420px;
+        mask: linear-gradient(#000 60%, transparent);
+    }
+
+    .together .inner { display: block; min-height: 0; }
+    .together blockquote { margin-top: -24px; padding: 0 0 76px; font-size: 2.25rem; }
+
+    .come { padding: 92px 0 96px; }
+    .come p { margin-top: 22px; }
+    .come .button { width: 100%; }
+}
+
+/* Small phones: the words must stay above the rooftops. */
+@media (max-width: 860px) and (max-height: 700px) {
+    .words { --top: 78px; }
+    .say h1 { font-size: 2.75rem; }
+    .say h2 { padding-top: 52px; font-size: 2.1rem; }
+    .say p { margin-top: 12px; font-size: 1.0625rem; line-height: 1.42; }
+    .say .row { margin-top: 20px; }
+    .say .button { min-height: 48px; padding: 4px 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .say, .panes, .stage canvas { transition: none; }
+}

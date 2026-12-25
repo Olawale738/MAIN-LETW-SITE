@@ -24,6 +24,8 @@ import FounderCardBlock from './blocks/FounderCardBlock';
 import StatementBlock from './blocks/StatementBlock';
 import SundayWindowsBlock from './blocks/SundayWindowsBlock';
 import SermonNotesBlock from './blocks/SermonNotesBlock';
+import AboutTown from '@/components/about/AboutTown';
+import { AboutBeliefs, AboutCome, AboutFounder, AboutTogether, AboutWhy, AboutWindow } from '@/components/about/AboutSections';
 import { upgradeBlocks } from '@/lib/cmsUpgrade';
 
 /**
@@ -75,6 +77,13 @@ const BLOCK_COMPONENTS: Record<string, React.FC<any>> = {
     statement: StatementBlock,
     'sunday-windows': SundayWindowsBlock,
     'sermon-notes': SermonNotesBlock,
+    'about-town': AboutTown,
+    'about-founder': AboutFounder,
+    'about-why': AboutWhy,
+    'about-window': AboutWindow,
+    'about-beliefs': AboutBeliefs,
+    'about-together': AboutTogether,
+    'about-come': AboutCome,
 };
 
 export default function PageRenderer({ blocks }: PageRendererProps) {

@@ -26,6 +26,8 @@ import StatementEditor from './editors/StatementEditor';
 import SundayWindowsEditor from './editors/SundayWindowsEditor';
 import SermonNotesEditor from './editors/SermonNotesEditor';
 import FounderCardEditor from './editors/FounderCardEditor';
+import AboutEditor from './editors/AboutEditor';
+import { ABOUT_TYPES } from '@/lib/aboutPage';
 
 interface BlockEditorProps {
     block: Block;
@@ -57,6 +59,7 @@ const EDITOR_COMPONENTS: Record<string, React.FC<any>> = {
     'sunday-windows': SundayWindowsEditor,
     'sermon-notes': SermonNotesEditor,
     'founder-card': FounderCardEditor,
+    ...Object.fromEntries(ABOUT_TYPES.map(type => [type, (props: Omit<React.ComponentProps<typeof AboutEditor>, 'type'>) => <AboutEditor {...props} type={type} />])),
 };
 
 export default function BlockEditor({

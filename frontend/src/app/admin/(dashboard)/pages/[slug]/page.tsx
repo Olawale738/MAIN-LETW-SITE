@@ -8,7 +8,9 @@ import Link from 'next/link'
 import { useToast } from '@/components/ui/toast'
 import PageBuilder from '@/components/admin/cms/PageBuilder'
 import { upgradeBlocks } from '@/lib/cmsUpgrade'
-import { DEFAULT_HOME_BLOCKS, DEFAULT_ABOUT_BLOCKS, DEFAULT_IMPACT_BLOCKS, DEFAULT_SUNDAY_SERVICE_BLOCKS, DEFAULT_EVANGELISM_BLOCKS, DEFAULT_DOWNLOAD_BLOCKS, DEFAULT_ONBOARDING_BLOCKS, DEFAULT_LENT_BLOCKS } from '@/lib/cmsDefaults'
+import { ABOUT_BLOCKS } from '@/lib/aboutPage'
+import { refreshPage } from '@/lib/refreshPage'
+import { DEFAULT_HOME_BLOCKS, DEFAULT_IMPACT_BLOCKS, DEFAULT_SUNDAY_SERVICE_BLOCKS, DEFAULT_EVANGELISM_BLOCKS, DEFAULT_DOWNLOAD_BLOCKS, DEFAULT_ONBOARDING_BLOCKS, DEFAULT_LENT_BLOCKS } from '@/lib/cmsDefaults'
 
 export default function GenericPageEditor() {
     const params = useParams()
@@ -30,7 +32,7 @@ export default function GenericPageEditor() {
     const getDefaultsForSlug = (slug: string) => {
         switch (slug) {
             case 'home': return DEFAULT_HOME_BLOCKS;
-            case 'about': return DEFAULT_ABOUT_BLOCKS;
+            case 'about': return ABOUT_BLOCKS;
             case 'impact': return DEFAULT_IMPACT_BLOCKS;
             case 'sunday-service': return DEFAULT_SUNDAY_SERVICE_BLOCKS;
             case 'evangelism': return DEFAULT_EVANGELISM_BLOCKS;
@@ -70,6 +72,7 @@ export default function GenericPageEditor() {
             await cmsApi.updatePage(slug, title, {
                 blocks: blocks
             })
+            await refreshPage(previewPath).catch(() => { /* it refreshes by itself within five minutes */ })
             showToast("Page updated successfully.", "success")
         } catch (error) {
             showToast("Failed to save changes.", "error")

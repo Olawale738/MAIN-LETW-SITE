@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Loader2, Plus, Save, Trash2, BookOpen, AlertCircle, CheckCircle, ArrowUp, ArrowDown, Eye, EyeOff } from 'lucide-react'
 import Link from 'next/link'
 import { ministryContentApi } from '@/lib/api'
+import { refreshPage } from '@/lib/refreshPage'
 
 const DEFAULTS = {
     is_public: false,  // hidden by default — admin opts in
@@ -41,6 +42,7 @@ export default function AdminStatementOfFaithPage() {
         setC(updated)
         try {
             await ministryContentApi.update('statement-of-faith', updated)
+            await refreshPage('/about').catch(() => { /* it refreshes by itself within five minutes */ })
             setMsg({ kind: 'ok', text: next ? 'Now visible on /about ✨' : 'Hidden from public.' })
         } catch (e) {
             setC({ ...c, is_public: !next })  // revert
@@ -51,7 +53,11 @@ export default function AdminStatementOfFaithPage() {
 
     const save = async () => {
         setSaving(true)
-        try { await ministryContentApi.update('statement-of-faith', c); setMsg({ kind: 'ok', text: 'Saved. Visit /about to see changes.' }) }
+        try {
+            await ministryContentApi.update('statement-of-faith', c)
+            await refreshPage('/about').catch(() => { /* it refreshes by itself within five minutes */ })
+            setMsg({ kind: 'ok', text: 'Saved. Visit /about to see changes.' })
+        }
         catch (e) { setMsg({ kind: 'err', text: (e as Error).message }) }
         finally { setSaving(false) }
     }
@@ -97,7 +103,7 @@ export default function AdminStatementOfFaithPage() {
                         <p className={`text-sm mt-1 ${c.is_public ? 'text-green-800' : 'text-amber-800'}`}>
                             {c.is_public
                                 ? 'Visitors to /about can read the full Statement of Faith.'
-                                : 'Only admins can see this page. Visitors to /about see nothing.'}
+                                : 'Only admins can see this page. Visitors to /about see the short beliefs instead.'}
                         </p>
                     </div>
                     <button
