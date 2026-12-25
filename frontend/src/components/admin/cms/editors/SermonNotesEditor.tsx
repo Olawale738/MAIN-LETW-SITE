@@ -11,7 +11,7 @@ export default function SermonNotesEditor({ data, onChange }: Props) {
         <div className="space-y-4">
             <label className="block"><span className={lbl}>Heading</span><input value={data.title || ''} onChange={e => onChange({ ...data, title: e.target.value })} className={inp} /></label>
             <label className="block"><span className={lbl}>Words under it</span><textarea value={data.text || ''} onChange={e => onChange({ ...data, text: e.target.value })} rows={3} className={inp} /></label>
-            <p className="text-xs text-gray-500">The sheet people write on is always beside this. Their notes stay on their own phone, so they never appear here.</p>
+            <p className="text-xs text-gray-500">The card people write on is always beside this. To change its questions, go to All Pages and press Change words. Their notes stay on their own phone, so they never appear here.</p>
         </div>
     )
 }

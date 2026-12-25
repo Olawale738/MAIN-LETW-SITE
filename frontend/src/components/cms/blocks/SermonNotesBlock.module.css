@@ -7,19 +7,16 @@
 
 .inner {
     display: grid;
-    grid-template-areas: 'words sheet' 'actions sheet';
-    grid-template-rows: auto 1fr;
-    grid-template-columns: 0.86fr 1.14fr;
+    grid-template-columns: 0.8fr 1.2fr;
     gap: 0 clamp(32px, 6vw, 88px);
+    align-items: start;
     max-width: 72rem;
     margin: 0 auto;
     padding: 0 24px;
 }
 
-.words {
-    grid-area: words;
-    padding-top: 12px;
-}
+/* Level with the middle of an empty card, and still while the card grows. */
+.words { padding-top: 150px; }
 
 .title {
     font-family: inherit;
@@ -44,10 +41,9 @@
 .actions {
     display: flex;
     flex-wrap: wrap;
-    grid-area: actions;
+    align-items: center;
     gap: 12px;
-    align-self: start;
-    margin-top: 30px;
+    margin-top: 28px;
 }
 
 .solid,
@@ -80,42 +76,39 @@
 }
 
 .sheet {
-    position: relative;
-    grid-area: sheet;
-    border-radius: 6px 6px 28px 6px;
-    padding: 34px 38px 26px;
+    border-radius: 32px;
+    padding: 44px 44px 36px;
     background: #fff;
-    box-shadow: 0 34px 70px -28px rgba(20, 1, 82, 0.42);
+    box-shadow: 0 40px 80px -40px rgba(20, 1, 82, 0.45);
 }
 
-/* The gold binding down the side of the page. */
-.sheet::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 8px;
-    border-radius: 6px 0 0 6px;
-    background: linear-gradient(#f5bb00, #ffdc6b);
+.sheet h3 {
+    font-family: inherit;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
 }
 
 .date {
+    margin-top: 6px;
     font-family: inherit;
-    font-size: 1.625rem;
-    font-weight: 900;
-    line-height: 1.4;
-    letter-spacing: -0.025em;
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: #5b5190;
 }
 
 .pick {
     position: relative;
     display: inline-flex;
     align-items: center;
+    margin-top: 6px;
 }
 
 .pick .date {
     appearance: none;
+    margin-top: 0;
     border-radius: 6px;
     padding-right: 34px;
     background: transparent;
@@ -138,45 +131,49 @@
 .pair {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0 26px;
+    gap: 0 20px;
 }
 
 .field {
     display: block;
-    margin-top: 20px;
+    margin-top: 22px;
 }
 
 .field span {
     display: block;
-    font-size: 0.9375rem;
+    margin-bottom: 8px;
+    font-size: 1.0625rem;
     font-weight: 700;
-    color: #5b5190;
+    line-height: 1.4;
 }
 
-/* Ruled lines: each is one line of writing, 36px. */
 .field input,
 .field textarea {
     display: block;
     width: 100%;
-    border: 0;
-    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 13px 18px;
     overflow: hidden;
-    font: 500 1.125rem/36px var(--font-heading);
+    font: 500 1.125rem/1.6 var(--font-heading);
     color: #140152;
-    background: repeating-linear-gradient(transparent 0 34px, var(--rule) 34px 36px);
+    background: #f1eefd;
     outline: 0;
     resize: none;
-    --rule: #cfc6f2;
+    transition: background-color 0.16s ease-out, border-color 0.16s ease-out;
 }
 
-.field input { height: 36px; }
+.field input::placeholder,
+.field textarea::placeholder { color: #6a609c; opacity: 1; }
+
+.field input:hover,
+.field textarea:hover { border-color: #cfc6f2; }
 
 .field input:focus,
-.field textarea:focus { --rule: #140152; }
+.field textarea:focus { border-color: #140152; background: #fff; }
 
 .status {
-    min-height: 24px;
-    margin-top: 14px;
+    flex: 1 1 12rem;
     font-family: inherit;
     font-size: 0.9375rem;
     font-weight: 500;
@@ -186,23 +183,24 @@
 
 .paper { display: none; }
 
+@media (max-width: 1120px) {
+    .pair { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 900px) {
     .section { padding: 68px 0; }
 
     .inner {
-        grid-template-areas: 'words' 'sheet' 'actions';
-        grid-template-rows: none;
         grid-template-columns: minmax(0, 1fr);
-        gap: 34px;
-        padding: 0 20px;
+        gap: 32px;
+        padding: 0 16px;
     }
 
-    .words { padding-top: 0; }
+    .words { padding: 0 4px; }
+    .sheet { border-radius: 28px; padding: 30px 22px 24px; }
+}
 
-    .actions { margin-top: -4px; }
-    .sheet { padding: 26px 22px 18px 28px; }
-    .pair { grid-template-columns: 1fr; }
-
+@media (max-width: 560px) {
     .solid,
     .outline { padding: 14px 22px; }
 }

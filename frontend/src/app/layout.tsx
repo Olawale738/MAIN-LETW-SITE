@@ -8,6 +8,9 @@ import PWARegister from "@/components/PWARegister";
 import FloatingLiveBanner from "@/components/FloatingLiveBanner";
 import InstallPrompt from "@/components/InstallPrompt";
 import { I18nProvider } from "@/lib/i18n";
+import SiteWords from "@/components/words/SiteWords";
+import { savedWords } from "@/lib/savedWords";
+import { earlyScript } from "@/lib/siteWords";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -36,16 +39,19 @@ export const viewport: Viewport = {
 
 import { Toaster } from 'sonner';
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
   modal
 }: Readonly<{
   children: React.ReactNode;
   modal: React.ReactNode;
 }>) {
+  const words = await savedWords();
+
   return (
     <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${playfair.variable} scroll-smooth`}>
       <body className="font-sans antialiased animate-page-load" suppressHydrationWarning>
+        {words && Object.keys(words).length > 0 && <script dangerouslySetInnerHTML={{ __html: earlyScript(words) }} />}
         <BrandingApplier />
         <I18nProvider>
           <ConditionalLayout>
@@ -57,6 +63,7 @@ export default function RootLayout({
         <PWARegister />
         <InstallPrompt />
         <FloatingLiveBanner />
+        <SiteWords saved={words} />
         <Toaster richColors position="top-center" />
       </body>
     </html>

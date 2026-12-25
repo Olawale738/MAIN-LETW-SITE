@@ -10,8 +10,16 @@ import css from './SermonNotesBlock.module.css'
 interface Notes { message: string; scripture: string; heard: string; doing: string }
 
 const BLANK: Notes = { message: '', scripture: '', heard: '', doing: '' }
+/** How each part is named when the notes are shared or printed. */
 const LABELS: Record<keyof Notes, string> = {
-    message: 'Message', scripture: 'Scripture', heard: 'What I heard', doing: 'What I will do this week',
+    message: 'Message', scripture: 'Bible verse', heard: 'What God said to me', doing: 'What I will do this week',
+}
+/** What the card asks, with an example that shows it is a place to write. */
+const ASK: Record<keyof Notes, [question: string, example: string]> = {
+    message: ['What was the message called?', 'Example: God is faithful'],
+    scripture: ['Which Bible verse?', 'Example: Psalm 23:1'],
+    heard: ['What did God say to you?', 'Write here while you listen'],
+    doing: ['What will you do this week?', 'Example: Call my brother and forgive him'],
 }
 const FIELDS = Object.keys(LABELS) as (keyof Notes)[]
 const KEY = 'letw-sermon-notes:'
@@ -45,7 +53,7 @@ const asText = (day: string, notes: Notes) => [
     'Light Encounter Tabernacle Worldwide',
 ].join('\n\n')
 
-/** A ruled box that grows as you write, so no line is ever hidden. */
+/** A box that grows as you write, so no line is ever hidden. */
 function Lines({ rows, ...props }: { rows: number } & React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
     const ref = useRef<HTMLTextAreaElement>(null)
     useLayoutEffect(() => {
@@ -53,7 +61,7 @@ function Lines({ rows, ...props }: { rows: number } & React.TextareaHTMLAttribut
             const el = ref.current
             if (!el) return
             el.style.height = 'auto'
-            el.style.height = `${el.scrollHeight}px`
+            el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
         }
         fit()
         window.addEventListener('resize', fit)
@@ -84,7 +92,7 @@ function Sheet() {
         setNotes(next)
         const ok = save(day, next)
         setStatus(!ok ? 'This browser will not keep your notes. Share them before you close this page.'
-            : isBlank(next) ? '' : 'Saved. Only you can see this.')
+            : isBlank(next) ? '' : 'Saved here. Only you can see it.')
         setDays(savedDays())
     }
 
@@ -119,12 +127,8 @@ function Sheet() {
 
     return (
         <>
-            <div className={css.actions}>
-                <button type="button" onClick={share} className={css.solid}>Share my notes</button>
-                <button type="button" onClick={print} className={css.outline}>Print</button>
-            </div>
-
             <div className={css.sheet}>
+                <h3>My notes</h3>
                 {choices.length > 1 ? (
                     <div className={css.pick}>
                         <select aria-label="Which Sunday" value={day} onChange={e => open(e.target.value)} className={css.date}>
@@ -137,20 +141,24 @@ function Sheet() {
                 <div className={css.pair}>
                     {(['message', 'scripture'] as const).map(f => (
                         <label key={f} className={css.field}>
-                            <span>{LABELS[f]}</span>
-                            <input value={notes[f]} onChange={e => write(f, e.target.value)} />
+                            <span>{ASK[f][0]}</span>
+                            <input value={notes[f]} placeholder={ASK[f][1]} onChange={e => write(f, e.target.value)} />
                         </label>
                     ))}
                 </div>
                 <label className={css.field}>
-                    <span>{LABELS.heard}</span>
-                    <Lines rows={4} value={notes.heard} onChange={e => write('heard', e.target.value)} />
+                    <span>{ASK.heard[0]}</span>
+                    <Lines rows={4} placeholder={ASK.heard[1]} value={notes.heard} onChange={e => write('heard', e.target.value)} />
                 </label>
                 <label className={css.field}>
-                    <span>{LABELS.doing}</span>
-                    <Lines rows={2} value={notes.doing} onChange={e => write('doing', e.target.value)} />
+                    <span>{ASK.doing[0]}</span>
+                    <Lines rows={2} placeholder={ASK.doing[1]} value={notes.doing} onChange={e => write('doing', e.target.value)} />
                 </label>
-                <p role="status" className={css.status}>{status}</p>
+                <div className={css.actions}>
+                    <button type="button" onClick={share} className={css.solid}>Share my notes</button>
+                    <button type="button" onClick={print} className={css.outline}>Print</button>
+                    <p role="status" className={css.status}>{status}</p>
+                </div>
             </div>
 
             {/* What the printer gets: the words alone, at any length. */}

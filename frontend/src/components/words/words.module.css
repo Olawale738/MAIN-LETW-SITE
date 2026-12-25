@@ -1,0 +1,149 @@
+/* The admin's tool for changing words. Visitors never see any of this. */
+
+.tool {
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.frame {
+    position: fixed;
+    z-index: 9998;
+    border: 3px solid #6a4bff;
+    border-radius: 12px;
+    pointer-events: none;
+}
+
+.bar,
+.box {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    z-index: 9999;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    transform: translateX(-50%);
+    box-shadow: 0 28px 70px -12px rgba(11, 2, 52, 0.6);
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-radius: 28px;
+    padding: 12px 12px 12px 24px;
+    color: #fff;
+    background: #140152;
+}
+
+.bar p { margin-right: 10px; }
+
+.bar button,
+.bar a {
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    transition: background-color 0.16s ease-out, color 0.16s ease-out;
+}
+
+.bar button:last-child {
+    color: #140152;
+    background: #fff;
+}
+
+.bar button:hover,
+.bar a:hover {
+    color: #140152;
+    background: #e4defb;
+}
+
+.box {
+    width: 560px;
+    border-radius: 28px;
+    padding: 28px;
+    color: #140152;
+    background: #fff;
+}
+
+.box label {
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+}
+
+.box textarea {
+    display: block;
+    width: 100%;
+    margin: 16px 0 12px;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    padding: 13px 18px;
+    font: 500 1.125rem/1.55 var(--font-heading);
+    color: #140152;
+    background: #f1eefd;
+    outline: 0;
+    resize: vertical;
+}
+
+.box textarea:focus {
+    border-color: #140152;
+    background: #fff;
+}
+
+.box p { color: #5b5190; }
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.buttons button {
+    border-radius: 999px;
+    padding: 12px 26px;
+    font-weight: 700;
+}
+
+.solid {
+    color: #fff;
+    background: #140152;
+}
+
+.solid:hover { background: #2a0f8f; }
+.outline { box-shadow: inset 0 0 0 2px #140152; }
+.buttons .plain { padding-inline: 8px; text-decoration: underline; text-underline-offset: 4px; }
+.buttons button:disabled { opacity: 0.45; cursor: default; }
+
+.box .fault:not(:empty) {
+    margin-top: 14px;
+    font-weight: 700;
+    color: #b3122b;
+}
+
+.tool button:focus-visible,
+.tool a:focus-visible {
+    outline: 3px solid #a87600;
+    outline-offset: 3px;
+}
+
+/* Room to bring the last words of a page up from behind the bar. */
+:global(body[data-changing-words]) { padding-bottom: 150px; }
+
+/* So that a tap reaches words lying under a shade or a picture. */
+:global(body[data-changing-words]) :global(main *) {
+    pointer-events: auto !important;
+    cursor: text !important;
+}
+
+@media (max-width: 640px) {
+    .bar { width: calc(100vw - 24px); bottom: 12px; padding: 16px; }
+    .bar p { flex-basis: 100%; margin: 0; }
+    .bar button, .bar a { flex: 1; text-align: center; }
+    .box { bottom: 12px; padding: 22px 20px; }
+}
