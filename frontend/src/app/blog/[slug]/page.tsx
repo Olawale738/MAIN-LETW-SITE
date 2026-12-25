@@ -125,7 +125,7 @@ export default function BlogPostPage() {
                     </div>
 
                     {post.excerpt && (
-                        <div className="mt-6 border-l-4 border-[#f5bb00] bg-[#fbf5e6]/60 rounded-r-2xl px-5 py-4">
+                        <div className="mt-6 bg-[#f4f1ff] rounded-2xl px-5 py-4">
                             <p className="text-lg sm:text-xl text-[#140152]/80 leading-relaxed italic">{post.excerpt}</p>
                         </div>
                     )}

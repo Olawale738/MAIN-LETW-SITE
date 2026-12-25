@@ -159,7 +159,7 @@ function RomanRoad() {
             {open && (
                 <div className="px-6 pb-6 space-y-4">
                     {ROMAN_ROAD.map((v, i) => (
-                        <div key={i} className="border-l-4 border-[#f5bb00] pl-4">
+                        <div key={i} className="bg-white rounded-xl p-4">
                             <p className="text-xs font-black text-[#140152] uppercase tracking-widest mb-1">{v.ref}</p>
                             <p className="text-gray-700 italic text-sm leading-relaxed">{v.text}</p>
                         </div>

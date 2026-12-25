@@ -250,7 +250,7 @@ export default function MyProgressPage() {
                                             </div>
 
                                             {reading.key_verse && (
-                                                <div className="bg-[#f5bb00]/10 border-l-4 border-[#f5bb00] p-3 mb-3">
+                                                <div className="bg-[#f4f1ff] rounded-xl px-4 py-3 mb-3">
                                                     <p className="text-sm italic text-gray-700">"{reading.key_verse}"</p>
                                                 </div>
                                             )}

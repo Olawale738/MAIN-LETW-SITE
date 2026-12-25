@@ -828,7 +828,7 @@ export default function BibleStudyPage() {
                         {sessionNotes.length > 0 && (
                             <div className="space-y-3 mb-8">
                                 {sessionNotes.map(note => (
-                                    <div key={note.id} className={`rounded-2xl border-l-4 p-5 ${note.urgent ? 'border-red-500 bg-red-50 dark:bg-red-900/10' : 'border-[#f5bb00] bg-amber-50 dark:bg-amber-900/10'}`}>
+                                    <div key={note.id} className={`rounded-2xl p-5 ${note.urgent ? 'bg-red-50 dark:bg-red-900/10' : 'bg-[#f4f1ff] dark:bg-white/5'}`}>
                                         <div className="flex items-center gap-2 mb-1">
                                             {note.urgent && <span className="text-[10px] font-bold text-red-600 bg-red-100 px-2 py-0.5 rounded-full">🔴 Urgent</span>}
                                             <Bell className="w-4 h-4 text-[#f5bb00]" />
@@ -970,7 +970,7 @@ export default function BibleStudyPage() {
                                                                         placeholder={`Write your personal reflection on "${topic.title}"… What did God speak to you? How will you apply it this week?`}
                                                                         rows={5} className="w-full px-4 py-3 border-2 border-[#f5bb00]/40 rounded-xl text-sm focus:outline-none focus:border-[#f5bb00] resize-none transition-colors text-gray-700 dark:text-gray-200 dark:bg-neutral-700" />
                                                                 ) : hasJournal ? (
-                                                                    <div className="bg-[#f5bb00]/5 border-l-4 border-[#f5bb00] p-4 rounded-r-xl">
+                                                                    <div className="bg-[#f4f1ff] dark:bg-white/5 p-4 rounded-xl">
                                                                         <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">{studyState.journals?.[String(i)]}</p>
                                                                     </div>
                                                                 ) : (
