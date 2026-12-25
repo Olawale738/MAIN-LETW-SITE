@@ -1,0 +1,187 @@
+/* The bottom of every page: who we are on one line, five short lists that all
+   start level, and a last line kept clear of the chat button. */
+
+.footer {
+    position: relative;
+    background: #0d0138;
+    color: #d3cee9;
+    font-family: var(--font-heading);
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+/* One thin gold line, brightest in the middle. */
+.footer::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(245 187 0 / .7) 50%, transparent);
+}
+
+.inner {
+    max-width: 1248px;
+    margin: 0 auto;
+    padding: 30px 24px 16px;
+}
+
+.footer a,
+.footer button { transition: color .15s; }
+.footer a:hover,
+.footer button:hover { color: #fff; }
+.footer a:focus-visible,
+.footer button:focus-visible {
+    outline: 2px solid #f5bb00;
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* Who we are */
+
+.top {
+    display: flex;
+    align-items: center;
+    gap: 16px 40px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid rgb(255 255 255 / .12);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-right: auto;
+}
+/* Small and on dark blue, the emblem needs a little more light. */
+.brand img { width: 72px; height: auto; flex: none; filter: brightness(1.35); }
+
+.name {
+    display: inline-block;
+    color: #fff;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+}
+
+.blurb { max-width: 60ch; margin-top: 4px; font-size: 14px; text-wrap: pretty; }
+
+.act { display: flex; align-items: center; gap: 20px; flex: none; }
+
+.socials { display: flex; }
+.socials a { display: grid; place-items: center; width: 40px; height: 44px; }
+.socials svg { width: 19px; height: 19px; }
+
+.footer .join {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: #f5bb00;
+    color: #140152;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background .15s;
+}
+.footer .join:hover { background: #ffcf33; color: #140152; }
+.footer .join:focus-visible { border-radius: 999px; }
+
+/* The lists */
+
+.lists {
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 0 16px;
+}
+
+.lists h2 {
+    margin-bottom: 6px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0;
+}
+
+.lists li > a,
+.lists li > button,
+.lists li > span {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+    text-align: left;
+}
+
+.lists li > button { gap: 6px; color: #fff; font-weight: 500; cursor: pointer; }
+.lists button svg { width: 16px; height: 16px; flex: none; transition: rotate .2s; }
+.lists button[aria-expanded='true'] svg { rotate: 180deg; }
+
+.times { display: table; }
+.times li { display: table-row; }
+.times li > span { display: table-cell; height: 30px; vertical-align: middle; }
+.times li > span:last-child { padding-left: 20px; color: #fff; font-variant-numeric: tabular-nums; }
+
+.more {
+    order: 1;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 0 24px;
+    padding: 12px 20px;
+    border-radius: 18px;
+    background: rgb(255 255 255 / .06);
+}
+
+.lists .more[hidden],
+.lists > div:not(:has(li)) { display: none; }
+
+/* The last line. The chat button floats at the right, so nothing is put there. */
+
+.last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 24px;
+    padding: 10px 96px 0 0;
+    border-top: 1px solid rgb(255 255 255 / .12);
+    font-size: 14px;
+}
+.last div { display: flex; gap: 24px; }
+.last a { display: inline-flex; align-items: center; min-height: 32px; white-space: nowrap; }
+
+@media (max-width: 999px) {
+    .top { flex-wrap: wrap; }
+    .brand { margin-right: 0; flex-basis: 100%; }
+    .act { flex-wrap: wrap; flex-basis: 100%; justify-content: space-between; gap: 4px 12px; }
+    .footer .join { order: -1; }
+    .socials { margin-right: -10px; }
+    .lists { grid-template-columns: repeat(3, auto); }
+    .lists li > a,
+    .lists li > button,
+    .lists li > span { min-height: 38px; }
+    .times li > span { height: 38px; }
+    .last a { min-height: 40px; }
+}
+
+@media (max-width: 639px) {
+    .inner { padding: 28px 20px 16px; }
+    .top { padding-bottom: 20px; }
+    .brand { gap: 14px; }
+    .brand img { width: 62px; }
+    .name { font-size: 19px; max-width: 13em; text-wrap: balance; }
+    .blurb { display: none; }
+    .lists { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; padding: 20px 0; }
+    .contact { grid-column: 1 / -1; }
+    .contact ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+    .more { order: 0; grid-template-columns: 1fr; padding: 8px 16px; }
+    .last { padding-right: 72px; }
+}
+
+@media (max-width: 359px) {
+    .inner { padding-inline: 16px; }
+    .times li > span:last-child { padding-left: 14px; }
+    .socials { margin: 0 0 0 -10px; }
+}

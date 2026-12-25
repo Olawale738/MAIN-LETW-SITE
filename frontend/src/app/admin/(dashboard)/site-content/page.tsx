@@ -345,14 +345,8 @@ function NavbarTab({ d, setD }: TabProps) {
 function FooterTab({ d, setD }: TabProps) {
     return (
         <div className="space-y-6">
-            <Header title="Top CTA strip" sub="Sits above the columns." />
-            <div className="grid md:grid-cols-2 gap-3">
-                <Field label="Heading" value={d.cta_heading || ''} onChange={v => setD({ ...d, cta_heading: v })} />
-                <Field label="Sub-heading" value={d.cta_sub || ''} onChange={v => setD({ ...d, cta_sub: v })} />
-            </div>
-
-            <Header title="Brand blurb" sub="" />
-            <TextArea label="Short paragraph below the logo" value={d.brand_blurb || ''} onChange={v => setD({ ...d, brand_blurb: v })} rows={3} />
+            <Header title="Brand blurb" sub="Shown on tablets and computers." />
+            <TextArea label="Short paragraph beside the logo" value={d.brand_blurb || ''} onChange={v => setD({ ...d, brand_blurb: v })} rows={3} />
 
             <Header title="Social media" sub="Names supported: Facebook · Twitter · Instagram · YouTube." />
             <LinkRepeater value={d.socials || []} onChange={v => setD({ ...d, socials: v })} label="Social link" nameLabel="Platform" />
