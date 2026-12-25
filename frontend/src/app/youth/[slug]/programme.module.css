@@ -1,0 +1,155 @@
+/* One youth programme: its story on the left. On the right, one card that says
+   when it meets (dark) and how to join (white), rising into the header. */
+
+.page, .empty { color: #140152; background: #fff; font-family: var(--font-heading); }
+.page :is(h1, h2, h3) { font-family: inherit; }
+
+.empty { display: grid; place-content: center; justify-items: center; gap: 12px; min-height: 60vh; padding: 32px; text-align: center; }
+.empty h1 { font-family: inherit; font-size: 1.75rem; font-weight: 900; letter-spacing: -.03em; }
+.empty p { font-size: 1.0625rem; color: #3d3368; }
+.empty a { margin-top: 8px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+.inner, .body { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+/* ── Header ─────────────────────────────────────────────────────── */
+
+.top {
+    background: radial-gradient(circle at 78% 0, rgba(98, 72, 214, .45), transparent 520px), linear-gradient(170deg, #0b0234, #150650 60%, #1f0c6b);
+    color: #fff;
+}
+.top .inner { padding-top: 92px; padding-bottom: 36px; }
+.top :is(h1, p) { max-width: calc(100% - 460px); overflow-wrap: anywhere; }
+
+.back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #cfc7f3; font-size: 1rem; font-weight: 600; }
+.back svg { width: 18px; }
+.back:hover { color: #fff; }
+
+.top h1 { margin-top: 12px; font-size: 3rem; font-weight: 900; line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+.top p { margin-top: 14px; font-size: 1.25rem; font-weight: 500; line-height: 1.45; color: #e4dffa; text-wrap: pretty; }
+.badge { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: #ffd75e; font-size: 1rem; font-weight: 700; }
+.badge svg { width: 20px; height: 20px; }
+.jump { display: none; }
+.top a:focus-visible { outline: 3px solid #f5bb00; outline-offset: 4px; }
+
+/* ── Two columns ────────────────────────────────────────────────── */
+
+.body {
+    display: grid;
+    grid-template: "story facts" auto "story join" 1fr / minmax(0, 1fr) 392px;
+    column-gap: 68px;
+    padding-bottom: 72px;
+}
+
+.facts, .join { border: 2px solid transparent; }
+
+.facts {
+    grid-area: facts;
+    margin-top: -192px;
+    padding: 24px 28px 20px;
+    border-bottom: 0;
+    border-radius: 28px 28px 0 0;
+    background:
+        linear-gradient(170deg, #1d0a66, #12043f) padding-box,
+        linear-gradient(215deg, #f7dfa0, #c8923a 40%, #d9a94f) border-box;
+    color: #fff;
+}
+
+.join {
+    grid-area: join;
+    align-self: start;
+    padding: 22px 28px 28px;
+    border-top: 0;
+    border-radius: 0 0 28px 28px;
+    background: linear-gradient(#fff, #fff) padding-box, linear-gradient(200deg, #d9a94f, #c8923a 60%, #f0d28a) border-box;
+    box-shadow: 0 24px 48px -28px rgba(20, 1, 82, .45);
+    scroll-margin-top: 24px;
+}
+.join form { grid-template-columns: 1fr; gap: 14px; }
+
+.facts h2 { font-size: 1.125rem; font-weight: 800; letter-spacing: -.01em; }
+.facts .ticks { margin-top: 10px; }
+.facts > * + h2 { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, .16); }
+
+.week { display: flex; justify-content: space-between; margin-top: 14px; }
+.week span {
+    display: grid;
+    place-content: center;
+    width: 38px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .08);
+    color: #b9afe6;
+    font-size: .9375rem;
+    font-weight: 700;
+}
+.week [data-on="true"] { background: #f5bb00; color: #140152; }
+
+.sessions { display: grid; gap: 14px; margin-top: 14px; }
+.sessions strong { display: block; font-size: 1.25rem; font-weight: 900; line-height: 1.2; letter-spacing: -.02em; }
+.sessions span { display: block; margin-top: 3px; font-weight: 700; color: #ffd75e; }
+.sessions p { margin-top: 2px; font-size: 1rem; line-height: 1.45; color: #d8d1f5; }
+
+.ticks { display: grid; gap: 8px; font-size: 1.0625rem; font-weight: 500; line-height: 1.45; }
+.ticks li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; }
+.ticks svg { width: 20px; height: 20px; margin-top: .12em; color: #855e00; stroke-width: 3; }
+.facts .ticks svg { color: #f5bb00; }
+
+/* ── The story ──────────────────────────────────────────────────── */
+
+.story { grid-area: story; padding-top: 40px; overflow-wrap: anywhere; }
+.story h2 { font-size: 1.75rem; font-weight: 900; line-height: 1.15; letter-spacing: -.03em; }
+.story section { margin-top: 36px; }
+.story section > :last-child { margin-top: 18px; }
+.about { font-size: 1.125rem; font-weight: 500; line-height: 1.6; color: #3d3368; text-wrap: pretty; }
+.photo { width: 100%; max-height: 340px; margin-bottom: 28px; border-radius: 20px; object-fit: cover; }
+
+.activities { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 36px; }
+.activities li { display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; align-content: start; }
+.activities svg { width: 24px; height: 24px; color: #855e00; }
+.activities h3, .leader h3 { font-size: 1.125rem; font-weight: 800; line-height: 1.3; }
+.activities p { grid-column: 2; margin-top: 4px; font-size: 1rem; font-weight: 500; line-height: 1.5; color: #3d3368; }
+
+.leader { display: flex; align-items: flex-start; gap: 20px; }
+.leader img { flex: none; width: 88px; height: 88px; border-radius: 20px; object-fit: cover; }
+.leader p { margin-top: 4px; line-height: 1.5; color: #3d3368; }
+
+/* ── Smaller screens ────────────────────────────────────────────── */
+
+@media (max-width: 1080px) {
+    .body { grid-template-columns: minmax(0, 1fr) 352px; column-gap: 40px; }
+    .top :is(h1, p) { max-width: calc(100% - 392px); }
+    .top h1 { font-size: 2.5rem; }
+    .activities { grid-template-columns: 1fr; }
+    .week span { width: 34px; }
+}
+
+@media (max-width: 859px) {
+    .inner, .body { padding: 0 20px; }
+    .top .inner { padding-top: 88px; padding-bottom: 32px; }
+    .top :is(h1, p) { max-width: none; }
+    .top h1 { margin-top: 6px; font-size: 2.125rem; }
+    .top p { margin-top: 10px; font-size: 1.125rem; }
+    .jump {
+        display: inline-flex;
+        align-items: center;
+        min-height: 52px;
+        margin-top: 20px;
+        padding: 8px 30px;
+        border-radius: 999px;
+        background: #f5bb00;
+        color: #140152;
+        font-size: 1.0625rem;
+        font-weight: 800;
+    }
+    .body { display: block; padding-bottom: 48px; }
+    .facts { margin-top: 20px; padding: 22px 20px; border-bottom: 2px solid transparent; border-radius: 24px; }
+    .week { justify-content: flex-start; gap: 8px; }
+    .story { padding: 28px 0 32px; }
+    .story h2 { font-size: 1.5rem; }
+    .story section { margin-top: 28px; }
+    .join { padding: 24px 20px; border-top: 2px solid transparent; border-radius: 24px; }
+}
+
+@media (min-width: 560px) and (max-width: 859px) {
+    .activities { grid-template-columns: 1fr 1fr; }
+}

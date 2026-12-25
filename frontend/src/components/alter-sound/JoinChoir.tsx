@@ -2,14 +2,14 @@
 
 import React, { useState } from 'react'
 import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
-import { contactApi } from '@/lib/api'
+import { askToJoin } from '@/lib/joinRequest'
 import css from './alterSound.module.css'
 
 const OTHER = 'Something else'
 const PARTS = ['Soprano', 'Alto', 'Tenor', 'Bass', 'Keyboard', 'Guitar', 'Drums', OTHER, 'Not sure yet']
 const EMPTY = { name: '', email: '', other: '', fax_number: '' }
 
-/** Asks to join the choir. It arrives with the church's other messages. */
+/** Asks to join the choir. It waits in Admin > Pending Approvals. */
 export default function JoinChoir() {
     const [form, setForm] = useState(EMPTY)
     const [parts, setParts] = useState<string[]>([])
@@ -32,7 +32,7 @@ export default function JoinChoir() {
         setSending(true)
         setError('')
         try {
-            await contactApi.send({ kind: 'message', name: form.name, email: form.email.trim(), subject, message, fax_number: form.fax_number })
+            await askToJoin('Choir', message, form)
             setSentTo({ name: form.name.trim(), email: form.email.trim() })
             setForm(EMPTY)
             setParts([])

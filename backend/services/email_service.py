@@ -678,10 +678,18 @@ async def send_password_reset_email(to_email: str, name: str, token: str) -> boo
     return await send_email(to_email, subject, html_content)
 
 
-async def send_service_approved_email(to_email: str, name: str, services: list[str]) -> bool:
+async def send_service_approved_email(to_email: str, name: str, services: list[str],
+                                      page: str = "/dashboard", first_time: bool = False) -> bool:
     """
     Send email notification when admin approves service request(s).
+    `page` is where the button leads. `first_time` is for someone who has no
+    password yet: the button is their link to set one.
     """
+    name = html.escape(name)
+    services = [html.escape(s) for s in services]
+    next_step = ("Press the button to choose a password. It takes you straight in. The link works for 7 days, and only for you."
+                 if first_time else "Press the button to go straight in. You will also find it on your dashboard.")
+    button = "Set My Password and Go In →" if first_time else "Go In →"
     services_list = "".join([f"<li style='margin-bottom: 8px;'>✅ {service}</li>" for service in services])
     
     subject = "Good News! Your Service Request Has Been Approved 🎉"
@@ -713,15 +721,15 @@ async def send_service_approved_email(to_email: str, name: str, services: list[s
                 </ul>
                 
                 <p style="color: #333; font-size: 16px; line-height: 1.6;">
-                    You can now access these services from your dashboard. We're excited to have you involved in these areas of ministry!
+                    {next_step}
                 </p>
                 
                 <div style="text-align: center; margin: 40px 0;">
-                    <a href="{settings.FRONTEND_URL}/dashboard" 
+                    <a href="{settings.FRONTEND_URL}{html.escape(page)}" 
                        style="display: inline-block; background: #f5bb00; color: #140152; text-decoration: none; 
                               padding: 16px 40px; border-radius: 50px; font-weight: bold; font-size: 16px;
                               box-shadow: 0 4px 20px rgba(245, 187, 0, 0.4);">
-                        Go to My Dashboard →
+                        {button}
                     </a>
                 </div>
                 
@@ -816,9 +824,12 @@ async def send_new_request_notification_email(
     """
     Send email notification to admin about new service request(s).
     """
-    services_list = "".join([f"<li style='margin-bottom: 8px;'>📝 {service}</li>" for service in services])
-    
     subject = f"New Service Request from {user_name}"
+    # Visitors write these themselves.
+    admin_name, user_name, user_email = (html.escape(v) for v in (admin_name, user_name, user_email))
+    services = [html.escape(s) for s in services]
+    message = html.escape(message) if message else None
+    services_list = "".join([f"<li style='margin-bottom: 8px;'>📝 {service}</li>" for service in services])
     
     message_section = ""
     if message:

@@ -108,10 +108,10 @@ async def get_admin_user(
     return current_user
 
 
-def require_scope(scope: str):
+def require_scope(*scopes: str):
     """
     Allow access if the user is an ADMIN (implicit all-scopes) OR a MODERATOR
-    with an explicit grant for the named scope.
+    with an explicit grant for one of the named scopes.
     """
     from models.user import UserRole
     from models.moderator_grant import ModeratorGrant
@@ -133,14 +133,14 @@ def require_scope(scope: str):
             res = await db.execute(
                 select(ModeratorGrant).where(
                     ModeratorGrant.user_id == current_user.id,
-                    ModeratorGrant.scope == scope,
-                )
+                    ModeratorGrant.scope.in_(scopes),
+                ).limit(1)
             )
             if res.scalar_one_or_none():
                 return current_user
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Missing permission for scope '{scope}'",
+            detail=f"Missing permission for scope '{scopes[0]}'",
         )
 
     return _dep

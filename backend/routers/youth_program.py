@@ -9,7 +9,7 @@ Youth Program API
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import select, func, and_
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -26,6 +26,7 @@ from models.service_request import ServiceRequest, ServiceRequestStatus
 from schemas.youth_program import (
     YouthProgramResponse, YouthProgramCreate, YouthProgramUpdate,
 )
+from services.join_requests import approve, decline
 from utils.dependencies import get_admin_user, get_current_user
 
 router = APIRouter(prefix="/api/youth/programs", tags=["youth-programs"])
@@ -1087,6 +1088,7 @@ async def coord_list_pending(
 async def coord_approve_pending(
     slug: str,
     request_id: str,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
@@ -1101,8 +1103,7 @@ async def coord_approve_pending(
     label = p.service_request_label or f"Youth :: {p.title}"
     if sr.service_name != label:
         raise HTTPException(status_code=400, detail="Request does not belong to this program.")
-    sr.status = ServiceRequestStatus.APPROVED
-    await db.commit()
+    await approve(db, background, sr, user)
     return {"status": "approved"}
 
 
@@ -1121,6 +1122,5 @@ async def coord_reject_pending(
     )).scalar_one_or_none()
     if not sr:
         raise HTTPException(status_code=404, detail="Request not found.")
-    sr.status = ServiceRequestStatus.REJECTED
-    await db.commit()
+    await decline(db, sr, user)
     return {"status": "rejected"}

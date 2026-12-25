@@ -1,0 +1,123 @@
+/* Asking to join, or where their request has got to. */
+
+.form, .note { color: #140152; font-family: var(--font-heading); overflow-wrap: anywhere; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+.form > *, .note > * { min-width: 0; }
+
+.form h2, .note h2 {
+    grid-column: 1 / -1;
+    font-family: inherit;
+    font-size: 1.625rem;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+}
+
+.form p { grid-column: 1 / -1; margin-top: -6px; font-size: 1rem; font-weight: 500; line-height: 1.45; color: #3d3368; }
+.form label { display: block; font-size: 1rem; font-weight: 700; }
+.form i { font-style: normal; font-weight: 500; color: #5a5280; }
+.form .wide, .send { grid-column: 1 / -1; }
+
+.form :is(input, select, textarea) {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 6px;
+    padding: 12px 16px;
+    border: 1.5px solid #8f88b3;
+    border-radius: 14px;
+    background: #fff;
+    color: #140152;
+    font-size: 1.0625rem;
+    font-weight: 500;
+}
+
+.form select {
+    padding-right: 44px;
+    appearance: none;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23140152' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center / 20px no-repeat;
+}
+.form textarea { resize: vertical; }
+.form :is(input, select, textarea):focus-visible { border-color: #140152; outline: 3px solid #140152; outline-offset: 0; }
+
+.send { display: grid; gap: 16px; margin-top: 4px; }
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 8px 32px;
+    border-radius: 999px;
+    background: #140152;
+    color: #fff;
+    font-size: 1.125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s;
+}
+
+.button:hover { background: #2a0a8c; }
+.button:disabled { opacity: .65; cursor: default; }
+.button:focus-visible, .note a:focus-visible { outline: 3px solid #140152; outline-offset: 4px; }
+
+.note { outline: none; }
+.note p { margin-top: 10px; font-size: 1.0625rem; font-weight: 500; line-height: 1.55; color: #3d3368; }
+.note p strong { color: #140152; }
+.note p a { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.note .button { margin-top: 20px; }
+
+/* ── As a section of a ministry's page ──────────────────────────── */
+
+.section { padding: 56px 24px; background: #fff; font-family: var(--font-heading); }
+
+.card {
+    display: grid;
+    grid-template-columns: 5fr 8fr;
+    max-width: 1080px;
+    margin: 0 auto;
+    border: 2px solid transparent;
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(#fff, #fff) padding-box, linear-gradient(215deg, #f7dfa0, #c8923a 40%, #d9a94f) border-box;
+    box-shadow: 0 24px 48px -28px rgba(20, 1, 82, .45);
+}
+
+.invite { display: flex; flex-direction: column; padding: 40px 36px; background: linear-gradient(170deg, #1d0a66, #12043f); color: #fff; overflow-wrap: anywhere; }
+.invite h2 { font-family: inherit; font-size: 2.25rem; font-weight: 900; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+.invite p { margin-top: 14px; font-size: 1.125rem; font-weight: 500; line-height: 1.5; color: #e4dffa; text-wrap: pretty; }
+.invite ol { display: grid; gap: 14px; margin-top: auto; padding-top: 32px; counter-reset: step; }
+.invite li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; font-weight: 500; line-height: 1.45; color: #e4dffa; counter-increment: step; }
+.invite li::before {
+    content: counter(step);
+    display: grid;
+    place-content: center;
+    width: 30px;
+    height: 30px;
+    margin-top: -3px;
+    border: 1.5px solid #d9a94f;
+    border-radius: 50%;
+    color: #ffd75e;
+    font-size: .9375rem;
+    font-weight: 800;
+}
+.ask { align-self: center; min-width: 0; padding: 36px; }
+/* The steps say it on a computer. */
+@media (min-width: 860px) { .ask .form > p:first-child { display: none; } }
+
+@media (max-width: 859px) {
+    .card { grid-template-columns: 1fr; }
+    .invite ol { display: none; }
+    .ask .form > p:first-child { margin-top: 0; }
+    .invite { padding: 26px 24px; }
+    .invite h2 { font-size: 1.875rem; }
+    .invite p { margin-top: 10px; font-size: 1.0625rem; }
+    .ask { padding: 24px; }
+}
+
+@media (max-width: 639px) {
+    .section { padding: 40px 16px; }
+    .form { grid-template-columns: 1fr; }
+    .ask, .invite { padding: 24px 20px; }
+}

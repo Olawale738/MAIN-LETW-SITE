@@ -123,7 +123,7 @@ function ServiceReqCard({
                     <BookOpen className="w-5 h-5 text-[#140152]" />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2 mb-1">
+                    <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
                         <div>
                             <p className="font-black text-[#140152]">{req.user_name || 'Unknown'}</p>
                             {req.user_email && (
@@ -134,11 +134,12 @@ function ServiceReqCard({
                             )}
                         </div>
                         <span className="text-[10px] font-bold bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full shrink-0">
-                            {req.service_name}
+                            {req.service_name.replace('Youth :: ', '')}
                         </span>
                     </div>
-                    {req.message && (
-                        <p className="text-xs text-gray-500 italic mt-1 mb-3 line-clamp-2">"{req.message}"</p>
+                    {req.message && <p className="text-sm text-gray-700 mt-1 mb-3 whitespace-pre-line break-words">{req.message}</p>}
+                    {req.has_account === false && (
+                        <p className="text-sm text-gray-700 mb-3"><strong>No account yet.</strong> Approve, and we email them a link to set a password and go in.</p>
                     )}
                     <div className="flex gap-2">
                         <button onClick={() => onApprove(req)} disabled={isBusy}
@@ -163,6 +164,7 @@ export default function ApprovalsPage() {
     const [deptPending, setDeptPending] = useState<PendingDeptRequest[]>([])
     const [svcPending, setSvcPending]   = useState<ServiceRequest[]>([])
     const [loading, setLoading]         = useState(true)
+    const [failed, setFailed]           = useState(false)
     const [busy, setBusy]               = useState<string | null>(null)
     const [toast, setToast]             = useState<{ msg: string; type: 'ok' | 'err' } | null>(null)
 
@@ -173,18 +175,15 @@ export default function ApprovalsPage() {
 
     const load = useCallback(async () => {
         setLoading(true)
-        try {
-            const [deptRes, svcRes] = await Promise.all([
-                adminPendingDeptRequests(),
-                serviceRequestApi.getAllRequests('pending').catch(() => ({ requests: [] })),
-            ])
-            setDeptPending(deptRes)
-            setSvcPending(svcRes.requests)
-        } catch (e: any) {
-            showToast(e?.message || 'Failed to load', 'err')
-        } finally {
-            setLoading(false)
-        }
+        // Each list stands alone, and one that would not load says so: an empty page means nobody is waiting.
+        const [dept, svc] = await Promise.allSettled([
+            adminPendingDeptRequests(),
+            serviceRequestApi.getAllRequests('pending'),
+        ])
+        if (dept.status === 'fulfilled') setDeptPending(dept.value)
+        if (svc.status === 'fulfilled') setSvcPending(svc.value.requests)
+        setFailed(dept.status === 'rejected' || svc.status === 'rejected')
+        setLoading(false)
     }, [])
 
     useEffect(() => { load() }, [load])
@@ -241,14 +240,14 @@ export default function ApprovalsPage() {
         try {
             await serviceRequestApi.approve(r.id)
             setSvcPending(p => p.filter(x => x.id !== r.id))
-            showToast(`✅ ${r.user_name || 'Request'} approved for ${r.service_name}`)
+            showToast(`✅ ${r.user_name || 'Request'} approved for ${r.service_name.replace('Youth :: ', '')}`)
         } catch (e: any) {
             showToast(e?.message || 'Failed', 'err')
         } finally { setBusy(null) }
     }
 
     const rejectS = async (r: ServiceRequest) => {
-        if (!confirm(`Decline ${r.user_name}'s request for ${r.service_name}?`)) return
+        if (!confirm(`Decline ${r.user_name}'s request for ${r.service_name.replace('Youth :: ', '')}?`)) return
         setBusy(r.id)
         try {
             await serviceRequestApi.reject(r.id)
@@ -296,11 +295,18 @@ export default function ApprovalsPage() {
                 </div>
             </div>
 
+            {failed && !loading && (
+                <div role="alert" className="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+                    <p className="text-sm"><strong>Some requests did not load.</strong> There may be more people waiting than you see here.</p>
+                    <button onClick={load} className="text-sm font-bold bg-red-700 text-white px-4 py-2 rounded-xl hover:bg-red-800">Try again</button>
+                </div>
+            )}
+
             {loading ? (
                 <div className="flex justify-center py-16">
                     <Loader2 className="w-10 h-10 animate-spin text-[#140152]/30" />
                 </div>
-            ) : total === 0 ? (
+            ) : total === 0 ? !failed && (
                 <div className="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-gray-100">
                     <CheckCircle className="w-16 h-16 text-green-400 mx-auto mb-4" />
                     <p className="text-xl font-black text-gray-500">All caught up!</p>

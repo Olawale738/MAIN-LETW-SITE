@@ -5,11 +5,12 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import {
-    Loader2, ArrowRight, Sparkles, Sword, Anchor, Mountain, Shield,
+    ArrowRight, Sparkles, Sword, Anchor, Mountain, Shield,
     Users, Hammer, BookOpen, Crown, Flame, Target,
-    LogIn, UserPlus, Lock, CheckCircle, ChevronRight,
+    ChevronRight,
 } from 'lucide-react'
 import * as LucideIcons from 'lucide-react'
+import { JoinSection } from '@/components/join/JoinForm'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
 import { CustomSectionsAt, type CustomSection } from '@/components/ministry/MinistryCustomSection'
 
@@ -48,17 +49,9 @@ const carouselQuotes = [
 ]
 
 export default function MenMinistryPage() {
-    const [authChecked, setAuthChecked] = useState(false)
-    const [isLoggedIn, setIsLoggedIn] = useState(false)
     const [slideIndex, setSlideIndex] = useState(0)
     const [paused, setPaused] = useState(false)
     const [content, setContent] = useState<Record<string, any>>({})
-
-    useEffect(() => {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null
-        setIsLoggedIn(!!token)
-        setAuthChecked(true)
-    }, [])
 
     useEffect(() => {
         let cancelled = false
@@ -316,43 +309,18 @@ export default function MenMinistryPage() {
             <CustomSectionsAt {...slotProps} position="after_scripture" />
 
             {/* ─── JOIN FORM ─────────────────────────────────────────────── */}
-            <section id="join" className="py-24 md:py-32 bg-white">
-                <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-10 space-y-4">
-                        <p className="text-[10px] font-black uppercase tracking-[0.4em]" style={{ color: STEEL }}>{c.join_eyebrow}</p>
-                        <h2 className="text-4xl md:text-5xl font-black text-[#140152] leading-tight">{c.join_heading}</h2>
-                        <div className="w-24 h-1.5 mx-auto rounded-full" style={{ background: `linear-gradient(to right, ${STEEL}, ${GOLD})` }} />
-                        <p className="text-gray-600 leading-relaxed">{c.join_description}</p>
-                    </div>
-
-                    {!authChecked ? (
-                        <div className="flex justify-center py-12"><Loader2 className="w-10 h-10 animate-spin" style={{ color: STEEL }} /></div>
-                    ) : !isLoggedIn ? (
-                        <Card className="border-none shadow-2xl rounded-3xl overflow-hidden">
-                            <div className="px-8 py-8 text-center" style={{ background: `linear-gradient(135deg, ${STEEL_DARK}, ${NAVY})` }}>
-                                <div className="w-16 h-16 bg-[#f5bb00]/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <Lock className="w-8 h-8 text-[#f5bb00]" />
-                                </div>
-                                <h3 className="text-white font-black text-2xl mb-2">Welcome, Brother</h3>
-                                <p className="text-white/80 text-sm">Sign in or create a free account to join the brotherhood.</p>
-                            </div>
-                            <CardContent className="p-8">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <Link href="/auth/login?next=/men%23join" className="flex items-center justify-center gap-3 bg-[#140152] text-white font-black px-6 py-4 rounded-2xl hover:bg-[#1d0175] transition-all">
-                                        <LogIn className="w-5 h-5" /> Sign In
-                                    </Link>
-                                    <Link href="/auth/register?next=/men%23join" className="flex items-center justify-center gap-3 bg-[#f5bb00] text-[#140152] font-black px-6 py-4 rounded-2xl hover:bg-yellow-300 transition-all">
-                                        <UserPlus className="w-5 h-5" /> Create Account
-                                    </Link>
-                                </div>
-                                <p className="text-center text-sm text-gray-400 mt-6">Free, takes a minute.</p>
-                            </CardContent>
-                        </Card>
-                    ) : (
-                        <MenJoinForm />
-                    )}
-                </div>
-            </section>
+            <JoinSection
+                service="Men's Ministry"
+                to="Men's Ministry"
+                page="/men/dashboard"
+                heading={c.join_heading}
+                lead={c.join_description}
+                questions={[
+                    { label: 'Phone number', kind: 'tel' },
+                    { label: 'Stage of life', options: ['Single', 'Engaged', 'Newlywed', 'Married', 'Father', 'Career Builder', 'Empty Nester'] },
+                    { label: 'Why now', kind: 'area' },
+                ]}
+            />
 
             <CustomSectionsAt {...slotProps} position="after_join" />
             <CustomSectionsAt {...slotProps} position="before_footer" />
@@ -370,92 +338,5 @@ export default function MenMinistryPage() {
             </section>
             <PageCmsOverlay slug="men" position="bottom" />
         </div>
-    )
-}
-
-function MenJoinForm() {
-    const [formData, setFormData] = useState({ name: '', email: '', phone: '', stage: '', interest: '' })
-    const [loading, setLoading] = useState(false)
-    const [success, setSuccess] = useState(false)
-    const [error, setError] = useState('')
-
-    const handleJoin = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setLoading(true)
-        setError('')
-        try {
-            const { serviceRequestApi } = await import('@/lib/api')
-            await serviceRequestApi.submitRequests(
-                ["Men's Ministry"],
-                `Stage: ${formData.stage}\nPhone: ${formData.phone}\nInterest: ${formData.interest}`
-            )
-            setSuccess(true)
-        } catch (err: unknown) {
-            setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    if (success) return (
-        <div className="bg-gray-50 border-2 border-gray-200 rounded-3xl p-12 text-center">
-            <div className="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
-                <CheckCircle className="w-10 h-10" style={{ color: STEEL }} />
-            </div>
-            <h3 className="text-2xl font-black text-[#140152] mb-3">Welcome, brother ⚔️</h3>
-            <p className="text-gray-600 leading-relaxed">Your application has been received. Our men&apos;s lead will reach out within 48 hours to welcome you in.</p>
-        </div>
-    )
-
-    return (
-        <Card className="border-none shadow-2xl rounded-3xl overflow-hidden">
-            <div className="px-8 py-6" style={{ background: `linear-gradient(135deg, ${STEEL_DARK}, ${NAVY})` }}>
-                <h3 className="text-white font-black text-xl">Registration Form</h3>
-                <p className="text-white/70 text-sm mt-1">Complete your details and we&apos;ll be in touch.</p>
-            </div>
-            <CardContent className="p-8">
-                {error && <div className="bg-red-50 text-red-600 p-4 rounded-xl mb-6 text-sm border border-red-100">{error}</div>}
-                <form onSubmit={handleJoin} className="space-y-5">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Full Name *</label>
-                            <input required type="text" placeholder="John Doe" value={formData.name} onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
-                                className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-400 outline-none bg-gray-50 focus:bg-white transition-all" />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Email *</label>
-                            <input required type="email" placeholder="you@example.com" value={formData.email} onChange={e => setFormData(p => ({ ...p, email: e.target.value }))}
-                                className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-400 outline-none bg-gray-50 focus:bg-white transition-all" />
-                        </div>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Phone</label>
-                            <input type="tel" value={formData.phone} onChange={e => setFormData(p => ({ ...p, phone: e.target.value }))}
-                                className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-400 outline-none bg-gray-50 focus:bg-white transition-all" />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1">Stage of Life</label>
-                            <select value={formData.stage} onChange={e => setFormData(p => ({ ...p, stage: e.target.value }))}
-                                className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-400 outline-none bg-gray-50 focus:bg-white transition-all">
-                                <option value="">Select…</option>
-                                <option>Single</option><option>Engaged</option><option>Newlywed</option>
-                                <option>Married</option><option>Father</option>
-                                <option>Career Builder</option><option>Empty Nester</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1">Why now? (optional)</label>
-                        <textarea value={formData.interest} onChange={e => setFormData(p => ({ ...p, interest: e.target.value }))}
-                            rows={3} className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-gray-400 outline-none bg-gray-50 focus:bg-white transition-all" />
-                    </div>
-                    <button type="submit" disabled={loading} className="w-full font-black py-4 rounded-2xl transition-all hover:scale-[1.01] disabled:opacity-50"
-                        style={{ background: `linear-gradient(135deg, ${STEEL_DARK}, ${NAVY})`, color: 'white' }}>
-                        {loading ? <Loader2 className="w-5 h-5 inline animate-spin" /> : 'Join the Brotherhood'}
-                    </button>
-                </form>
-            </CardContent>
-        </Card>
     )
 }

@@ -26,7 +26,9 @@ from models.department import (
     DepartmentType, ActivityType,
 )
 from models.notification import Notification, NotificationType
-from utils.dependencies import get_current_active_user, get_admin_user
+from models.service_request import ServiceRequest, ServiceRequestStatus
+from services.join_requests import MINISTRY_LIST, put_on_list
+from utils.dependencies import get_current_active_user, get_admin_user, require_scope
 
 router = APIRouter(prefix="/api/departments", tags=["Departments"])
 admin_router = APIRouter(prefix="/api/admin", tags=["Admin"])
@@ -742,7 +744,7 @@ async def admin_all_department_members(
 @admin_router.get("/pending-dept-requests")
 async def admin_pending_dept_requests(
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_admin_user),
+    current_user: User = Depends(require_scope("approvals")),
 ):
     """All pending (is_active=False) department join requests — the ones needing admin approval."""
     result = await db.execute(
@@ -776,7 +778,7 @@ async def admin_approve_dept_member(
     user_id: str,
     body: ApproveDeptMemberBody = ApproveDeptMemberBody(),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_admin_user),
+    current_user: User = Depends(require_scope("approvals")),
 ):
     """Approve a pending dept join request and notify the member."""
     d = _parse_dept(dept)
@@ -810,7 +812,7 @@ async def admin_reject_dept_member(
     dept: str,
     user_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_admin_user),
+    current_user: User = Depends(require_scope("approvals")),
 ):
     """Reject (remove) a pending dept join request and notify the member."""
     d = _parse_dept(dept)
@@ -820,7 +822,8 @@ async def admin_reject_dept_member(
         )
     )
     dm = result.scalar_one_or_none()
-    if not dm:
+    # A deputy answers requests. Taking someone off a team is for admins.
+    if not dm or (dm.is_active and current_user.role != UserRole.ADMIN):
         raise HTTPException(status_code=404, detail="Membership not found.")
     await db.delete(dm)
     dept_label = d.value.replace("_", " ").title()
@@ -1012,6 +1015,17 @@ async def my_membership_status(
         )
     )
     dm = result.scalar_one_or_none()
+    if not dm:
+        # A yes used to leave people off this list. Anyone approved back then
+        # is added the first time they come.
+        for service, dept_type in MINISTRY_LIST.items():
+            if dept_type == d and (await db.execute(select(ServiceRequest.id).where(
+                ServiceRequest.user_id == current_user.id, ServiceRequest.service_name == service,
+                ServiceRequest.status == ServiceRequestStatus.APPROVED,
+            ).limit(1))).first():
+                dm = await put_on_list(db, current_user.id, service)
+                await db.commit()
+                await db.refresh(dm)
     if not dm:
         return {"is_member": False, "is_active": False, "is_coordinator": False, "role_label": None, "joined_at": None}
     return {

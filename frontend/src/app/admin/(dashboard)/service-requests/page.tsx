@@ -212,12 +212,12 @@ export default function ServiceRequestsPage() {
     return (
         <>
             <div className="space-y-8">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div>
                         <h1 className="text-3xl font-bold text-[#140152]">Service Requests</h1>
                         <p className="text-gray-500 mt-2">Approve or reject member service requests</p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                         {(['pending', 'approved', 'rejected', 'all'] as const).map((status) => (
                             <Button
                                 key={status}
@@ -265,11 +265,11 @@ export default function ServiceRequestsPage() {
                             <Card key={userId} className="border-none shadow-md overflow-hidden">
                                 <CardHeader className="bg-gray-50 border-b border-gray-100">
                                     <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-4">
-                                            <div className="w-12 h-12 rounded-full bg-[#140152] flex items-center justify-center text-white font-bold text-lg">
+                                        <div className="flex min-w-0 items-center gap-4">
+                                            <div className="w-12 h-12 shrink-0 rounded-full bg-[#140152] flex items-center justify-center text-white font-bold text-lg">
                                                 {group.user_name.charAt(0)}
                                             </div>
-                                            <div>
+                                            <div className="min-w-0 break-words">
                                                 <CardTitle className="text-[#140152] flex items-center gap-2">
                                                     <User className="w-4 h-4" />
                                                     {group.user_name}
@@ -282,8 +282,8 @@ export default function ServiceRequestsPage() {
                                                 )}
                                             </div>
                                         </div>
-                                        <span className="text-sm text-gray-500">
-                                            {group.requests.length} request(s)
+                                        <span className="hidden shrink-0 pl-4 text-sm text-gray-500 md:block">
+                                            {group.requests.length === 1 ? '1 request' : `${group.requests.length} requests`}
                                         </span>
                                     </div>
                                 </CardHeader>
@@ -291,11 +291,11 @@ export default function ServiceRequestsPage() {
                                     {group.requests.map((request, index) => (
                                         <div
                                             key={request.id}
-                                            className={`p-4 flex items-center justify-between ${index !== group.requests.length - 1 ? 'border-b border-gray-100' : ''
+                                            className={`p-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between ${index !== group.requests.length - 1 ? 'border-b border-gray-100' : ''
                                                 }`}
                                         >
-                                            <div className="flex items-center gap-4">
-                                                <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${request.status === 'pending' ? 'bg-amber-100 text-amber-600' :
+                                            <div className="flex min-w-0 items-start gap-4 md:items-center">
+                                                <div className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center ${request.status === 'pending' ? 'bg-amber-100 text-amber-600' :
                                                     request.status === 'approved' ? 'bg-green-100 text-green-600' :
                                                         'bg-red-100 text-red-600'
                                                     }`}>
@@ -303,21 +303,24 @@ export default function ServiceRequestsPage() {
                                                         request.status === 'approved' ? <CheckCircle className="w-5 h-5" /> :
                                                             <XCircle className="w-5 h-5" />}
                                                 </div>
-                                                <div>
-                                                    <p className="font-semibold text-[#140152]">{request.service_name}</p>
+                                                <div className="min-w-0">
+                                                    <p className="font-semibold text-[#140152]">{request.service_name.replace('Youth :: ', '')}</p>
                                                     <p className="text-xs text-gray-500">
                                                         Requested {formatDate(request.created_at)}
                                                     </p>
                                                     {request.message && (
-                                                        <div className="mt-2 bg-gray-50 p-2 rounded text-sm text-gray-600 border border-gray-100 italic">
-                                                            "{request.message}"
+                                                        <div className="mt-2 bg-gray-50 p-2 rounded text-sm text-gray-700 border border-gray-100 whitespace-pre-line break-words">
+                                                            {request.message}
                                                         </div>
+                                                    )}
+                                                    {request.status === 'pending' && request.has_account === false && (
+                                                        <p className="mt-2 text-sm text-gray-700"><strong>No account yet.</strong> Approve, and we email them a link to set a password and go in.</p>
                                                     )}
                                                 </div>
                                             </div>
 
                                             {request.status === 'pending' && (
-                                                <div className="flex gap-2">
+                                                <div className="flex shrink-0 gap-2 pl-14 md:pl-0">
                                                     <Button
                                                         onClick={() => handleApprove(request.id)}
                                                         disabled={processingId === request.id}

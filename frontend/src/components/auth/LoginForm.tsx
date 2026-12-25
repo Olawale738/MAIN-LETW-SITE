@@ -3,15 +3,15 @@ import { Button } from '@/components/ui/button'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { authApi, tokenManager, wakeBackend } from '@/lib/api'
+import { sameSitePath } from '@/lib/sameSite'
 import { Loader2, AlertCircle, RefreshCw } from 'lucide-react'
 
 export default function LoginForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
     // Two names are in use across the app ('redirect' and 'next'); honour both.
-    // Only same-site relative paths — a full URL here would be an open redirect.
-    const requested = searchParams.get('redirect') || searchParams.get('next') || ''
-    const redirectPath = /^\/(?!\/)/.test(requested) ? requested : '/dashboard'
+    const requested = sameSitePath(searchParams.get('redirect') || searchParams.get('next'), '')
+    const redirectPath = requested || '/dashboard'
 
     const [formData, setFormData] = useState({ email: '', password: '' })
     const [loading, setLoading] = useState(false)
@@ -179,7 +179,7 @@ export default function LoginForm() {
             </form>
 
             <p className="text-center text-sm text-gray-500 mt-8">
-                Don&apos;t have an account? <Link href="/auth/register" className="text-[#140152] font-semibold hover:text-gold-ink transition-colors">Register</Link>
+                Don&apos;t have an account? <Link href={requested ? `/auth/register?next=${encodeURIComponent(requested)}` : '/auth/register'} className="text-[#140152] font-semibold hover:text-gold-ink transition-colors">Register</Link>
             </p>
         </div>
     )

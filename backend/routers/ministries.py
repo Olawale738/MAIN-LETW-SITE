@@ -452,7 +452,7 @@ async def join_ministry(
     )
     db.add(member)
 
-    # Notify all coordinators
+    # Tell its coordinators, or the admins while it has none
     coord_res = await db.execute(
         select(CustomMinistryMember).where(and_(
             CustomMinistryMember.ministry_id == ministry.id,
@@ -460,9 +460,12 @@ async def join_ministry(
             CustomMinistryMember.status == MinistryMembershipStatus.ACTIVE,
         ))
     )
-    for coord in coord_res.scalars().all():
+    leads = [c.user_id for c in coord_res.scalars().all()]
+    if not leads:
+        leads = (await db.execute(select(User.id).where(User.role == UserRole.ADMIN))).scalars().all()
+    for lead in leads:
         db.add(Notification(
-            user_id=coord.user_id,
+            user_id=lead,
             title=f"New member request: {ministry.name}",
             message=f"{current_user.name} requested to join {ministry.name}",
             type=NotificationType.GENERAL,

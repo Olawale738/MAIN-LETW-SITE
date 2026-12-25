@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useRef, useState } from 'react'
-import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
-import { contactApi, serviceRequestApi } from '@/lib/api'
+import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { askToJoin } from '@/lib/joinRequest'
 import type { VolunteerConfig } from '@/lib/volunteerPage'
 import Lanyard from './Lanyard'
 import { TEAM_ICONS } from './teamIcons'
@@ -39,17 +39,9 @@ export default function ApplyForm({ teams, words }: { teams: VolunteerConfig['de
         setSending(true)
         setError('')
         try {
-            if (signedIn()) {
-                // Members go straight onto the Volunteers list in the dashboard.
-                await serviceRequestApi.submitRequests(['Volunteer'],
-                    `Name: ${form.name} | Email: ${form.email} | Department: ${form.department} | Availability: ${form.availability} | Phone: ${form.phone} | Experience: ${form.experience}`)
-            } else {
-                // Everyone else reaches the church inbox, where the office can reply.
-                await contactApi.send({
-                    kind: 'message', name: form.name, email: form.email.trim(), subject, message: lines.filter(Boolean).join('\n'),
-                    fax_number: form.fax_number,
-                })
-            }
+            // Admin reads the team and the times out of this line.
+            await askToJoin('Volunteer',
+                `Name: ${form.name} | Email: ${form.email} | Department: ${form.department} | Availability: ${form.availability} | Phone: ${form.phone} | Experience: ${form.experience}`, form)
             setSent(true)
         } catch (err) {
             setError(whyNotSent(err))

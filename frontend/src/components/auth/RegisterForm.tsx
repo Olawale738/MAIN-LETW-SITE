@@ -4,13 +4,14 @@ import { Button } from '@/components/ui/button'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { authApi } from '@/lib/api'
+import { PLACE_KEY, sameSitePath } from '@/lib/sameSite'
 import { Loader2, Globe2 } from 'lucide-react'
 import { COUNTRIES, CONTINENTS, countriesIn, findCountry, type Continent } from '@/lib/countries'
 
 export default function RegisterForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
-    const redirectPath = searchParams.get('redirect') || '/dashboard'
+    const requested = sameSitePath(searchParams.get('redirect') || searchParams.get('next'), '')
 
     const [formData, setFormData] = useState({ name: '', email: '', phone: '' })
     const [continent, setContinent] = useState<Continent | ''>('')
@@ -43,7 +44,8 @@ export default function RegisterForm() {
             const params = new URLSearchParams()
             params.set('email', formData.email)
             params.set('name', formData.name)
-            params.set('redirect', redirectPath)
+            if (requested) localStorage.setItem(PLACE_KEY, requested)
+            else localStorage.removeItem(PLACE_KEY)
             router.push(`/auth/verify-email?${params.toString()}`)
         } catch (err: unknown) {
             const errorMessage = err instanceof Error ? err.message : 'Registration failed. Please try again.'
@@ -141,7 +143,7 @@ export default function RegisterForm() {
             </form>
 
             <p className="text-center text-sm text-gray-500 mt-8">
-                Already have an account? <Link href="/auth/login" className="text-[#140152] font-semibold hover:text-gold-ink transition-colors">Sign In</Link>
+                Already have an account? <Link href={requested ? `/auth/login?next=${encodeURIComponent(requested)}` : '/auth/login'} className="text-[#140152] font-semibold hover:text-gold-ink transition-colors">Sign In</Link>
             </p>
         </div>
     )

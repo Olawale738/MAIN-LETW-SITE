@@ -1,16 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import {
   Star, Heart, BookOpen, Music, Shield, Users, Smile,
   Sun, Sparkles, ArrowRight, CheckCircle, Baby, User,
-  LogIn, UserPlus, Lock, Loader2,
 } from 'lucide-react'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
-import { signedIn } from '@/components/contact/formHelp'
-import { userApi } from '@/lib/api'
+import { JoinSection } from '@/components/join/JoinForm'
 
 const ageGroups = [
   {
@@ -107,50 +104,6 @@ const stats = [
 ]
 
 export default function ChildrenMinistryPage() {
-  const [form, setForm] = useState({
-    parentName: '', childName: '', childAge: '', email: '', phone: '', ageGroup: '', program: '',
-  })
-  const [submitted, setSubmitted] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [authChecked, setAuthChecked] = useState(false)
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-
-  useEffect(() => {
-    if (!signedIn()) { setAuthChecked(true); return }
-    // userApi renews a sign-in after a break, so a member is not sent to the login page.
-    userApi.getProfile()
-      .then(user => {
-        setIsLoggedIn(true)
-        setForm(p => ({ ...p, parentName: user.name || '', email: user.email || '' }))
-      })
-      .catch(() => { /* ask them to sign in */ })
-      .finally(() => setAuthChecked(true))
-  }, [])
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-    setError('')
-    try {
-      // Submit interest as a service request so the coordinator can review and manually add the member.
-      // We do NOT call joinDepartment here — that would enrol them immediately (possibly as active).
-      // The coordinator uses the Children Coordinator dashboard to add and approve members.
-      const { serviceRequestApi } = await import('@/lib/api')
-      const note = `Parent: ${form.parentName} | Child: ${form.childName} (Age ${form.childAge}) | Age Group: ${form.ageGroup} | Preferred Program: ${form.program} | Phone: ${form.phone}`
-      await serviceRequestApi.submitRequests(['Children Ministry'], note)
-      setSubmitted(true)
-    } catch {
-      setError('Registration failed. Please try again or contact us directly.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   return (
     <div className="overflow-x-hidden">
       <PageCmsOverlay slug="children" position="top" />
@@ -468,182 +421,21 @@ export default function ChildrenMinistryPage() {
       </section>
 
       {/* ── REGISTRATION FORM ── */}
-      <section id="register" className="py-24 bg-white">
-        <div className="max-w-2xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <span className="text-gold-ink font-bold uppercase tracking-[0.2em] text-sm">Join the Family</span>
-            <h2 className="text-4xl md:text-5xl font-black text-[#140152] mt-3 mb-4">Enrol Your Child</h2>
-            <div className="w-24 h-1.5 bg-[#f5bb00] mx-auto rounded-full mb-4" />
-            <p className="text-gray-600">Fill in the form below and our team will reach out to complete your child&apos;s enrolment.</p>
-          </div>
-
-          {!authChecked ? (
-            <div className="flex justify-center py-16">
-              <Loader2 className="w-10 h-10 animate-spin text-[#140152]" />
-            </div>
-          ) : submitted ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center bg-green-50 border-2 border-green-200 rounded-3xl p-12"
-            >
-              <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-green-100 flex items-center justify-center">
-                <CheckCircle className="w-10 h-10 text-green-600" />
-              </div>
-              <h3 className="text-2xl font-black text-green-800 mb-3">Application Received! 🌟</h3>
-              <p className="text-green-700 leading-relaxed mb-5">
-                Thank you for registering your child with Children Ministry. God bless your family!
-              </p>
-              <div className="bg-amber-50 border border-amber-300 rounded-2xl px-5 py-4">
-                <div className="flex items-center gap-2 justify-center mb-2">
-                  <Lock className="w-5 h-5 text-amber-700" />
-                  <span className="text-amber-800 font-black text-sm uppercase tracking-wide">Awaiting Coordinator Approval</span>
-                </div>
-                <p className="text-amber-700 text-sm leading-relaxed">
-                  Your application has been sent to our Children&apos;s Coordinator and Admin for review. Once they approve and add you to the ministry, you will gain access to the Parent Portal dashboard. This usually takes 24–48 hours.
-                </p>
-              </div>
-            </motion.div>
-          ) : !isLoggedIn ? (
-            /* Guest — show clean login/register prompt */
-            <div className="bg-[#140152] rounded-3xl overflow-hidden shadow-2xl">
-              <div className="px-8 py-8 text-center">
-                <div className="w-16 h-16 bg-[#f5bb00]/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Lock className="w-8 h-8 text-[#f5bb00]" />
-                </div>
-                <h3 className="text-white font-black text-2xl mb-2">Ready to Enrol?</h3>
-                <p className="text-blue-200 text-base mb-8">Sign in or create a free account to register your child for Children Ministry.</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-sm mx-auto">
-                  <Link href="/auth/login?next=/children%23register"
-                    className="flex items-center justify-center gap-3 bg-white text-[#140152] font-black px-6 py-4 rounded-2xl hover:bg-gray-100 transition-all text-lg shadow-lg">
-                    <LogIn className="w-6 h-6" />
-                    Sign In
-                  </Link>
-                  <Link href="/auth/register?next=/children%23register"
-                    className="flex items-center justify-center gap-3 bg-[#f5bb00] text-[#140152] font-black px-6 py-4 rounded-2xl hover:bg-yellow-300 transition-all text-lg shadow-lg">
-                    <UserPlus className="w-6 h-6" />
-                    Create Account
-                  </Link>
-                </div>
-                <p className="text-blue-300/60 text-sm mt-6">It&apos;s free and takes less than a minute.</p>
-              </div>
-            </div>
-          ) : (
-            /* Logged in — show enrolment form */
-            <form onSubmit={handleSubmit} className="bg-gray-50 rounded-3xl p-8 space-y-5 border border-gray-200 shadow-sm">
-              {error && <p className="text-red-500 text-sm bg-red-50 border border-red-100 rounded-xl p-4">{error}</p>}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-sm font-bold text-[#140152] mb-2">Parent / Guardian Name *</label>
-                  <input
-                    name="parentName"
-                    required
-                    value={form.parentName}
-                    onChange={handleChange}
-                    placeholder="Your full name"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-[#140152] mb-2">Child&apos;s Name *</label>
-                  <input
-                    name="childName"
-                    required
-                    value={form.childName}
-                    onChange={handleChange}
-                    placeholder="Child's full name"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-sm font-bold text-[#140152] mb-2">Child&apos;s Age *</label>
-                  <input
-                    name="childAge"
-                    required
-                    type="number"
-                    min="0"
-                    max="12"
-                    value={form.childAge}
-                    onChange={handleChange}
-                    placeholder="e.g. 7"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-[#140152] mb-2">Age Group *</label>
-                  <select
-                    name="ageGroup"
-                    required
-                    value={form.ageGroup}
-                    onChange={handleChange}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white"
-                  >
-                    <option value="">Select age group</option>
-                    <option>Nursery (Ages 0–2)</option>
-                    <option>Toddlers (Ages 3–5)</option>
-                    <option>Primary (Ages 6–9)</option>
-                    <option>Juniors (Ages 10–12)</option>
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label className="block text-sm font-bold text-[#140152] mb-2">Your Email *</label>
-                  <input
-                    name="email"
-                    required
-                    type="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    placeholder="parent@email.com"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-bold text-[#140152] mb-2">Phone Number *</label>
-                  <input
-                    name="phone"
-                    required
-                    value={form.phone}
-                    onChange={handleChange}
-                    placeholder="+1 (234) 567-8901"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-[#140152] mb-2">Preferred Program</label>
-                <select
-                  name="program"
-                  value={form.program}
-                  onChange={handleChange}
-                  className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white"
-                >
-                  <option value="">Select a program (optional)</option>
-                  <option>Sunday School</option>
-                  <option>Kids Worship</option>
-                  <option>Bible Quiz League</option>
-                  <option>Vacation Bible School</option>
-                  <option>Kids Prayer Hour</option>
-                  <option>Arts &amp; Drama Ministry</option>
-                </select>
-              </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#140152] text-white font-black py-4 rounded-xl text-lg hover:bg-[#140152]/90 transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:shadow-xl flex items-center justify-center gap-2"
-              >
-                {loading ? <><Loader2 className="w-5 h-5 animate-spin" /> Enrolling…</> : 'Enrol My Child'}
-              </button>
-              <p className="text-center text-xs text-gray-400">
-                Our team will contact you within 24–48 hours to confirm enrolment.
-              </p>
-            </form>
-          )}
-        </div>
-      </section>
+      <JoinSection
+        id="register"
+        service="Children Ministry"
+        to="Children Ministry"
+        page="/children/dashboard"
+        heading="Enrol your child"
+        lead="Tell us about your child, and the children's team will write to you."
+        button="Enrol my child"
+        questions={[
+          { label: 'Phone number', kind: 'tel', required: true },
+          { label: "Child's name", required: true },
+          { label: "Child's age", kind: 'number', required: true },
+          { label: 'Program', options: ['Sunday School', 'Kids Worship', 'Bible Quiz League', 'Vacation Bible School', 'Kids Prayer Hour', 'Arts & Drama Ministry'] },
+        ]}
+      />
 
       {/* ── BOTTOM CTA ── */}
       <section className="py-16 bg-[#f5bb00]">

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import PremiumButton from '@/components/ui/PremiumButton'
 import { Briefcase, TrendingUp, Users, Loader2, Clock, BookOpen, Music, Heart, GraduationCap, MessageCircle, MessageSquare, Megaphone, Send, HandHeart, CheckCircle2, Phone, CalendarDays, Bell, X, ChevronRight, ArrowRight, Award, Sparkles, HeartHandshake } from 'lucide-react'
 import ServiceCard from '@/components/shared/ServiceCard'
-import { serviceRequestApi, notificationApi, paymentsApi, marriagePrepApi, lifeEventApi, MyCertificate, Notification, ServiceRequest } from '@/lib/api'
+import { serviceRequestApi, youthProgramApi, notificationApi, paymentsApi, marriagePrepApi, lifeEventApi, MyCertificate, Notification, ServiceRequest } from '@/lib/api'
 import { longDate } from '@/lib/sundays'
 import { checkMembership, type Department } from '@/lib/dept-api'
 import { Spotlight } from '@/components/ui/spotlight'
@@ -76,6 +76,15 @@ const SERVICE_CONFIG: Record<string, { icon: React.ReactNode; description: strin
     }
 }
 
+// Ministries with pages of their own. Youth programmes are looked up by name.
+const MINISTRY_PAGES: Record<string, string> = {
+    "Youth Ministry": "/youth/dashboard",
+    "Children Ministry": "/children/dashboard",
+    "Men's Ministry": "/men/dashboard",
+    "Women's Ministry": "/women/dashboard",
+    "Discipleship Training": "/discipleship",
+}
+
 /** Parses "Department: X | Availability: Y | Phone: Z | Experience: W" from volunteer message */
 function parseVolunteerMessage(msg?: string) {
     if (!msg) return {}
@@ -142,6 +151,7 @@ export default function UserDashboard() {
     const [approvedServices, setApprovedServices] = useState<string[]>([])
     const [approvedRequests, setApprovedRequests] = useState<ServiceRequest[]>([])
     const [pendingServices, setPendingServices] = useState<string[]>([])
+    const [programmePages, setProgrammePages] = useState<Record<string, string>>({})
     const [activeDeptNames, setActiveDeptNames] = useState<string[]>([])
     // All dept memberships with their status
     const [deptMemberships, setDeptMemberships] = useState<{ dept: string; label: string; url: string; active: boolean }[]>([])
@@ -181,7 +191,14 @@ export default function UserDashboard() {
             // Fetch My Services from service requests
             try {
                 const myRequests = await serviceRequestApi.getMyRequests()
-                setApprovedServices(myRequests.approved.map(r => r.service_name))
+                // Each youth programme has its own page. Ask first, so that a quick press lands on the right one.
+                if (myRequests.approved.some(r => r.service_name.startsWith('Youth :: '))) {
+                    const list = await youthProgramApi.list().catch(() => [])
+                    setProgrammePages(Object.fromEntries(
+                        list.map(p => [p.service_request_label || `Youth :: ${p.title}`, `/youth/${p.slug}/dashboard`]),
+                    ))
+                }
+                setApprovedServices([...new Set(myRequests.approved.map(r => r.service_name))])
                 setApprovedRequests(myRequests.approved)
                 // Deduplicate pending services
                 const rawPending = myRequests.pending.map(r => r.service_name)
@@ -545,9 +562,10 @@ export default function UserDashboard() {
                                             <ServiceCard key={service} title={service} description={config.description}
                                                 buttonText={config.buttonText} buttonLink={config.buttonLink} icon={config.icon} />
                                         ) : (
-                                            <ServiceCard key={service} title={service}
-                                                description="Access your enrolled service and start participating."
-                                                buttonText="Access Service" buttonLink="/services"
+                                            <ServiceCard key={service} title={service.replace('Youth :: ', '')}
+                                                description="You are in. Open it to see what is on and to take part."
+                                                buttonText="Go in"
+                                                buttonLink={MINISTRY_PAGES[service] ?? programmePages[service] ?? (service.startsWith('Youth :: ') ? '/youth' : '/services')}
                                                 icon={<Briefcase className="w-8 h-8" />} />
                                         )
                                     })}
@@ -567,7 +585,7 @@ export default function UserDashboard() {
                                                         <Clock className="w-4 h-4 text-amber-600" />
                                                     </div>
                                                     <div className="min-w-0">
-                                                        <p className="font-bold text-gray-800 text-sm truncate">{service}</p>
+                                                        <p className="font-bold text-gray-800 text-sm truncate">{service.replace('Youth :: ', '')}</p>
                                                         <p className="text-[10px] text-amber-600 font-semibold">Under review</p>
                                                     </div>
                                                 </div>

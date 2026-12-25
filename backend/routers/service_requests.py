@@ -5,12 +5,19 @@ Handles user requests to join services and admin approval workflow.
 
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func, text
+from sqlalchemy import select, text, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import selectinload
+from pydantic import BaseModel, BeforeValidator, EmailStr, Field
 from datetime import datetime
+from typing import Annotated
+import re
 import uuid
 
 from database import get_db
-from models.user import User
+from models.contact_message import ContactMessage
+from models.department import DepartmentMember, DepartmentType
+from models.user import User, UserRole, UserStatus
 from models.service_request import ServiceRequest, ServiceRequestStatus
 from models.notification import Notification, NotificationType
 from schemas.service_request import (
@@ -21,8 +28,9 @@ from schemas.service_request import (
     MyServiceRequestsResponse,
 )
 from schemas.auth import MessageResponse
-from utils.dependencies import get_current_active_user, get_admin_user
-from services.email_service import send_service_approved_email, send_new_request_notification_email
+from utils.dependencies import get_current_active_user, get_admin_user, require_scope
+from utils.rate_limit import rate_limit
+from services.join_requests import MINISTRY_LIST, approve, decline, send_yes, tell_church
 
 router = APIRouter()
 
@@ -45,9 +53,26 @@ def _request_to_response(request: ServiceRequest, include_user: bool = False) ->
     if include_user and request.user:
         data["user_name"] = request.user.name
         data["user_email"] = request.user.email
+        data["has_account"] = request.user.status != UserStatus.PENDING
     
     return ServiceRequestResponse(**data)
 
+
+def _shown_as(service_name: str, message: str | None) -> str:
+    """A request in a few words. A volunteer's also says which team, when and a phone number."""
+    if service_name != "Volunteer" or not message:
+        return service_name.removeprefix("Youth :: ")
+    found = {k: m.group(1).strip() for k in ("Department", "Availability", "Phone")
+             if (m := re.search(rf"{k}:\s*([^|\n]+)", message))}
+    if "Phone" in found:
+        found["Phone"] = f"📞 {found['Phone']}"
+    return f"Volunteer ({', '.join(found.values())})" if found else service_name
+
+
+# Admins, and the deputies an admin has given either screen to.
+may_answer = require_scope("approvals", "service_requests")
+# Private letters: admins only.
+PRIVATE = "Counselling"
 
 AUTO_APPROVED_SERVICES = ["Prayer", "Prayer meeting", "Evangelism"]
 
@@ -148,70 +173,9 @@ async def create_service_requests(
             )
             db.add(service_request)
         
-        # Notify admins about new requests
-        from models.user import UserRole
-        admin_result = await db.execute(
-            select(User).where(User.role == UserRole.ADMIN)
-        )
-        admins = admin_result.scalars().all()
-        
-        # Build a detail string for the admin notification — for Volunteer requests include phone/dept
-        def _volunteer_detail(svc_name: str) -> str:
-            if svc_name == "Volunteer" and request.message:
-                import re as _re
-                dept = _re.search(r'Department:\s*([^|]+)', request.message)
-                phone = _re.search(r'Phone:\s*([^|]+)', request.message)
-                avail = _re.search(r'Availability:\s*([^|]+)', request.message)
-                parts = []
-                if dept:  parts.append(dept.group(1).strip())
-                if avail: parts.append(avail.group(1).strip())
-                if phone: parts.append(f"📞 {phone.group(1).strip()}")
-                return f"Volunteer ({', '.join(parts)})" if parts else svc_name
-            return svc_name
-
-        notif_services_str = ', '.join(_volunteer_detail(s) for s in pending_services)
-
-        for admin in admins:
-            # DB Notification
-            notif_id = str(uuid.uuid4())
-            await db.execute(
-                text("""
-                    INSERT INTO notifications (id, user_id, title, message, type, is_read, reference_id, created_at)
-                    VALUES (:id, :user_id, :title, :message, :type, :is_read, :reference_id, :created_at)
-                """),
-                {
-                    "id": notif_id,
-                    "user_id": admin.id,
-                    "title": "New Service Requests",
-                    "message": f"{current_user.name} has requested to join: {notif_services_str}",
-                    "type": NotificationType.NEW_SERVICE_REQUEST.name,
-                    "is_read": False,
-                    "reference_id": current_user.id,
-                    "created_at": datetime.utcnow()
-                }
-            )
-            
-            # Email Notification (background)
-            if background_tasks:
-                background_tasks.add_task(
-                    send_new_request_notification_email,
-                    to_email=admin.email,
-                    admin_name=admin.name,
-                    user_name=current_user.name,
-                    user_email=current_user.email,
-                    services=pending_services,
-                    message=request.message
-                )
-            else:
-                # Fallback if background_tasks not provided
-                 await send_new_request_notification_email(
-                    to_email=admin.email,
-                    admin_name=admin.name,
-                    user_name=current_user.name,
-                    user_email=current_user.email,
-                    services=pending_services,
-                    message=request.message
-                )
+        # Tell the church
+        await tell_church(db, background_tasks, current_user, pending_services,
+                          [_shown_as(s, request.message) for s in pending_services], request.message)
     
     await db.commit()
     
@@ -227,6 +191,73 @@ async def create_service_requests(
         message=msg,
         success=True
     )
+
+
+def _one_line(v):
+    return " ".join(v.split()) if isinstance(v, str) else v
+
+
+class VisitorAsks(BaseModel):
+    """Someone asking to join without signing in."""
+    name: Annotated[str, BeforeValidator(_one_line)] = Field(..., min_length=1, max_length=120)
+    email: EmailStr
+    services: list[Annotated[str, BeforeValidator(_one_line), Field(min_length=1, max_length=255)]] = Field(..., min_length=1, max_length=5)
+    message: str = Field("", max_length=5000)
+    # Hidden from people on the page, so only a robot fills it in.
+    fax_number: str = Field("", max_length=200)
+
+
+@router.post("/visitor", status_code=status.HTTP_201_CREATED)
+async def ask_without_an_account(
+    body: VisitorAsks,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    _rl=Depends(rate_limit(10, 600, "join")),
+):
+    """
+    Ask to join with only a name and an email. It waits in the same list as a
+    member's request. A yes emails them a link to set a password.
+    The answer is the same for everyone, so it never tells who has an account.
+    """
+    if body.fax_number.strip():
+        db.add(ContactMessage(kind="message", name=body.name, email=body.email, status="spam",
+                              subject=f"Join: {', '.join(body.services)}"[:200], message=body.message))
+        await db.commit()
+        return {"ok": True}
+
+    email = body.email.lower()
+    find = select(User).where(User.email == email)
+    person = (await db.execute(find)).scalar_one_or_none()
+    if not person:
+        try:
+            person = User(name=body.name, email=email, status=UserStatus.PENDING, services=[])
+            db.add(person)
+            await db.commit()
+        except IntegrityError:
+            # The site tries again when the connection drops: the other try won.
+            await db.rollback()
+            person = (await db.execute(find)).scalar_one()
+
+    message = body.message.strip()
+    if person.status != UserStatus.PENDING:
+        message = f"{message}\n\n(Sent without signing in, by {body.name}.)".strip()
+
+    earlier = (await db.execute(select(ServiceRequest.service_name, ServiceRequest.status).where(
+        ServiceRequest.user_id == person.id, ServiceRequest.service_name.in_(body.services),
+    ))).all()
+    approved = {name for name, state in earlier if state == ServiceRequestStatus.APPROVED}
+    waiting = {name for name, state in earlier if state == ServiceRequestStatus.PENDING}
+    new = [name for name in dict.fromkeys(body.services) if name not in approved | waiting]
+
+    for name in approved:
+        # They lost the email, or its link ran out.
+        await send_yes(db, background_tasks, person, name, name.removeprefix("Youth :: "))
+    for name in new:
+        db.add(ServiceRequest(user_id=person.id, service_name=name, message=message or None))
+    if new:
+        await tell_church(db, background_tasks, person, new, [_shown_as(name, message) for name in new], message)
+    await db.commit()
+    return {"ok": True}
 
 
 @router.get("/my", response_model=MyServiceRequestsResponse)
@@ -258,25 +289,22 @@ async def get_my_service_requests(
 @router.get("", response_model=ServiceRequestListResponse)
 async def get_all_service_requests(
     status_filter: ServiceRequestStatus | None = None,
-    admin_user: User = Depends(get_admin_user),
+    admin_user: User = Depends(may_answer),
     db: AsyncSession = Depends(get_db)
 ):
     """
-    Get all service requests (admin only).
+    Get all service requests (admins and the deputies who answer them).
     Optionally filter by status.
     """
-    query = select(ServiceRequest).order_by(ServiceRequest.created_at.desc())
-    
+    query = select(ServiceRequest).options(selectinload(ServiceRequest.user)).order_by(ServiceRequest.created_at.desc())
+
     if status_filter:
         query = query.where(ServiceRequest.status == status_filter)
-    
-    result = await db.execute(query)
-    requests = result.scalars().all()
-    
-    # Load user relationships
-    for request in requests:
-        await db.refresh(request, ["user"])
-    
+    if admin_user.role != UserRole.ADMIN:
+        query = query.where(ServiceRequest.service_name != PRIVATE)
+
+    requests = (await db.execute(query)).scalars().all()
+
     return ServiceRequestListResponse(
         requests=[_request_to_response(r, include_user=True) for r in requests],
         total=len(requests)
@@ -288,7 +316,7 @@ async def approve_service_request(
     request_id: str,
     action: ServiceRequestAction | None = None,
     background_tasks: BackgroundTasks = None,
-    admin_user: User = Depends(get_admin_user),
+    admin_user: User = Depends(may_answer),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -301,7 +329,7 @@ async def approve_service_request(
     )
     service_request = result.scalar_one_or_none()
     
-    if not service_request:
+    if not service_request or (service_request.service_name == PRIVATE and admin_user.role != UserRole.ADMIN):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Service request not found"
@@ -313,29 +341,8 @@ async def approve_service_request(
             detail=f"Service request is already {service_request.status.value}"
         )
     
-    # Update request status
-    service_request.status = ServiceRequestStatus.APPROVED
-    service_request.reviewed_by = admin_user.id
-    service_request.reviewed_at = datetime.utcnow()
-    if action and action.note:
-        service_request.admin_note = action.note
-    
-    # Get the user and add service to their approved services
-    user_result = await db.execute(
-        select(User).where(User.id == service_request.user_id)
-    )
-    user = user_result.scalar_one()
-    
-    # Add service to user's services list
-    current_services = list(user.services) if user.services else []
-    if service_request.service_name not in current_services:
-        current_services.append(service_request.service_name)
-        user.services = current_services
-        from sqlalchemy.orm.attributes import flag_modified
-        flag_modified(user, "services")
-    
     # For Volunteer requests: extract department from message for richer notifications
-    display_name = service_request.service_name
+    display_name = service_request.service_name.removeprefix("Youth :: ")
     notif_extra = ""
     if service_request.service_name == "Volunteer" and service_request.message:
         import re as _re
@@ -347,39 +354,25 @@ async def approve_service_request(
             avail = avail_match.group(1).strip() if avail_match else None
             notif_extra = f" You're assigned to the {dept} team" + (f" ({avail})" if avail else "") + ". Your coordinator will contact you soon."
 
-    # Create notification for user
-    notification = Notification(
-        user_id=user.id,
-        title="Volunteer Application Approved! 🎉" if service_request.service_name == "Volunteer" else "Service Request Approved",
-        message=f"Your request to join '{display_name}' has been approved!{notif_extra}",
-        type=NotificationType.SERVICE_APPROVED,
-        reference_id=service_request.id
-    )
-    db.add(notification)
-
-    await db.commit()
+    await approve(db, background_tasks, service_request, admin_user, note=action.note if action else None,
+                  shown_as=display_name, extra=notif_extra)
     await db.refresh(service_request)
 
-    # Send email notification in background
-    if background_tasks:
-        background_tasks.add_task(
-            send_service_approved_email,
-            user.email,
-            user.name,
-            [display_name]
-        )
-    
     return _request_to_response(service_request)
 
 
-async def _set_volunteer_dept_memberships_active(db: AsyncSession, user_id: str, active: bool):
-    """Activate/deactivate a user's memberships in the volunteer departments."""
-    from models.department import DepartmentMember, DepartmentType
-    from sqlalchemy import update as _update
-    vol_depts = [DepartmentType.MEDIA, DepartmentType.HOSPITALITY, DepartmentType.USHERING, DepartmentType.SECURITY]
+# The lists each of these opens. Suspending someone closes them again.
+_LISTS = {
+    "Volunteer": [DepartmentType.MEDIA, DepartmentType.HOSPITALITY, DepartmentType.USHERING, DepartmentType.SECURITY],
+    **{service: [dept] for service, dept in MINISTRY_LIST.items()},
+}
+
+
+async def _set_memberships_active(db: AsyncSession, user_id: str, service_name: str, active: bool):
+    """Open or close the ministry dashboards that go with a service."""
     await db.execute(
-        _update(DepartmentMember)
-        .where(DepartmentMember.user_id == user_id, DepartmentMember.department.in_(vol_depts))
+        update(DepartmentMember)
+        .where(DepartmentMember.user_id == user_id, DepartmentMember.department.in_(_LISTS.get(service_name, [])))
         .values(is_active=active)
     )
 
@@ -426,8 +419,7 @@ async def suspend_service_request(
                 user.services = current
                 from sqlalchemy.orm.attributes import flag_modified
                 flag_modified(user, "services")
-        if sr.service_name == "Volunteer":
-            await _set_volunteer_dept_memberships_active(db, sr.user_id, False)
+        await _set_memberships_active(db, sr.user_id, sr.service_name, False)
 
         db.add(Notification(
             user_id=user.id,
@@ -471,8 +463,7 @@ async def reinstate_service_request(
             user.services = current
             from sqlalchemy.orm.attributes import flag_modified
             flag_modified(user, "services")
-        if sr.service_name == "Volunteer":
-            await _set_volunteer_dept_memberships_active(db, sr.user_id, True)
+        await _set_memberships_active(db, sr.user_id, sr.service_name, True)
 
         db.add(Notification(
             user_id=user.id,
@@ -528,6 +519,7 @@ async def delete_service_request(
                     user.services = current_services
                     from sqlalchemy.orm.attributes import flag_modified
                     flag_modified(user, "services")
+                await _set_memberships_active(db, user.id, service_request.service_name, False)
 
             # Notify the user
             notif_id = str(uuid.uuid4())
@@ -556,7 +548,7 @@ async def delete_service_request(
 async def reject_service_request(
     request_id: str,
     action: ServiceRequestAction | None = None,
-    admin_user: User = Depends(get_admin_user),
+    admin_user: User = Depends(may_answer),
     db: AsyncSession = Depends(get_db)
 ):
     """
@@ -568,7 +560,7 @@ async def reject_service_request(
     )
     service_request = result.scalar_one_or_none()
     
-    if not service_request:
+    if not service_request or (service_request.service_name == PRIVATE and admin_user.role != UserRole.ADMIN):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Service request not found"
@@ -580,24 +572,7 @@ async def reject_service_request(
             detail=f"Service request is already {service_request.status.value}"
         )
     
-    # Update request status
-    service_request.status = ServiceRequestStatus.REJECTED
-    service_request.reviewed_by = admin_user.id
-    service_request.reviewed_at = datetime.utcnow()
-    if action and action.note:
-        service_request.admin_note = action.note
-    
-    # Create notification for user
-    notification = Notification(
-        user_id=service_request.user_id,
-        title="Service Request Declined",
-        message=f"Your request to join '{service_request.service_name}' was not approved.{' Reason: ' + action.note if action and action.note else ''}",
-        type=NotificationType.SERVICE_REJECTED,
-        reference_id=service_request.id
-    )
-    db.add(notification)
-    
-    await db.commit()
+    await decline(db, service_request, admin_user, note=action.note if action else None)
     await db.refresh(service_request)
     
     return _request_to_response(service_request)

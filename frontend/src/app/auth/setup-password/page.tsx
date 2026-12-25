@@ -3,6 +3,7 @@ import React, { useState, useEffect, Suspense } from 'react'
 import { Button } from '@/components/ui/button'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { authApi, tokenManager } from '@/lib/api'
+import { PLACE_KEY, sameSitePath } from '@/lib/sameSite'
 import { Loader2, CheckCircle, XCircle } from 'lucide-react'
 
 type PageState = 'loading' | 'valid' | 'invalid' | 'setting'
@@ -11,7 +12,6 @@ function SetupPasswordForm() {
     const router = useRouter()
     const searchParams = useSearchParams()
     const token = searchParams.get('token') || ''
-    const redirectPath = searchParams.get('redirect') || '/onboarding/services'
 
     const [pageState, setPageState] = useState<PageState>('loading')
     const [userName, setUserName] = useState('')
@@ -71,8 +71,10 @@ function SetupPasswordForm() {
             // Save tokens
             tokenManager.saveTokens(response)
 
-            // Redirect to dashboard
-            router.push(redirectPath)
+            // Where the email said, or where they were when they signed up.
+            const place = searchParams.get('redirect') || localStorage.getItem(PLACE_KEY)
+            localStorage.removeItem(PLACE_KEY)
+            router.push(sameSitePath(place, '/onboarding/services'))
         } catch (err: unknown) {
             const errorMessage = err instanceof Error ? err.message : 'Failed to set password.'
             setError(errorMessage)

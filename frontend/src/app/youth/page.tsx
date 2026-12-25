@@ -5,17 +5,16 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import PremiumButton from '@/components/ui/PremiumButton'
 import SectionWrapper from '@/components/shared/SectionWrapper'
 import { signedIn } from '@/components/contact/formHelp'
-import { userApi } from '@/lib/api'
+import { JoinSection } from '@/components/join/JoinForm'
+import { serviceRequestApi, youthProgramApi } from '@/lib/api'
 import {
     Users, BookOpen, Briefcase, TrendingUp, Heart,
     Music, MessageCircle, Star, ArrowRight, CheckCircle,
-    Loader2, Flame, Target, Zap, Globe, Tent, Wifi,
+    Flame, Target, Zap, Globe, Tent, Wifi,
     Dumbbell, DollarSign, Drama, HandHeart, ShieldCheck, Mic2,
-    LogIn, UserPlus, Lock,
 } from 'lucide-react'
 
 const programs = [
@@ -130,26 +129,30 @@ const values = [
 type ProgramStatus = 'approved' | 'pending' | 'none'
 
 export default function YouthMinistryPage() {
-    const [formData, setFormData] = useState({ name: '', email: '', phone: '', ageGroup: '16–19', interest: '' })
-    const [loading, setLoading] = useState(false)
-    const [success, setSuccess] = useState(false)
-    const [error, setError] = useState('')
-    const [authChecked, setAuthChecked] = useState(false)
-    const [isLoggedIn, setIsLoggedIn] = useState(false)
-    // Per-program status keyed by slug. Empty when guest or not yet loaded.
     const [programStatus, setProgramStatus] = useState<Record<string, ProgramStatus>>({})
     const [livePrograms, setLivePrograms] = useState<number | null>(null)
     const [slideIndex, setSlideIndex] = useState(0)
     const [slidesPaused, setSlidesPaused] = useState(false)
 
-    // Hydrate stat 1 from the real youth-programs API.
+    // The list from Admin gives the count, and the name each programme's requests are kept under.
+    // Members then see "Open Dashboard" on the ones they are in.
     useEffect(() => {
         let cancelled = false
-        import('@/lib/api').then(({ youthProgramApi }) =>
-            youthProgramApi.list()
-                .then(progs => { if (!cancelled) setLivePrograms(progs.filter(p => p.is_active).length) })
-                .catch(() => { /* keep static fallback */ })
-        )
+        ;(async () => {
+            try {
+                const live = await youthProgramApi.list()
+                if (cancelled) return
+                setLivePrograms(live.filter(p => p.is_active).length)
+                if (!signedIn()) return
+                const mine = await serviceRequestApi.getMyRequests()
+                if (cancelled) return
+                const has = (list: { service_name: string }[], label: string) => list.some(r => r.service_name === label)
+                setProgramStatus(Object.fromEntries(live.map(p => {
+                    const label = p.service_request_label || `Youth :: ${p.title}`
+                    return [p.slug, has(mine.approved, label) ? 'approved' : has(mine.pending, label) ? 'pending' : 'none']
+                })))
+            } catch { /* keep the count and the plain links */ }
+        })()
         return () => { cancelled = true }
     }, [])
 
@@ -159,66 +162,6 @@ export default function YouthMinistryPage() {
         const t = setInterval(() => setSlideIndex(i => (i + 1) % 4), 4500)
         return () => clearInterval(t)
     }, [slidesPaused])
-
-    useEffect(() => {
-        if (!signedIn()) { setAuthChecked(true); return }
-        // userApi renews a sign-in after a break, so a member is not sent to the login page.
-        userApi.getProfile()
-            .then(user => {
-                setIsLoggedIn(true)
-                setFormData(p => ({ ...p, name: user.name || '', email: user.email || '' }))
-            })
-            .catch(() => { /* ask them to sign in */ })
-            .finally(() => setAuthChecked(true))
-    }, [])
-
-    // Once we know the visitor is logged in, fetch their per-program status so
-    // each card CTA can route to "Open Dashboard" vs. "Submit Request" smartly.
-    useEffect(() => {
-        if (!isLoggedIn) return
-        let cancelled = false
-        ;(async () => {
-            try {
-                const { serviceRequestApi } = await import('@/lib/api')
-                const reqs = await serviceRequestApi.getMyRequests()
-                if (cancelled) return
-                const approved = new Set((reqs.approved || []).map((r: { service_name: string }) => r.service_name))
-                const pending  = new Set((reqs.pending  || []).map((r: { service_name: string }) => r.service_name))
-                const map: Record<string, ProgramStatus> = {}
-                for (const p of programs) {
-                    const label = `Youth :: ${p.title}`
-                    if (approved.has(label)) map[p.slug] = 'approved'
-                    else if (pending.has(label)) map[p.slug] = 'pending'
-                    else map[p.slug] = 'none'
-                }
-                setProgramStatus(map)
-            } catch {
-                /* leave status empty — cards fall back to public detail route */
-            }
-        })()
-        return () => { cancelled = true }
-    }, [isLoggedIn])
-
-    const handleJoin = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setLoading(true)
-        setError('')
-        try {
-            // Submit interest as a service request so the coordinator can review and manually add the member.
-            // We do NOT call joinDepartment here — that would enrol them immediately (possibly as active).
-            // The Youth Leader uses the Youth Coordinator dashboard to add and approve members.
-            const { serviceRequestApi } = await import('@/lib/api')
-            await serviceRequestApi.submitRequests(
-                ['Youth Ministry'],
-                `Age group: ${formData.ageGroup}\nPhone: ${formData.phone}\nInterest: ${formData.interest}`
-            )
-            setSuccess(true)
-        } catch (err: unknown) {
-            setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
-        } finally {
-            setLoading(false)
-        }
-    }
 
     return (
         <div className="min-h-screen bg-white">
@@ -451,23 +394,16 @@ export default function YouthMinistryPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {programs.map(({ icon: Icon, color, image, title, description, badge, slug, href, cta }, i) => {
-                            const status = isLoggedIn ? (programStatus[slug] ?? 'none') : 'guest'
-                            // Smart routing:
-                            //   guest          -> /youth/{slug}#join (program detail's join form auth-gates)
-                            //   logged in approved -> /youth/{slug}/dashboard
-                            //   logged in pending  -> /youth/{slug}#join (program detail shows "Awaiting approval")
-                            //   logged in none -> /youth/{slug}#join
-                            const smartHref =
-                                status === 'approved' ? `/youth/${slug}/dashboard` :
-                                `/youth/${slug}#join`
+                            const status = programStatus[slug]
+                            const smartHref = status === 'approved' ? `/youth/${slug}/dashboard` : `/youth/${slug}`
                             const smartCta =
                                 status === 'approved' ? 'Open Dashboard' :
                                 status === 'pending'  ? 'Awaiting Approval' :
                                 cta
                             const ctaBg =
-                                status === 'approved' ? 'bg-emerald-600 hover:bg-emerald-700' :
+                                status === 'approved' ? 'bg-emerald-700 hover:bg-emerald-800 text-white' :
                                 status === 'pending'  ? 'bg-amber-500 hover:bg-amber-600 text-[#140152]' :
-                                'bg-[#140152] hover:bg-[#1d0175]'
+                                'bg-[#140152] hover:bg-[#1d0175] text-white'
                             return (
                                 <motion.div
                                     key={title}
@@ -502,7 +438,7 @@ export default function YouthMinistryPage() {
                                             )}
                                             {status === 'pending' && (
                                                 <span className="absolute top-3 left-3 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-[#140152] px-2.5 py-1 rounded-full shadow-sm">
-                                                    <Loader2 className="w-3 h-3 animate-spin" /> Pending
+                                                    Pending
                                                 </span>
                                             )}
                                         </div>
@@ -510,7 +446,7 @@ export default function YouthMinistryPage() {
                                             <h3 className="font-black text-[#140152] text-xl mb-3">{title}</h3>
                                             <p className="text-sm text-gray-500 leading-relaxed flex-1 mb-5">{description}</p>
                                             <Link href={smartHref}
-                                                className={`inline-flex items-center gap-2 ${ctaBg} text-white font-bold text-sm px-5 py-3 rounded-xl transition-all group-hover:gap-3 self-start`}>
+                                                className={`inline-flex items-center gap-2 ${ctaBg} font-bold text-sm px-5 py-3 rounded-xl transition-all group-hover:gap-3 self-start`}>
                                                 {smartCta} <ArrowRight className="w-4 h-4" />
                                             </Link>
                                         </CardContent>
@@ -554,137 +490,18 @@ export default function YouthMinistryPage() {
             </SectionWrapper>
 
             {/* ─── JOIN FORM ────────────────────────────────────────── */}
-            <div id="join">
-                <SectionWrapper>
-                    <div className="max-w-2xl mx-auto">
-                        <div className="text-center mb-12">
-                            <span className="text-gold-ink font-bold uppercase tracking-widest text-sm mb-4 block">Get Involved</span>
-                            <h2 className="text-4xl md:text-5xl font-black text-[#140152]">Join Youth Ministry</h2>
-                            <p className="text-gray-500 mt-4 text-lg">Register your interest and we'll reach out to welcome you in.</p>
-                        </div>
-
-                        {!authChecked ? (
-                            /* Loading spinner while checking auth */
-                            <div className="flex justify-center py-16">
-                                <Loader2 className="w-10 h-10 animate-spin text-[#140152]" />
-                            </div>
-                        ) : success ? (
-                            <div className="bg-amber-50 border-2 border-amber-200 rounded-3xl p-12 text-center">
-                                <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                                    <CheckCircle className="w-10 h-10 text-amber-600" />
-                                </div>
-                                <h3 className="text-2xl font-black text-[#140152] mb-3">Application Received! 🙌</h3>
-                                <p className="text-gray-600 mb-4 leading-relaxed">
-                                    Your application to join Youth Ministry has been received.
-                                </p>
-                                <div className="bg-amber-100 border border-amber-300 rounded-2xl px-5 py-4">
-                                    <div className="flex items-center gap-2 justify-center mb-2">
-                                        <Lock className="w-5 h-5 text-amber-700" />
-                                        <span className="text-amber-800 font-black text-sm uppercase tracking-wide">Awaiting Youth Leader Approval</span>
-                                    </div>
-                                    <p className="text-amber-700 text-sm leading-relaxed">
-                                        Your application has been sent to our Youth Leader and Admin for review. Once they approve and add you to the ministry, you will gain access to the Youth dashboard. This usually takes 24–48 hours.
-                                    </p>
-                                </div>
-                            </div>
-                        ) : !isLoggedIn ? (
-                            /* Guest — show clean login/register prompt */
-                            <Card className="border-none shadow-2xl rounded-3xl overflow-hidden">
-                                <div className="bg-[#140152] px-8 py-8 text-center">
-                                    <div className="w-16 h-16 bg-[#f5bb00]/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                        <Lock className="w-8 h-8 text-[#f5bb00]" />
-                                    </div>
-                                    <h3 className="text-white font-black text-2xl mb-2">Ready to Join?</h3>
-                                    <p className="text-blue-200 text-base">Sign in or create a free account to register for Youth Ministry.</p>
-                                </div>
-                                <CardContent className="p-8">
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        <Link href="/auth/login?next=/youth%23join"
-                                            className="flex items-center justify-center gap-3 bg-[#140152] text-white font-black px-6 py-4 rounded-2xl hover:bg-[#1d0175] transition-all text-lg shadow-lg">
-                                            <LogIn className="w-6 h-6" />
-                                            Sign In
-                                        </Link>
-                                        <Link href="/auth/register?next=/youth%23join"
-                                            className="flex items-center justify-center gap-3 bg-[#f5bb00] text-[#140152] font-black px-6 py-4 rounded-2xl hover:bg-yellow-300 transition-all text-lg shadow-lg">
-                                            <UserPlus className="w-6 h-6" />
-                                            Create Account
-                                        </Link>
-                                    </div>
-                                    <p className="text-center text-sm text-gray-400 mt-6">It&apos;s free and takes less than a minute.</p>
-                                </CardContent>
-                            </Card>
-                        ) : (
-                            /* Logged in — show registration form */
-                            <Card className="border-none shadow-2xl rounded-3xl overflow-hidden">
-                                <div className="bg-[#140152] px-8 py-6">
-                                    <h3 className="text-white font-black text-xl">Registration Form</h3>
-                                    <p className="text-blue-200 text-sm mt-1">Complete your details to join the Youth Ministry.</p>
-                                </div>
-                                <CardContent className="p-8">
-                                    {error && (
-                                        <div className="bg-red-50 text-red-600 p-4 rounded-xl mb-6 text-sm border border-red-100">
-                                            {error}
-                                        </div>
-                                    )}
-                                    <form onSubmit={handleJoin} className="space-y-5">
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                            <div>
-                                                <label className="block text-sm font-bold text-gray-700 mb-1">Full Name *</label>
-                                                <input required type="text" placeholder="John Doe"
-                                                    value={formData.name}
-                                                    onChange={e => setFormData(p => ({ ...p, name: e.target.value }))}
-                                                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#140152] outline-none bg-gray-50 focus:bg-white transition-all"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-sm font-bold text-gray-700 mb-1">Email *</label>
-                                                <input required type="email" placeholder="you@example.com"
-                                                    value={formData.email}
-                                                    onChange={e => setFormData(p => ({ ...p, email: e.target.value }))}
-                                                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#140152] outline-none bg-gray-50 focus:bg-white transition-all"
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                            <div>
-                                                <label className="block text-sm font-bold text-gray-700 mb-1">Phone Number</label>
-                                                <input type="tel" placeholder="+234 800 000 0000"
-                                                    value={formData.phone}
-                                                    onChange={e => setFormData(p => ({ ...p, phone: e.target.value }))}
-                                                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#140152] outline-none bg-gray-50 focus:bg-white transition-all"
-                                                />
-                                            </div>
-                                            <div>
-                                                <label className="block text-sm font-bold text-gray-700 mb-1">Age Group</label>
-                                                <select value={formData.ageGroup}
-                                                    onChange={e => setFormData(p => ({ ...p, ageGroup: e.target.value }))}
-                                                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#140152] outline-none bg-gray-50 focus:bg-white transition-all">
-                                                    <option>13–15</option>
-                                                    <option>16–19</option>
-                                                    <option>20–24</option>
-                                                    <option>25–35</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div>
-                                            <label className="block text-sm font-bold text-gray-700 mb-1">Which programs interest you?</label>
-                                            <textarea rows={3} placeholder="Leadership Training, Skill Development, Bible Study…"
-                                                value={formData.interest}
-                                                onChange={e => setFormData(p => ({ ...p, interest: e.target.value }))}
-                                                className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#140152] outline-none bg-gray-50 focus:bg-white resize-none transition-all"
-                                            />
-                                        </div>
-                                        <Button type="submit" disabled={loading}
-                                            className="w-full bg-[#140152] hover:bg-[#1d0175] text-white font-black py-6 text-lg rounded-xl disabled:opacity-50 transition-all">
-                                            {loading ? <><Loader2 className="w-5 h-5 animate-spin mr-2 inline" />Joining…</> : 'Join Youth Ministry'}
-                                        </Button>
-                                    </form>
-                                </CardContent>
-                            </Card>
-                        )}
-                    </div>
-                </SectionWrapper>
-            </div>
+            <JoinSection
+                service="Youth Ministry"
+                to="Youth Ministry"
+                page="/youth/dashboard"
+                heading="Join Youth Ministry"
+                lead="Tell us who you are, and the youth leader will welcome you in."
+                questions={[
+                    { label: 'Phone number', kind: 'tel' },
+                    { label: 'Age group', required: true, options: ['13–15', '16–19', '20–24', '25–35'] },
+                    { label: 'What interests you', kind: 'area' },
+                ]}
+            />
 
             {/* ─── CTA BANNER ───────────────────────────────────────── */}
             <div className="bg-[#f5bb00] py-20 text-center">

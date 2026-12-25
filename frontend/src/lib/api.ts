@@ -393,6 +393,8 @@ export interface ServiceRequest {
     user_id: string;
     user_name?: string;
     user_email?: string;
+    /** False for someone who asked without an account and has no password yet. */
+    has_account?: boolean;
     service_name: string;
     message?: string;
     status: ServiceRequestStatus;
@@ -445,6 +447,12 @@ export const serviceRequestApi = {
             method: 'POST',
             body: JSON.stringify({ services, message }),
         });
+    },
+
+    /** Ask to join with only a name and an email. Nobody is signed in, and the
+     *  answer is the same whether or not the email has an account. */
+    askAsVisitor: async (b: { name: string; email: string; services: string[]; message: string; fax_number?: string }): Promise<{ ok: boolean }> => {
+        return fetchApi<{ ok: boolean }>('/service-requests/visitor', { method: 'POST', body: JSON.stringify(b) });
     },
 
     /**

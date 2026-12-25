@@ -29,6 +29,8 @@ class ServiceRequestResponse(BaseModel):
     user_id: str
     user_name: Optional[str] = None
     user_email: Optional[str] = None
+    # False for someone who asked without an account and has not set a password yet
+    has_account: Optional[bool] = None
     service_name: str
     message: Optional[str] = None
     status: ServiceRequestStatus

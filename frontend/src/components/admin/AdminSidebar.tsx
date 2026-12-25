@@ -214,28 +214,14 @@ export default function AdminSidebar() {
     const [childrenPending, setChildrenPending] = useState(0)
 
     useEffect(() => {
-        const interval = setInterval(async () => {
-            try {
-                const counts = await chatApi.getUnreadCount()
-                setChatUnread(counts.unread_count)
-            } catch { }
-        }, 30000)
-
-        return () => clearInterval(interval)
-    }, [])
-
-    useEffect(() => {
-        const interval = setInterval(async () => {
-            try {
-                const [approvals, vol] = await Promise.all([
-                    serviceRequestApi.getAllRequests('pending'),
-                    listMembers('ushering')
-                ])
-
-                setAllPendingCount(approvals.requests.length)
-                setVolunteerCount(vol.length)
-            } catch { }
-        }, 30000)
+        const count = () => {
+            const quiet = () => { /* the next round tries again */ }
+            chatApi.getUnreadCount().then(c => setChatUnread(c.unread_count)).catch(quiet)
+            serviceRequestApi.getAllRequests('pending').then(a => setAllPendingCount(a.requests.length)).catch(quiet)
+            listMembers('ushering').then(v => setVolunteerCount(v.length)).catch(quiet)
+        }
+        count()
+        const interval = setInterval(count, 30000)
 
         return () => clearInterval(interval)
     }, [])

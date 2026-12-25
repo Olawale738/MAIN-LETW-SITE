@@ -8,7 +8,8 @@ import {
   ArrowRight, Loader2, CheckCircle2, Bell, Star, Plus, TrendingUp, X,
 } from 'lucide-react'
 import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
-import { contactApi, serviceRequestApi, bibleStudyApi, BibleStudyMentor } from '@/lib/api'
+import { serviceRequestApi, bibleStudyApi, BibleStudyMentor } from '@/lib/api'
+import { askToJoin } from '@/lib/joinRequest'
 
 const MENTORING_KEY = 'bibleMentoringRequest'
 const FOCUS_AREAS = [
@@ -114,16 +115,12 @@ export default function MentoringSection() {
     setSubmitting(true)
     setError('')
     try {
-      if (signedIn()) {
-        await serviceRequestApi.submitRequests(['Bible Mentoring'], `Bible Mentoring Request — ${lines.join(' | ')}`)
-      } else if (!who.name.trim() || !who.email.trim()) {
+      if (!signedIn() && (!who.name.trim() || !who.email.trim())) {
         // Their sign-in ran out while the page was open: ask who they are.
         setLoggedIn(false)
         return
-      } else {
-        // Visitors reach the church inbox, where the office can reply.
-        await contactApi.send({ kind: 'message', name: who.name, email: who.email.trim(), subject, message: lines.join('\n'), fax_number: who.fax_number })
       }
+      await askToJoin('Bible Mentoring', lines.join('\n'), who)
       const newReq: MentoringRequest = { ...form, status: 'pending', createdAt: new Date().toISOString(), sent: true }
       localStorage.setItem(MENTORING_KEY, JSON.stringify(newReq))
       justSent.current = true

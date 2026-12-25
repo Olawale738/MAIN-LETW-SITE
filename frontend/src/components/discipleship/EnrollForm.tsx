@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { CheckCircle, Loader2 } from 'lucide-react'
 import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
 import { Button } from '@/components/ui/button'
-import { contactApi, serviceRequestApi } from '@/lib/api'
+import { askToJoin } from '@/lib/joinRequest'
 
 const SUBJECT = 'Discipleship Training: Foundations class'
 const WORDS = 'I would like to join the Discipleship Training program and its next Foundations class.'
@@ -32,9 +32,7 @@ export default function EnrollForm() {
         setSending(true)
         setError('')
         try {
-            if (member) await serviceRequestApi.submitRequests(['Discipleship Training'], WORDS)
-            // Visitors reach the church inbox, where the office can reply.
-            else await contactApi.send({ kind: 'message', name, email, subject: SUBJECT, message: WORDS, fax_number: who.fax_number })
+            await askToJoin('Discipleship Training', WORDS, who)
             setSent(true)
         } catch (err) {
             setError(whyNotSent(err))
