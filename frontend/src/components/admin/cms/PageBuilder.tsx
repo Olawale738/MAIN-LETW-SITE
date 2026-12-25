@@ -23,7 +23,7 @@ const BLOCK_TYPES: { type: BlockType; label: string }[] = [
     { type: 'hero', label: 'Hero Section' },
     { type: 'hero-slider', label: '🎬 Hero Slider (Carousel)' },
     { type: 'content', label: 'Content (Text/HTML)' },
-    { type: 'statement', label: 'Who We Are (Big Words + Moving Light)' },
+    { type: 'statement', label: 'Who We Are (Short Card)' },
     { type: 'sunday-windows', label: 'Church Windows (What a Sunday Is Like)' },
     { type: 'sermon-notes', label: 'Sermon Notes (A Sheet to Write On)' },
     { type: 'features', label: 'Features (Grid)' },

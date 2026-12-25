@@ -12,10 +12,10 @@ export default function StatementEditor({ data, onChange }: Props) {
 
     return (
         <div className="space-y-4">
-            <label className="block"><span className={lbl}>First sentence (shown very large, 4 to 8 words looks best)</span><input value={data.lead || ''} onChange={e => update('lead', e.target.value)} className={inp} /></label>
+            <label className="block"><span className={lbl}>First sentence (the heading, 4 to 8 words looks best)</span><input value={data.lead || ''} onChange={e => update('lead', e.target.value)} className={inp} /></label>
             <label className="block"><span className={lbl}>Rest of the paragraph (up to about 35 words looks best)</span><textarea value={data.text || ''} onChange={e => update('text', e.target.value)} rows={4} className={inp} /></label>
             <div>
-                <span className={lbl}>Photo (optional). Leave this empty to keep the moving light behind the words.</span>
+                <span className={lbl}>Photo (optional). Leave this empty for the short card without a photo.</span>
                 <ImagePicker value={data.image || ''} onChange={v => update('image', v)} />
             </div>
             {data.image && (

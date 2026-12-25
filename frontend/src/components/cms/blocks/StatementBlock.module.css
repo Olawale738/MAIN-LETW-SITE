@@ -1,0 +1,53 @@
+/* Who the church is: one slim dark card with a fine gold edge, like the one on
+   the About page. The first sentence stands beside the rest on a computer. */
+
+.section { padding: 56px 0 24px; background: #fff; }
+
+.card {
+    display: flex;
+    align-items: center;
+    gap: 16px 56px;
+    padding: 40px 56px;
+    border: 2px solid transparent;
+    border-radius: 32px;
+    background:
+        radial-gradient(circle at 100% 0, rgba(98, 72, 214, .5), transparent 460px) padding-box,
+        linear-gradient(160deg, #0b0234, #150650 55%, #1f0c6b) padding-box,
+        linear-gradient(215deg, #f7dfa0, #c8923a 22%, rgba(200, 146, 58, .35) 55%, #d9a94f) border-box;
+    color: #fff;
+    font-family: var(--font-heading);
+    overflow-wrap: anywhere;
+}
+
+.card h2 {
+    flex: 0 1 34%;
+    font-family: inherit;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    text-wrap: balance;
+}
+
+.card p {
+    flex: 1 1 0;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 1.55;
+    color: #e4dffa;
+    text-wrap: pretty;
+}
+
+@media (max-width: 1023px) {
+    .card { display: block; padding: 32px 36px; }
+    .card h2 { font-size: 36px; }
+    .card p { margin-top: 12px; font-size: 18px; }
+}
+
+@media (max-width: 639px) {
+    .section { padding: 40px 0 16px; }
+    .card { padding: 26px 22px 28px; border-radius: 26px; }
+    .card h2 { font-size: 30px; }
+    .card p { font-size: 17px; line-height: 1.5; }
+}

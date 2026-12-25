@@ -2,11 +2,11 @@ import type { Block } from '@/lib/api'
 import { ABOUT_BLOCKS } from '@/lib/aboutPage'
 
 export interface StatementData {
-    /** First sentence, set very large (in bold when there is a photo). */
+    /** First sentence: the heading (in bold when there is a photo). */
     lead?: string
     /** The rest of the paragraph. */
     text?: string
-    /** Optional. Without one, light moves behind the words instead. */
+    /** Optional. Without one, the words are on a short card. */
     image?: string
     image_alt?: string
 }

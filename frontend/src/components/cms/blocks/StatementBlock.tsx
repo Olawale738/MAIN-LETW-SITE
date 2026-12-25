@@ -1,7 +1,7 @@
 import React from 'react'
 import { cmsApi } from '@/lib/api'
 import type { StatementData } from '@/lib/cmsUpgrade'
-import LightStatement from './statement/LightStatement'
+import css from './StatementBlock.module.css'
 
 function resolveImg(src?: string): string | null {
     if (!src) return null
@@ -9,15 +9,24 @@ function resolveImg(src?: string): string | null {
 }
 
 /**
- * Who the church is, in one paragraph. Without a photo the first sentence is set
- * very large with light moving behind it. With one, the paragraph sits beside the
- * photo (below it on a phone) and the first sentence reads as part of it.
+ * Who the church is, in one paragraph. Without a photo it is one slim card, the
+ * first sentence beside the rest. With one, the paragraph sits beside the photo
+ * (below it on a phone) and the first sentence reads as part of it.
  */
 export default function StatementBlock({ data }: { data: StatementData }) {
     const { lead, text, image, image_alt = '' } = data
     const src = resolveImg(image)
     if (!lead && !text) return null
-    if (!src) return <LightStatement lead={lead} text={text} />
+    if (!src) return (
+        <section className={css.section}>
+            <div className="container mx-auto px-4">
+                <div className={css.card}>
+                    {lead && <h2>{lead}</h2>}
+                    {text && <p>{text}</p>}
+                </div>
+            </div>
+        </section>
+    )
 
     return (
         <section className="bg-white text-[#140152] lg:grid lg:min-h-[42.5rem] lg:grid-cols-2">
