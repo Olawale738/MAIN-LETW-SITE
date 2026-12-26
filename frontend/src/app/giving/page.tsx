@@ -51,6 +51,21 @@ const DEFAULTS = {
   },
 }
 
+/** In place of the Give button until we know which payment companies are on. */
+function NotReadyYet({ failed, onTryAgain }: { failed: boolean; onTryAgain: () => void }) {
+  if (!failed) return (
+    <Button disabled className="w-full h-14 text-base shadow-none bg-gray-100 text-gray-600 font-bold rounded-xl">
+      <Loader2 aria-hidden className="w-5 h-5 animate-spin" /> One moment
+    </Button>
+  )
+  return (
+    <div className="space-y-3">
+      <p role="alert" className="text-center text-sm text-gray-700">We could not reach our payment page. Try again, or give by bank under Transfer.</p>
+      <Button onClick={onTryAgain} className="w-full h-14 text-base bg-[#140152] text-white font-bold rounded-xl hover:bg-[#1d0275]">Try again</Button>
+    </div>
+  )
+}
+
 const FUNDS = [
   { id: 'tithe', name: 'Tithes & Offerings', icon: Heart },
   { id: 'building', name: 'Building Fund', icon: Building },
@@ -70,6 +85,8 @@ export default function GivingPage() {
   const [selectedProviderId, setSelectedProviderId] = useState('')
   const [intlProviderId, setIntlProviderId] = useState('')
   const [intlAmount, setIntlAmount] = useState('25')
+  // Which payment companies are on takes a few seconds to arrive.
+  const [paymentPage, setPaymentPage] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [submitting, setSubmitting] = useState(false)
   const [giveError, setGiveError] = useState<string | null>(null)
   const [manualInstructions, setManualInstructions] = useState<string | null>(null)
@@ -102,7 +119,7 @@ export default function GivingPage() {
 
   // Load admin-configured payment providers from API. Card tab uses NGN providers;
   // International tab uses Stripe + any non-NGN provider. Bank & PayPal tabs unchanged.
-  useEffect(() => {
+  const loadProviders = () => {
     paymentsApi.publicProviders()
       .then((p) => {
         const ngnCard = p.filter(x => x.slug !== 'manual' && (x.currency || '').toUpperCase() === 'NGN')
@@ -111,9 +128,12 @@ export default function GivingPage() {
         setIntlProviders(intl)
         if (ngnCard[0]) setSelectedProviderId(ngnCard[0].id)
         if (intl[0]) setIntlProviderId(intl[0].id)
+        setPaymentPage('ready')
       })
-      .catch(() => { /* silently fall back to disabled button */ })
-  }, [])
+      .catch(() => setPaymentPage('failed'))
+  }
+  useEffect(loadProviders, [])
+  const tryAgain = () => { setPaymentPage('loading'); loadProviders() }
 
   const RECURRING_SLUGS = ['stripe', 'paystack']
   const selectedCard = providers.find(p => p.id === selectedProviderId)
@@ -456,7 +476,9 @@ export default function GivingPage() {
 
                       {/* Action Button */}
                       <div className="pt-2">
-                        {providers.length === 0 ? (
+                        {paymentPage !== 'ready' ? (
+                          <NotReadyYet failed={paymentPage === 'failed'} onTryAgain={tryAgain} />
+                        ) : providers.length === 0 ? (
                           <Button
                             disabled
                             className="w-full h-14 text-base shadow-none bg-gray-100 text-gray-400 font-bold rounded-xl"
@@ -677,7 +699,9 @@ export default function GivingPage() {
 
                       {/* Action button */}
                       <div className="pt-2">
-                        {intlProviders.length === 0 ? (
+                        {paymentPage !== 'ready' ? (
+                          <NotReadyYet failed={paymentPage === 'failed'} onTryAgain={tryAgain} />
+                        ) : intlProviders.length === 0 ? (
                           <Button disabled className="w-full h-14 text-base shadow-none bg-gray-100 text-gray-400 font-bold rounded-xl">
                             International giving not yet enabled
                           </Button>
