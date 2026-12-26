@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { bibleStudyApi, QuarterlyTheme, BibleStudyPageSettings, BibleStudyWeeklyTopic } from '@/lib/api'
+import { bookAt } from '@/lib/bookLinks'
 import MentoringSection from '@/components/bible/MentoringSection'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
 import { signedIn } from '@/components/contact/formHelp'
@@ -272,9 +273,12 @@ export default function BibleStudyPage() {
 
     // ── Library / Resources section (admin-managed, falls back to built-in) ──
     const adminLibrary = settings?.library_resources ?? []
-    const displayResources: { title: string; type: string; url?: string; meta?: string }[] =
+    const displayResources: { title: string; type: string; url?: string; meta?: string; book?: boolean }[] =
         adminLibrary.length > 0
-            ? adminLibrary.map(r => ({ title: r.title, type: r.type, url: r.url, meta: r.meta }))
+            ? adminLibrary.map(r => {
+                const book = bookAt(r.url)
+                return { title: r.title, type: r.type, url: book?.url ?? r.url, meta: book?.about ?? r.meta, book: !!book }
+            })
             : RESOURCES.map(r => ({ title: r.title, type: r.type, url: undefined, meta: r.pages ?? r.duration }))
     const adminTools = settings?.study_tools ?? []
     const displayTools = adminTools.length > 0
@@ -1141,7 +1145,7 @@ export default function BibleStudyPage() {
                             {displayResources.map((r, i) => {
                                 const ResIcon = r.type === 'video' ? Play : r.type === 'audio' ? Mic2 : Download
                                 const colorCls = r.type === 'video' ? 'bg-blue-100 text-blue-600' : r.type === 'audio' ? 'bg-purple-100 text-purple-600' : 'bg-red-100 text-red-600'
-                                const actionLabel = r.type === 'pdf' ? 'Download' : r.type === 'video' ? 'Watch' : 'Listen'
+                                const actionLabel = r.book ? 'See the book' : r.type === 'pdf' ? 'Download' : r.type === 'video' ? 'Watch' : 'Listen'
                                 return (
                                     <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
                                         className="bg-white dark:bg-neutral-800 rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-lg hover:border-[#f5bb00] transition-all flex flex-col">
@@ -1151,7 +1155,7 @@ export default function BibleStudyPage() {
                                         <h3 className="font-bold text-[#140152] dark:text-white mb-2 flex-1">{r.title}</h3>
                                         {r.meta && <p className="text-sm text-gray-400 mb-5">{r.meta}</p>}
                                         {r.url ? (
-                                            <a href={r.url} target="_blank" rel="noopener noreferrer" download={r.type === 'pdf' ? true : undefined}>
+                                            <a href={r.url} target="_blank" rel="noopener noreferrer" download={r.type === 'pdf' && !r.book ? true : undefined}>
                                                 <Button size="sm" className="w-full bg-[#140152] text-white hover:bg-[#1a0270] rounded-lg">
                                                     {actionLabel}
                                                 </Button>
