@@ -1,4 +1,5 @@
-import type { BibleStudyPageSettings, Block, MinistryContentKey, QuarterlyTheme, TodayVerse } from '@/lib/api'
+import type { BibleStudyPageSettings, Block, MinistryContentKey, QuarterlyTheme, TodayVerse, YouthProgram } from '@/lib/api'
+import type { MinistryPhotos } from '@/lib/ministryPages'
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'
 const BUILDING = process.env.NEXT_PHASE === 'phase-production-build'
@@ -26,6 +27,8 @@ export async function savedContent(key: MinistryContentKey): Promise<Record<stri
     return (await read(`ministry-content/${key}`, 400))?.content ?? {}
 }
 
+export const savedMinistryPhotos = async () => await savedContent('ministry-photos') as MinistryPhotos
+
 /** The sections saved in the page editor, or none. */
 export async function savedPage(slug: string): Promise<Block[]> {
     return (await read(`cms/pages/${slug}`, 404))?.content?.blocks ?? []
@@ -36,3 +39,4 @@ export const savedBibleStudy = (): Promise<BibleStudyPageSettings | null> => rea
 /** The church's verse for today: the one on the homepage, from Admin, Daily Verse. */
 export const savedVerse = (): Promise<TodayVerse | null> => read('daily-verse/today', 404)
 export const savedThemes = async (): Promise<QuarterlyTheme[]> => (await read('bible-study/quarterly-themes', 404)) ?? []
+export const savedYouthPrograms = async (): Promise<YouthProgram[]> => ((await read('youth/programs', 404)) ?? []).filter((p: YouthProgram) => p.is_active)

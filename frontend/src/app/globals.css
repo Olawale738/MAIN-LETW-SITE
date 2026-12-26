@@ -97,28 +97,15 @@
     }
   }
 
+  /* Only a fade. Moving the page would pin the menu, pop-ups and notices to the
+     page instead of the screen, and they would scroll out of sight. */
   @keyframes page-load {
-    0% {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; }
   }
 }
 
 .animate-page-load {
-  animation: page-load 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* That animation leaves a transform on the page, so anything pinned to the
-   screen is pinned to the page instead. In the dashboard that put the phone
-   menu and pop-ups out of sight on a scrolled page. */
-.animate-page-load:has(.admin-shell) {
-  animation: none;
+  animation: page-load 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root {

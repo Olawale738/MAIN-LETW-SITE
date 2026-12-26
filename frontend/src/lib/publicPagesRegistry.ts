@@ -51,7 +51,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
     { slug: 'prayer-request', title: 'Prayer Request',     path: '/prayer-request',    category: 'Engage',     editorKind: 'overlay-only' },
     { slug: 'onboarding',    title: 'Welcome Flow',        path: '/onboarding',        category: 'Engage',     editorKind: 'overlay-only' },
     { slug: 'men',           title: "Men's Ministry",      path: '/men',               category: 'Ministries', editorKind: 'dedicated', editorHref: '/admin/men/edit' },
-    { slug: 'children',      title: "Children's Ministry", path: '/children',          category: 'Ministries', editorKind: 'overlay-only' },
+    { slug: 'children',      title: "Children's Ministry", path: '/children',          category: 'Ministries', editorKind: 'dedicated', editorHref: '/admin/ministries/children', notes: 'Words, classes, pick-up code and safety facts.' },
     { slug: 'discipleship',  title: 'Discipleship',        path: '/discipleship',      category: 'Ministries', editorKind: 'overlay-only' },
     { slug: 'pathway',       title: 'Pathway',             path: '/pathway',           category: 'Ministries', editorKind: 'overlay-only' },
     { slug: 'lent',          title: 'Lent',                path: '/lent',              category: 'Ministries', editorKind: 'overlay-only' },
@@ -82,7 +82,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
     // Only words to change
     { slug: 'services',      title: 'Services',            path: '/services',          category: 'Ministries', editorKind: 'words' },
     { slug: 'counselling',   title: 'Counselling',         path: '/services/counselling', category: 'Ministries', editorKind: 'words' },
-    { slug: 'youth',         title: 'Youth Ministry',      path: '/youth',             category: 'Ministries', editorKind: 'words' },
+    { slug: 'youth',         title: 'Youth Ministry',      path: '/youth',             category: 'Ministries', editorKind: 'words', notes: 'The week and the programs come from Youth Programs. Change the photo in Page Photos.' },
     { slug: 'charity-give',  title: 'Charity: Give or Help', path: '/charity/contribute', category: 'Ministries', editorKind: 'words' },
     { slug: 'primary-school', title: 'Primary School',     path: '/education/primary-school', category: 'Resources', editorKind: 'words' },
     { slug: 'secondary-school', title: 'Secondary School', path: '/education/secondary-school', category: 'Resources', editorKind: 'words' },

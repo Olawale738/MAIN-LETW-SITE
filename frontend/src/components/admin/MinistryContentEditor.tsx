@@ -1,547 +1,185 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/toast'
-import {
-    Loader2, Save, ArrowLeft, Plus, Trash2, ChevronUp, ChevronDown,
-    ExternalLink, Image as ImageIcon, Sparkles, BookOpen, Target,
-    Calendar, Heart, Crown, LayoutTemplate, Layers,
-} from 'lucide-react'
+import { ArrowLeft, ExternalLink, Loader2, Plus, Trash2 } from 'lucide-react'
+import { SPOTS, spotFor, type CustomSection, type CustomSectionKind, type Spot } from '@/components/ministry/MinistryCustomSection'
+import { add, box, inp, lbl, Rows, SaveBar, Text, type Note } from '@/components/admin/WordFields'
 import { ministryContentApi } from '@/lib/api'
+import { ministryWords, type MinistryWords, type Way } from '@/lib/ministryPages'
+import { refreshPage } from '@/lib/refreshPage'
 
-type Pillar = { icon: string; title: string; desc: string }
-type Program = { icon: string; title: string; desc: string; badge: string; cta: string }
-type Carousel = { value: string; label: string }
-
-type CustomSectionPosition = 'after_hero' | 'after_carousel' | 'after_pillars' | 'after_programs' | 'after_scripture' | 'after_join' | 'before_footer'
-type CustomSectionKind = 'text' | 'scripture' | 'cards' | 'cta'
-type CustomSection = {
-    id?: string
-    position: CustomSectionPosition
-    kind: CustomSectionKind
-    bg?: 'white' | 'tint' | 'dark'
-    eyebrow?: string
-    heading?: string
-    subtitle?: string
-    body?: string
-    reference?: string
-    button_text?: string
-    button_link?: string
-    items?: Array<{ icon?: string; title?: string; desc?: string }>
-}
-
-const POSITION_LABELS: Record<CustomSectionPosition, string> = {
-    after_hero: 'After Hero',
-    after_carousel: 'After Identity Carousel',
-    after_pillars: 'After Pillars',
-    after_programs: 'After Programs',
-    after_scripture: 'After Scripture Band',
-    after_join: 'After Join Form',
-    before_footer: 'Before Footer CTA',
-}
-
-const KIND_LABELS: Record<CustomSectionKind, string> = {
-    text: 'Text band (eyebrow + heading + paragraph)',
-    scripture: 'Scripture band (italic quote + reference)',
-    cards: 'Cards grid (2–4 cards with icon, title, description)',
-    cta: 'Call-to-action band (heading + button)',
-}
+const KINDS: Record<CustomSectionKind, string> = { text: 'Words', scripture: 'Bible verse', cards: 'Short points', cta: 'Button' }
 
 interface Props {
     ministryKey: 'women' | 'men'
-    label: string                       // "Women's Ministry" / "Men's Ministry"
-    livePath: string                    // "/women" / "/men"
-    defaults: {
-        hero_eyebrow: string
-        hero_title_line1: string
-        hero_title_highlight: string
-        hero_title_line2: string
-        hero_scripture: string
-        hero_scripture_ref: string
-        hero_description: string
-        hero_primary_cta: string
-        hero_secondary_cta: string
-        carousel_eyebrow: string
-        carousel: Carousel[]
-        pillars_eyebrow: string
-        pillars_heading: string
-        pillars: Pillar[]
-        programs_eyebrow: string
-        programs_heading: string
-        programs_subtitle: string
-        programs: Program[]
-        scripture_band_text: string
-        scripture_band_ref: string
-        join_eyebrow: string
-        join_heading: string
-        join_description: string
-        footer_heading: string
-        footer_subtext: string
-    }
+    label: string
+    livePath: string
+    /** The words the page starts with. */
+    first: MinistryWords
 }
 
-export default function MinistryContentEditor({ ministryKey, label, livePath, defaults }: Props) {
-    const { showToast, ToastComponent } = useToast()
-    const [loading, setLoading] = useState(true)
+/** Every word on /men or /women, and extra sections of the church's own. */
+export default function MinistryContentEditor({ ministryKey, label, livePath, first }: Props) {
+    const [words, setWords] = useState<MinistryWords | null>(null)
+    const [sections, setSections] = useState<CustomSection[]>([])
+    const [problem, setProblem] = useState('')
     const [saving, setSaving] = useState(false)
-
-    const [form, setForm] = useState({ ...defaults })
-    const [pillars, setPillars] = useState<Pillar[]>(defaults.pillars)
-    const [programs, setPrograms] = useState<Program[]>(defaults.programs)
-    const [carousel, setCarousel] = useState<Carousel[]>(defaults.carousel)
-    const [customSections, setCustomSections] = useState<CustomSection[]>([])
+    const [msg, setMsg] = useState<Note | null>(null)
 
     useEffect(() => {
-        (async () => {
-            try {
-                const r = await ministryContentApi.get(ministryKey)
-                const c = r.content || {}
-                setForm(prev => ({
-                    ...prev,
-                    ...Object.fromEntries(Object.keys(prev).map(k => [k, (c as any)[k] ?? (prev as any)[k]])),
-                }))
-                if (Array.isArray(c.custom_sections)) setCustomSections(c.custom_sections)
-                if (Array.isArray(c.pillars) && c.pillars.length > 0) setPillars(c.pillars)
-                if (Array.isArray(c.programs) && c.programs.length > 0) setPrograms(c.programs)
-                if (Array.isArray(c.carousel) && c.carousel.length > 0) setCarousel(c.carousel)
-            } catch (e: any) {
-                showToast('Failed to load (will save fresh)', 'info')
-            } finally {
-                setLoading(false)
-            }
-        })()
-    }, [ministryKey])
+        ministryContentApi.get(ministryKey).then(r => {
+            const saved = r.content || {}
+            setWords(ministryWords(first, saved))
+            if (Array.isArray(saved.custom_sections)) setSections(saved.custom_sections)
+        }).catch(() => setProblem('The page could not be loaded. Check your internet, then open this page again.'))
+    }, [ministryKey, first])
 
-    const set = (k: keyof typeof form, v: string) => setForm(prev => ({ ...prev, [k]: v }))
+    const set = <K extends keyof MinistryWords>(key: K, value: MinistryWords[K]) => {
+        setMsg(null)
+        setWords(prev => prev && { ...prev, [key]: value })
+    }
 
     const save = async () => {
+        if (!words) return
+        setSaving(true)
         try {
-            setSaving(true)
-            const content = {
-                ...form,
-                pillars: pillars.filter(p => p.title?.trim()),
-                programs: programs.filter(p => p.title?.trim()),
-                carousel: carousel.filter(c => c.value?.trim() || c.label?.trim()),
-                custom_sections: customSections,
-            }
-            await ministryContentApi.update(ministryKey, content)
-            showToast(`Saved ${label} content`, 'success')
-        } catch (e: any) {
-            showToast(e?.message || 'Save failed', 'error')
+            const titled = <T extends { title: string }>(rows: T[]) => rows.filter(r => r.title.trim())
+            await ministryContentApi.update(ministryKey, { ...words, programs: titled(words.programs), pillars: titled(words.pillars), custom_sections: sections })
+            await refreshPage(livePath).catch(() => { /* it refreshes by itself within five minutes */ })
+            setMsg({ ok: true, text: `Saved. Open the ${label} page to see the change.` })
+        } catch (e) {
+            setMsg({ ok: false, text: `Not saved. ${(e as Error).message}` })
         } finally {
             setSaving(false)
         }
     }
 
-    if (loading) return <div className="flex items-center justify-center min-h-[400px]"><Loader2 className="w-8 h-8 animate-spin text-[#140152]" /></div>
+    if (problem) return <p role="alert" className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">{problem}</p>
+    if (!words) return <Loader2 className="mx-auto mt-20 h-10 w-10 animate-spin text-[#140152]" />
 
-    const move = <T,>(arr: T[], set: (a: T[]) => void, i: number, dir: -1 | 1) => {
-        const j = i + dir
-        if (j < 0 || j >= arr.length) return
-        const next = [...arr]
-        ;[next[i], next[j]] = [next[j], next[i]]
-        set(next)
-    }
+    const text = (key: Exclude<keyof MinistryWords, 'programs' | 'pillars'>, name: string, rows?: number) =>
+        <Text label={name} value={words[key]} rows={rows} onChange={v => set(key, v)} />
 
     return (
-        <div className="space-y-6 max-w-5xl">
-            {ToastComponent()}
+        <div className="mx-auto max-w-4xl pb-32">
+            <Link href={`/admin/${ministryKey}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#140152] hover:underline"><ArrowLeft className="h-4 w-4" /> {label}</Link>
+            <h1 className="mt-2 text-3xl font-black text-[#140152]">{label} page</h1>
+            <p className="mt-1 text-gray-600">
+                Change the words on <Link href={livePath} target="_blank" className="inline-flex items-center gap-1 font-bold text-[#140152] hover:underline">letw.org{livePath} <ExternalLink className="h-3.5 w-3.5" /></Link>. An empty box shows the first words again. To change the photo, open <Link href="/admin/ministries/photos" className="font-bold text-[#140152] hover:underline">Page Photos</Link>.
+            </p>
 
-            {/* Header */}
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-                <div>
-                    <Link href={`/admin/${ministryKey}`} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#140152] mb-2">
-                        <ArrowLeft className="w-3.5 h-3.5" /> Back to {label}
-                    </Link>
-                    <h1 className="text-3xl font-black text-[#140152]">Edit {label} Page</h1>
-                    <p className="text-gray-600 mt-1">Every word on <code className="bg-gray-100 px-1 rounded text-xs">{livePath}</code> — editable here.</p>
+            <section className={box}>
+                <h2 className="font-black text-[#140152]">Top of the page</h2>
+                <div className="mt-3 grid gap-3">
+                    {text('hero_title', 'Heading')}
+                    {text('hero_description', 'Sentence under it', 3)}
+                    {text('hero_primary_cta', 'Button')}
                 </div>
-                <div className="flex gap-2">
-                    <a href={livePath} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-white border border-gray-300 hover:bg-gray-50 text-[#140152] font-bold px-4 py-2.5 rounded-lg text-sm">
-                        <ExternalLink className="w-3.5 h-3.5" /> View live
-                    </a>
-                    <Button onClick={save} disabled={saving} className="bg-[#140152] text-white hover:bg-[#1d0175]">
-                        {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                        Save Changes
-                    </Button>
+            </section>
+
+            <section className={box}>
+                <h2 className="font-black text-[#140152]">{ministryKey === 'men' ? 'The wall' : 'The table'}</h2>
+                <div className="mt-3 grid gap-3">
+                    {text('programs_heading', 'Heading')}
+                    {text('programs_subtitle', 'Sentence under it', 2)}
                 </div>
-            </div>
-
-            {/* HERO */}
-            <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles className="w-5 h-5 text-[#f5bb00]" /> Hero Section</CardTitle></CardHeader>
-                <CardContent className="space-y-3">
-                    <div className="grid md:grid-cols-2 gap-3">
-                        <Field label="Eyebrow" value={form.hero_eyebrow} onChange={v => set('hero_eyebrow', v)} />
-                        <Field label="Headline Line 1" value={form.hero_title_line1} onChange={v => set('hero_title_line1', v)} />
-                    </div>
-                    <div className="grid md:grid-cols-2 gap-3">
-                        <Field label="Highlighted Word (gold)" value={form.hero_title_highlight} onChange={v => set('hero_title_highlight', v)} />
-                        <Field label="Headline Line 2" value={form.hero_title_line2} onChange={v => set('hero_title_line2', v)} />
-                    </div>
-                    <TextField label="Scripture (italic)" value={form.hero_scripture} onChange={v => set('hero_scripture', v)} />
-                    <Field label="Scripture reference" value={form.hero_scripture_ref} onChange={v => set('hero_scripture_ref', v)} />
-                    <TextField label="Description paragraph" value={form.hero_description} onChange={v => set('hero_description', v)} rows={3} />
-                    <div className="grid md:grid-cols-2 gap-3">
-                        <Field label="Primary CTA text" value={form.hero_primary_cta} onChange={v => set('hero_primary_cta', v)} />
-                        <Field label="Secondary CTA text" value={form.hero_secondary_cta} onChange={v => set('hero_secondary_cta', v)} />
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* CAROUSEL */}
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                    <CardTitle className="flex items-center gap-2"><Heart className="w-5 h-5 text-[#f5bb00]" /> Identity Carousel</CardTitle>
-                    <button type="button" onClick={() => setCarousel([...carousel, { value: '', label: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
-                        <Plus className="w-4 h-4" /> Add slide
-                    </button>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    <Field label="Carousel eyebrow" value={form.carousel_eyebrow} onChange={v => set('carousel_eyebrow', v)} />
-                    {carousel.map((s, i) => (
-                        <div key={i} className="grid grid-cols-12 gap-2 items-end bg-gray-50 rounded-lg p-3">
-                            <div className="col-span-5"><label className="text-[10px] font-bold uppercase text-gray-500 mb-1 block">Big value</label>
-                                <Input value={s.value} onChange={e => setCarousel(arr => arr.map((x, k) => k === i ? { ...x, value: e.target.value } : x))} placeholder="Daughters" className="text-gray-900" /></div>
-                            <div className="col-span-5"><label className="text-[10px] font-bold uppercase text-gray-500 mb-1 block">Label</label>
-                                <Input value={s.label} onChange={e => setCarousel(arr => arr.map((x, k) => k === i ? { ...x, label: e.target.value } : x))} placeholder="of the King" className="text-gray-900" /></div>
-                            <div className="col-span-2 flex justify-end gap-1">
-                                <button type="button" onClick={() => move(carousel, setCarousel, i, -1)} disabled={i === 0} className="p-1 hover:bg-gray-200 rounded disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
-                                <button type="button" onClick={() => move(carousel, setCarousel, i, 1)} disabled={i === carousel.length - 1} className="p-1 hover:bg-gray-200 rounded disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
-                                <button type="button" onClick={() => setCarousel(arr => arr.filter((_, k) => k !== i))} className="p-1 text-red-500 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
+                <Rows<Way> list={words.programs} name="Program" blank={{ title: '', badge: '', desc: '' }} onChange={v => set('programs', v)}>
+                    {(p, edit) => (
+                        <>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <Text label="Name" value={p.title} onChange={title => edit({ title })} />
+                                <Text label="When, or who it is for" value={p.badge} onChange={badge => edit({ badge })} />
                             </div>
-                        </div>
-                    ))}
-                </CardContent>
-            </Card>
-
-            {/* PILLARS */}
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                    <CardTitle className="flex items-center gap-2"><Crown className="w-5 h-5 text-[#f5bb00]" /> Pillars Section</CardTitle>
-                    <button type="button" onClick={() => setPillars([...pillars, { icon: 'Heart', title: '', desc: '' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
-                        <Plus className="w-4 h-4" /> Add pillar
-                    </button>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    <div className="grid md:grid-cols-2 gap-3">
-                        <Field label="Section eyebrow" value={form.pillars_eyebrow} onChange={v => set('pillars_eyebrow', v)} />
-                        <Field label="Section heading" value={form.pillars_heading} onChange={v => set('pillars_heading', v)} />
-                    </div>
-                    {pillars.map((p, i) => (
-                        <div key={i} className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-2">
-                            <div className="flex items-center justify-between">
-                                <p className="text-xs font-bold uppercase tracking-wider text-gray-500">Pillar {i + 1}</p>
-                                <div className="flex gap-1">
-                                    <button type="button" onClick={() => move(pillars, setPillars, i, -1)} disabled={i === 0} className="p-1 hover:bg-gray-200 rounded disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
-                                    <button type="button" onClick={() => move(pillars, setPillars, i, 1)} disabled={i === pillars.length - 1} className="p-1 hover:bg-gray-200 rounded disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
-                                    <button type="button" onClick={() => setPillars(arr => arr.filter((_, k) => k !== i))} className="p-1 text-red-500 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
-                                </div>
-                            </div>
-                            <div className="grid md:grid-cols-2 gap-2">
-                                <Input value={p.icon} onChange={e => setPillars(arr => arr.map((x, k) => k === i ? { ...x, icon: e.target.value } : x))} placeholder="Lucide icon (Heart, Sword, BookOpen...)" className="text-gray-900 font-mono text-sm" />
-                                <Input value={p.title} onChange={e => setPillars(arr => arr.map((x, k) => k === i ? { ...x, title: e.target.value } : x))} placeholder="Pillar title" className="text-gray-900 text-sm" />
-                            </div>
-                            <Textarea value={p.desc} onChange={e => setPillars(arr => arr.map((x, k) => k === i ? { ...x, desc: e.target.value } : x))} rows={2} placeholder="Description" className="text-gray-900 text-sm" />
-                        </div>
-                    ))}
-                </CardContent>
-            </Card>
-
-            {/* PROGRAMS */}
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
-                    <CardTitle className="flex items-center gap-2"><Target className="w-5 h-5 text-[#f5bb00]" /> Programs Section</CardTitle>
-                    <button type="button" onClick={() => setPrograms([...programs, { icon: 'Heart', title: '', desc: '', badge: '', cta: 'Learn More' }])} className="text-sm font-bold text-[#140152] hover:text-gold-ink inline-flex items-center gap-1">
-                        <Plus className="w-4 h-4" /> Add program
-                    </button>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    <div className="grid md:grid-cols-2 gap-3">
-                        <Field label="Section eyebrow" value={form.programs_eyebrow} onChange={v => set('programs_eyebrow', v)} />
-                        <Field label="Section heading" value={form.programs_heading} onChange={v => set('programs_heading', v)} />
-                    </div>
-                    <TextField label="Subtitle paragraph" value={form.programs_subtitle} onChange={v => set('programs_subtitle', v)} rows={2} />
-                    {programs.map((p, i) => (
-                        <div key={i} className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-2">
-                            <div className="flex items-center justify-between">
-                                <p className="text-xs font-bold uppercase tracking-wider text-gray-500">Program {i + 1}</p>
-                                <div className="flex gap-1">
-                                    <button type="button" onClick={() => move(programs, setPrograms, i, -1)} disabled={i === 0} className="p-1 hover:bg-gray-200 rounded disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
-                                    <button type="button" onClick={() => move(programs, setPrograms, i, 1)} disabled={i === programs.length - 1} className="p-1 hover:bg-gray-200 rounded disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
-                                    <button type="button" onClick={() => setPrograms(arr => arr.filter((_, k) => k !== i))} className="p-1 text-red-500 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
-                                </div>
-                            </div>
-                            <div className="grid md:grid-cols-3 gap-2">
-                                <Input value={p.icon} onChange={e => setPrograms(arr => arr.map((x, k) => k === i ? { ...x, icon: e.target.value } : x))} placeholder="Lucide icon" className="text-gray-900 font-mono text-sm" />
-                                <Input value={p.title} onChange={e => setPrograms(arr => arr.map((x, k) => k === i ? { ...x, title: e.target.value } : x))} placeholder="Title" className="text-gray-900 text-sm md:col-span-2" />
-                            </div>
-                            <Textarea value={p.desc} onChange={e => setPrograms(arr => arr.map((x, k) => k === i ? { ...x, desc: e.target.value } : x))} rows={2} placeholder="Description" className="text-gray-900 text-sm" />
-                            <div className="grid md:grid-cols-2 gap-2">
-                                <Input value={p.badge} onChange={e => setPrograms(arr => arr.map((x, k) => k === i ? { ...x, badge: e.target.value } : x))} placeholder="Badge (top right of image)" className="text-gray-900 text-sm" />
-                                <Input value={p.cta} onChange={e => setPrograms(arr => arr.map((x, k) => k === i ? { ...x, cta: e.target.value } : x))} placeholder="CTA button text" className="text-gray-900 text-sm" />
-                            </div>
-                        </div>
-                    ))}
-                </CardContent>
-            </Card>
-
-            {/* SCRIPTURE BAND */}
-            <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#f5bb00]" /> Scripture Band</CardTitle></CardHeader>
-                <CardContent className="space-y-3">
-                    <TextField label="Scripture text" value={form.scripture_band_text} onChange={v => set('scripture_band_text', v)} rows={3} />
-                    <Field label="Reference" value={form.scripture_band_ref} onChange={v => set('scripture_band_ref', v)} />
-                </CardContent>
-            </Card>
-
-            {/* JOIN */}
-            <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2"><Calendar className="w-5 h-5 text-[#f5bb00]" /> Join Section</CardTitle></CardHeader>
-                <CardContent className="space-y-3">
-                    <div className="grid md:grid-cols-2 gap-3">
-                        <Field label="Eyebrow" value={form.join_eyebrow} onChange={v => set('join_eyebrow', v)} />
-                        <Field label="Heading" value={form.join_heading} onChange={v => set('join_heading', v)} />
-                    </div>
-                    <TextField label="Description" value={form.join_description} onChange={v => set('join_description', v)} rows={2} />
-                </CardContent>
-            </Card>
-
-            {/* CUSTOM SECTIONS — add your own NEW sections anywhere on the page */}
-            <Card className="border-l-4 border-l-[#f5bb00]">
-                <CardHeader className="flex flex-row items-center justify-between">
-                    <CardTitle className="flex items-center gap-2">
-                        <LayoutTemplate className="w-5 h-5 text-[#f5bb00]" /> Custom Sections ({customSections.length})
-                    </CardTitle>
-                    <div className="flex gap-1.5 flex-wrap">
-                        {(['text', 'scripture', 'cards', 'cta'] as CustomSectionKind[]).map(k => (
-                            <button
-                                key={k}
-                                type="button"
-                                onClick={() => setCustomSections(prev => [...prev, {
-                                    id: `cs-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-                                    position: 'after_pillars',
-                                    kind: k,
-                                    bg: k === 'scripture' || k === 'cta' ? 'dark' : 'white',
-                                    eyebrow: '', heading: '', subtitle: '', body: '',
-                                    reference: '', button_text: '', button_link: '',
-                                    items: k === 'cards' ? [{ icon: 'Sparkles', title: '', desc: '' }] : undefined,
-                                }])}
-                                className="text-xs font-bold inline-flex items-center gap-1 bg-[#140152] hover:bg-[#1d0175] text-white px-2.5 py-1.5 rounded-md"
-                            >
-                                <Plus className="w-3 h-3" /> {k}
-                            </button>
-                        ))}
-                    </div>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-xs text-gray-500 mb-4">
-                        Add brand-new sections anywhere on the page. Pick a position (which existing
-                        section it sits after) and a style. Sections render with the page's brand
-                        colors automatically.
-                    </p>
-
-                    {customSections.length === 0 && (
-                        <div className="rounded-xl border-2 border-dashed border-gray-200 p-8 text-center">
-                            <Layers className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-                            <p className="font-bold text-gray-500">No custom sections yet</p>
-                            <p className="text-xs text-gray-400 mt-1">Click a button above to add your first.</p>
-                        </div>
+                            <Text label="What it is" rows={2} value={p.desc} onChange={desc => edit({ desc })} />
+                        </>
                     )}
+                </Rows>
+            </section>
 
-                    <div className="space-y-3">
-                        {customSections.map((s, i) => (
-                            <CustomSectionCard
-                                key={s.id || i}
-                                section={s}
-                                onChange={updated => setCustomSections(arr => arr.map((x, k) => k === i ? updated : x))}
-                                onMove={(dir) => {
-                                    const j = i + dir
-                                    if (j < 0 || j >= customSections.length) return
-                                    const next = [...customSections]
-                                    ;[next[i], next[j]] = [next[j], next[i]]
-                                    setCustomSections(next)
-                                }}
-                                onDelete={() => setCustomSections(arr => arr.filter((_, k) => k !== i))}
-                                isFirst={i === 0}
-                                isLast={i === customSections.length - 1}
-                            />
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* FOOTER CTA */}
-            <Card>
-                <CardHeader><CardTitle className="flex items-center gap-2"><ImageIcon className="w-5 h-5 text-[#f5bb00]" /> Footer Call</CardTitle></CardHeader>
-                <CardContent className="space-y-3">
-                    <Field label="Footer heading" value={form.footer_heading} onChange={v => set('footer_heading', v)} />
-                    <TextField label="Footer subtext" value={form.footer_subtext} onChange={v => set('footer_subtext', v)} rows={2} />
-                </CardContent>
-            </Card>
-
-            {/* Sticky save */}
-            <div className="sticky bottom-4 flex justify-end">
-                <Button onClick={save} disabled={saving} className="bg-[#140152] text-white hover:bg-[#1d0175] shadow-lg">
-                    {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                    Save Changes
-                </Button>
-            </div>
-        </div>
-    )
-}
-
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-    return (
-        <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">{label}</label>
-            <Input value={value} onChange={e => onChange(e.target.value)} className="text-gray-900" />
-        </div>
-    )
-}
-function TextField({ label, value, onChange, rows = 3 }: { label: string; value: string; onChange: (v: string) => void; rows?: number }) {
-    return (
-        <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">{label}</label>
-            <Textarea value={value} onChange={e => onChange(e.target.value)} rows={rows} className="text-gray-900" />
-        </div>
-    )
-}
-
-function CustomSectionCard({
-    section, onChange, onMove, onDelete, isFirst, isLast,
-}: {
-    section: CustomSection
-    onChange: (s: CustomSection) => void
-    onMove: (dir: -1 | 1) => void
-    onDelete: () => void
-    isFirst: boolean
-    isLast: boolean
-}) {
-    const items = section.items || []
-
-    return (
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
-            {/* Header strip */}
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-2 flex-wrap text-xs">
-                    <span className="font-black uppercase tracking-wider bg-[#140152] text-white px-2 py-1 rounded">{section.kind}</span>
-                    <span className="font-bold text-gray-600">→ {POSITION_LABELS[section.position]}</span>
+            <section className={box}>
+                <h2 className="font-black text-[#140152]">The form</h2>
+                <div className="mt-3 grid gap-3">
+                    {text('join_heading', 'Heading')}
+                    {text('join_description', 'Sentence under it', 2)}
                 </div>
-                <div className="flex gap-1">
-                    <button type="button" onClick={() => onMove(-1)} disabled={isFirst} className="p-1 hover:bg-gray-200 rounded disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
-                    <button type="button" onClick={() => onMove(1)} disabled={isLast} className="p-1 hover:bg-gray-200 rounded disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
-                    <button type="button" onClick={onDelete} className="p-1 text-red-500 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
+            </section>
+
+            <section className={box}>
+                <h2 className="font-black text-[#140152]">The navy card</h2>
+                <div className="mt-3 grid gap-3">{text('pillars_heading', 'Heading')}</div>
+                <Rows list={words.pillars} name="Point" blank={{ title: '', desc: '' }} onChange={v => set('pillars', v)}>
+                    {(p, edit) => (
+                        <>
+                            <Text label="Name" value={p.title} onChange={title => edit({ title })} />
+                            <Text label="What it means" rows={2} value={p.desc} onChange={desc => edit({ desc })} />
+                        </>
+                    )}
+                </Rows>
+            </section>
+
+            <section className={box}>
+                <h2 className="font-black text-[#140152]">Bible verse</h2>
+                <p className="mt-1 text-gray-600">{ministryKey === 'men' ? 'It is at the bottom of the navy card.' : 'It is on the table, between the seats.'}</p>
+                <div className="mt-3 grid gap-3">
+                    {text('verse_text', 'Verse', 2)}
+                    {text('verse_ref', 'Where it is from')}
                 </div>
-            </div>
+            </section>
 
-            {/* Position + Background row */}
-            <div className="grid md:grid-cols-2 gap-2">
-                <div>
-                    <label className="block text-[10px] font-bold uppercase text-gray-500 mb-1">Position on page</label>
-                    <select
-                        value={section.position}
-                        onChange={e => onChange({ ...section, position: e.target.value as CustomSectionPosition })}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 bg-white"
-                    >
-                        {(Object.entries(POSITION_LABELS) as [CustomSectionPosition, string][]).map(([k, label]) => (
-                            <option key={k} value={k}>{label}</option>
-                        ))}
-                    </select>
-                </div>
-                <div>
-                    <label className="block text-[10px] font-bold uppercase text-gray-500 mb-1">Background</label>
-                    <select
-                        value={section.bg || 'white'}
-                        onChange={e => onChange({ ...section, bg: e.target.value as 'white' | 'tint' | 'dark' })}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 bg-white"
-                    >
-                        <option value="white">White</option>
-                        <option value="tint">Tint (soft brand color wash)</option>
-                        <option value="dark">Dark (brand gradient)</option>
-                    </select>
-                </div>
-            </div>
-
-            {/* Type-specific fields */}
-            {section.kind === 'text' && (
-                <>
-                    <div className="grid md:grid-cols-2 gap-2">
-                        <Input value={section.eyebrow || ''} onChange={e => onChange({ ...section, eyebrow: e.target.value })} placeholder="Eyebrow (optional, gold uppercase)" className="text-gray-900 text-sm" />
-                        <Input value={section.heading || ''} onChange={e => onChange({ ...section, heading: e.target.value })} placeholder="Heading" className="text-gray-900 text-sm" />
-                    </div>
-                    <Input value={section.subtitle || ''} onChange={e => onChange({ ...section, subtitle: e.target.value })} placeholder="Italic subtitle (optional)" className="text-gray-900 text-sm" />
-                    <Textarea value={section.body || ''} onChange={e => onChange({ ...section, body: e.target.value })} rows={3} placeholder="Body paragraph" className="text-gray-900 text-sm" />
-                </>
-            )}
-
-            {section.kind === 'scripture' && (
-                <>
-                    <Input value={section.eyebrow || ''} onChange={e => onChange({ ...section, eyebrow: e.target.value })} placeholder="Eyebrow (optional)" className="text-gray-900 text-sm" />
-                    <Textarea value={section.body || ''} onChange={e => onChange({ ...section, body: e.target.value })} rows={3} placeholder="Scripture text (no quotes — auto-added)" className="text-gray-900 text-sm" />
-                    <Input value={section.reference || ''} onChange={e => onChange({ ...section, reference: e.target.value })} placeholder="Reference (e.g. — Romans 8:28)" className="text-gray-900 text-sm" />
-                </>
-            )}
-
-            {section.kind === 'cta' && (
-                <>
-                    <div className="grid md:grid-cols-2 gap-2">
-                        <Input value={section.eyebrow || ''} onChange={e => onChange({ ...section, eyebrow: e.target.value })} placeholder="Eyebrow (optional)" className="text-gray-900 text-sm" />
-                        <Input value={section.heading || ''} onChange={e => onChange({ ...section, heading: e.target.value })} placeholder="Heading" className="text-gray-900 text-sm" />
-                    </div>
-                    <Textarea value={section.body || ''} onChange={e => onChange({ ...section, body: e.target.value })} rows={2} placeholder="Body" className="text-gray-900 text-sm" />
-                    <div className="grid md:grid-cols-2 gap-2">
-                        <Input value={section.button_text || ''} onChange={e => onChange({ ...section, button_text: e.target.value })} placeholder="Button text" className="text-gray-900 text-sm" />
-                        <Input value={section.button_link || ''} onChange={e => onChange({ ...section, button_link: e.target.value })} placeholder="Button link (e.g. /events)" className="text-gray-900 text-sm" />
-                    </div>
-                </>
-            )}
-
-            {section.kind === 'cards' && (
-                <>
-                    <div className="grid md:grid-cols-2 gap-2">
-                        <Input value={section.eyebrow || ''} onChange={e => onChange({ ...section, eyebrow: e.target.value })} placeholder="Eyebrow (optional)" className="text-gray-900 text-sm" />
-                        <Input value={section.heading || ''} onChange={e => onChange({ ...section, heading: e.target.value })} placeholder="Heading" className="text-gray-900 text-sm" />
-                    </div>
-                    <Input value={section.subtitle || ''} onChange={e => onChange({ ...section, subtitle: e.target.value })} placeholder="Subtitle (optional)" className="text-gray-900 text-sm" />
-                    <div className="border-t border-gray-200 pt-3">
-                        <div className="flex items-center justify-between mb-2">
-                            <p className="text-xs font-bold uppercase text-gray-500">Cards ({items.length})</p>
-                            <button
-                                type="button"
-                                onClick={() => onChange({ ...section, items: [...items, { icon: 'Sparkles', title: '', desc: '' }] })}
-                                className="text-xs font-bold inline-flex items-center gap-1 text-[#140152] hover:text-[#1d0175]"
-                            >
-                                <Plus className="w-3 h-3" /> Add card
-                            </button>
-                        </div>
-                        <div className="space-y-2">
-                            {items.map((it, j) => (
-                                <div key={j} className="rounded-lg bg-white border border-gray-200 p-3 space-y-2">
-                                    <div className="flex items-center justify-between">
-                                        <p className="text-[10px] font-bold uppercase text-gray-500">Card {j + 1}</p>
-                                        <button
-                                            type="button"
-                                            onClick={() => onChange({ ...section, items: items.filter((_, k) => k !== j) })}
-                                            className="p-1 text-red-500 hover:bg-red-50 rounded"
-                                        ><Trash2 className="w-3.5 h-3.5" /></button>
-                                    </div>
-                                    <div className="grid md:grid-cols-2 gap-2">
-                                        <Input value={it.icon || ''} onChange={e => onChange({ ...section, items: items.map((x, k) => k === j ? { ...x, icon: e.target.value } : x) })} placeholder="Icon (Heart, Sword, etc.)" className="text-gray-900 text-sm font-mono" />
-                                        <Input value={it.title || ''} onChange={e => onChange({ ...section, items: items.map((x, k) => k === j ? { ...x, title: e.target.value } : x) })} placeholder="Title" className="text-gray-900 text-sm" />
-                                    </div>
-                                    <Textarea value={it.desc || ''} onChange={e => onChange({ ...section, items: items.map((x, k) => k === j ? { ...x, desc: e.target.value } : x) })} rows={2} placeholder="Description" className="text-gray-900 text-sm" />
+            <section className={box}>
+                <h2 className="font-black text-[#140152]">Your own sections</h2>
+                <p className="mt-1 text-gray-600">Add something new to the page: an announcement, a verse, a few points or a button.</p>
+                {sections.map((s, i) => {
+                    const edit = (change: Partial<CustomSection>) => { setMsg(null); setSections(prev => prev.map((x, k) => k === i ? { ...x, ...change } : x)) }
+                    return (
+                        <div key={s.id || i} className="mt-4 grid gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <div className="flex items-center justify-between">
+                                <p className="text-sm font-bold text-gray-600">{KINDS[s.kind]}</p>
+                                <button type="button" aria-label={`Remove section ${i + 1}`} onClick={() => setSections(prev => prev.filter((_, k) => k !== i))} className="grid h-10 w-10 place-content-center rounded-lg text-red-700 hover:bg-gray-200"><Trash2 className="h-5 w-5" /></button>
+                            </div>
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <label className={lbl}>Where it goes
+                                    <select value={spotFor(s.position)} onChange={e => edit({ position: e.target.value as Spot })} className={inp}>
+                                        {Object.entries(SPOTS).map(([k, name]) => <option key={k} value={k}>{name}</option>)}
+                                    </select>
+                                </label>
+                                <label className={lbl}>Color
+                                    <select value={s.bg || 'white'} onChange={e => edit({ bg: e.target.value as CustomSection['bg'] })} className={inp}>
+                                        <option value="white">White</option><option value="tint">Pale</option><option value="dark">Navy</option>
+                                    </select>
+                                </label>
+                            </div>
+                            {s.kind !== 'scripture' && <Text label="Heading" value={s.heading || ''} onChange={heading => edit({ heading })} />}
+                            {s.kind !== 'cards' && <Text label={s.kind === 'scripture' ? 'Verse' : 'Words'} rows={3} value={s.body || ''} onChange={body => edit({ body })} />}
+                            {s.kind === 'scripture' && <Text label="Where it is from" value={s.reference || ''} onChange={reference => edit({ reference })} />}
+                            {s.kind === 'cta' && (
+                                <div className="grid gap-3 sm:grid-cols-2">
+                                    <Text label="Button" value={s.button_text || ''} onChange={button_text => edit({ button_text })} />
+                                    <Text label="Where it goes, like /events" value={s.button_link || ''} onChange={button_link => edit({ button_link })} />
                                 </div>
-                            ))}
+                            )}
+                            {s.kind === 'cards' && (
+                                <Rows<{ title?: string; desc?: string }> list={s.items ?? []} name="Point" blank={{ title: '', desc: '' }} onChange={items => edit({ items })}>
+                                    {(c, change) => (
+                                        <>
+                                            <Text label="Name" value={c.title || ''} onChange={title => change({ title })} />
+                                            <Text label="Words" rows={2} value={c.desc || ''} onChange={desc => change({ desc })} />
+                                        </>
+                                    )}
+                                </Rows>
+                            )}
                         </div>
-                    </div>
-                </>
-            )}
+                    )
+                })}
+                <div className="flex flex-wrap gap-x-3">
+                    {(Object.keys(KINDS) as CustomSectionKind[]).map(kind => (
+                        <button key={kind} type="button" className={add} onClick={() => setSections(prev => [...prev, { id: crypto.randomUUID(), position: 'after_hero', kind, bg: kind === 'scripture' ? 'dark' : 'tint' }])}><Plus className="h-4 w-4" /> {KINDS[kind]}</button>
+                    ))}
+                </div>
+            </section>
+
+            <SaveBar msg={msg} saving={saving} onSave={save} />
         </div>
     )
 }

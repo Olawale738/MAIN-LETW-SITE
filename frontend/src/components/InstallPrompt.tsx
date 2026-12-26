@@ -1,106 +1,68 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { Smartphone, X, Download } from 'lucide-react'
 
-interface BeforeInstallPromptEvent extends Event {
+import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
+import { cookiesSeen } from '@/components/CookieConsent'
+import { notice, noticeButton, noticeClose } from '@/components/layout/noticeStyle'
+
+interface InstallEvent extends Event {
     prompt: () => Promise<void>
     userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-const DISMISSED_KEY = 'letw-install-dismissed-v1'
+const CLOSED = 'letw-install-dismissed-v1'
+const QUIET_DAYS = 30
+const WAIT = 15_000
 
-/**
- * Native install prompt banner.
- *
- * Listens for the `beforeinstallprompt` event (Chrome/Edge/Samsung Internet)
- * and surfaces a subtle bottom banner offering install. On iOS Safari (where
- * beforeinstallprompt is not supported) we show an "Add to Home Screen"
- * hint instead.
- *
- * Dismissed banners are remembered for 7 days.
- */
+const closedLately = () => {
+    try { return Date.now() - Number(localStorage.getItem(CLOSED)) < QUIET_DAYS * 24 * 3600 * 1000 } catch { return true }
+}
+
+/** Offers to put the site on the phone like an app. Never on a first visit, and
+ *  not again for a month once it is closed. Safari on iPhones cannot offer it
+ *  itself, so there it says how. */
 export default function InstallPrompt() {
-    const [evt, setEvt] = useState<BeforeInstallPromptEvent | null>(null)
-    const [iosHint, setIosHint] = useState(false)
-    const [open, setOpen] = useState(false)
+    const [offer, setOffer] = useState<InstallEvent | 'iphone' | null>(null)
 
     useEffect(() => {
-        try {
-            const raw = localStorage.getItem(DISMISSED_KEY)
-            if (raw) {
-                const t = parseInt(raw, 10)
-                if (!isNaN(t) && Date.now() - t < 7 * 24 * 3600 * 1000) return
-            }
-        } catch { /* noop */ }
-
-        // Already installed?
-        if (typeof window !== 'undefined' &&
-            window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
-            return
-        }
-
-        const onBeforeInstall = (e: Event) => {
+        const first = !cookiesSeen()
+        const iphone = navigator as Navigator & { standalone?: boolean }
+        const installed = window.matchMedia('(display-mode: standalone)').matches || iphone.standalone
+        let wait: ReturnType<typeof setTimeout>
+        const later = (o: InstallEvent | 'iphone') => { wait = setTimeout(() => setOffer(o), WAIT) }
+        const onOffer = (e: Event) => {
             e.preventDefault()
-            setEvt(e as BeforeInstallPromptEvent)
-            // Slight delay so it doesn't pop the instant a user arrives
-            setTimeout(() => setOpen(true), 3000)
+            if (!first && !installed && !closedLately()) later(e as InstallEvent)
         }
-        window.addEventListener('beforeinstallprompt', onBeforeInstall)
-
-        // iOS heuristic
-        const ua = navigator.userAgent
-        const isIos = /iPad|iPhone|iPod/.test(ua) && !/CriOS|FxiOS/.test(ua)
-        const isStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone === true
-        if (isIos && !isStandalone) {
-            setIosHint(true)
-            setTimeout(() => setOpen(true), 6000)
+        window.addEventListener('beforeinstallprompt', onOffer)
+        const safari = /iPad|iPhone|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent)
+        if (safari && !first && !installed && !closedLately()) later('iphone')
+        return () => {
+            clearTimeout(wait)
+            window.removeEventListener('beforeinstallprompt', onOffer)
         }
-
-        return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall)
     }, [])
 
-    const install = async () => {
-        if (!evt) return
-        try {
-            await evt.prompt()
-            await evt.userChoice
-        } catch { /* noop */ }
-        setOpen(false)
-    }
-    const dismiss = () => {
-        setOpen(false)
-        try { localStorage.setItem(DISMISSED_KEY, String(Date.now())) } catch { /* noop */ }
-    }
+    if (!offer) return null
 
-    if (!open || (!evt && !iosHint)) return null
+    const close = () => {
+        setOffer(null)
+        try { localStorage.setItem(CLOSED, String(Date.now())) } catch { /* noop */ }
+    }
+    const install = async () => {
+        if (offer === 'iphone') return
+        try { await offer.prompt(); await offer.userChoice } catch { /* they can use the browser's own menu */ }
+        close()
+    }
 
     return (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md animate-[slideUp_500ms_ease-out]">
-            <div className="bg-gradient-to-br from-[#140152] to-[#1d0175] text-white rounded-2xl shadow-2xl shadow-[#140152]/40 p-4 flex items-center gap-3 border border-white/15">
-                <div className="w-11 h-11 rounded-xl bg-[#f5bb00] text-[#140152] flex items-center justify-center flex-shrink-0">
-                    <Smartphone className="w-5 h-5" />
-                </div>
-                <div className="flex-1 min-w-0">
-                    <p className="font-black text-sm">{iosHint ? 'Add LETW to your home screen' : 'Install LETW'}</p>
-                    <p className="text-[11px] text-white/70 leading-snug">
-                        {iosHint ? "Tap the Share icon then 'Add to Home Screen' for one-tap access." : 'Faster, fullscreen, gets push notifications.'}
-                    </p>
-                </div>
-                {!iosHint && (
-                    <button onClick={install} className="bg-[#f5bb00] hover:bg-amber-400 text-[#140152] font-black px-4 py-2 rounded-lg text-xs inline-flex items-center gap-1.5">
-                        <Download className="w-3.5 h-3.5" /> Install
-                    </button>
-                )}
-                <button onClick={dismiss} aria-label="Dismiss" className="p-1.5 text-white/60 hover:text-white hover:bg-white/10 rounded">
-                    <X className="w-4 h-4" />
-                </button>
-            </div>
-            <style jsx>{`
-                @keyframes slideUp {
-                    from { opacity: 0; transform: translate(-50%, 20px); }
-                    to   { opacity: 1; transform: translate(-50%, 0); }
-                }
-            `}</style>
-        </div>
+        <section aria-label="Put LETW on your phone" className={`${notice} flex items-center gap-3`}>
+            <p className="flex-1 text-[0.9375rem] leading-snug">
+                <strong className="block">Put LETW on your {offer === 'iphone' ? 'phone' : 'home screen'}</strong>
+                {offer === 'iphone' ? 'Tap Share, then Add to Home Screen.' : 'It opens like an app.'}
+            </p>
+            {offer !== 'iphone' && <button type="button" onClick={install} className={noticeButton}>Add it</button>}
+            <button type="button" onClick={close} aria-label="Close" className={noticeClose}><X className="h-5 w-5" /></button>
+        </section>
     )
 }

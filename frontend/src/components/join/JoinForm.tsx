@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { Check } from 'lucide-react'
 import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
 import { useFormReady } from '@/components/contact/useFormReady'
 import { serviceRequestApi } from '@/lib/api'
@@ -28,13 +29,22 @@ interface Props {
     button?: string
     questions?: Question[]
     closed?: boolean
+    /** What they picked elsewhere on the page. It goes first in their message. */
+    chosen?: string
+    /** Answers picked elsewhere on the page, by label. They can still change them. */
+    filled?: Record<string, string>
 }
 
 /** Asking to join a ministry, for members and visitors alike. */
-export default function JoinForm({ service, to, page, heading, button = 'Ask to join', questions = [], closed }: Props) {
+export default function JoinForm({ service, to, page, heading, button = 'Ask to join', questions = [], closed, chosen, filled }: Props) {
     const { form, buttonType } = useFormReady()
     const [who, setWho] = useState({ name: '', email: '', fax_number: '' })
-    const [answers, setAnswers] = useState<Record<string, string>>({})
+    const [answers, setAnswers] = useState<Record<string, string>>({ ...filled })
+    const [filledWith, setFilledWith] = useState(filled)
+    if (filled !== filledWith) {
+        setFilledWith(filled)
+        setAnswers(prev => ({ ...prev, ...filled }))
+    }
     const [member, setMember] = useState(false)
     const [place, setPlace] = useState<'out' | 'waiting' | 'in'>('out')
     const [sending, setSending] = useState(false)
@@ -53,7 +63,7 @@ export default function JoinForm({ service, to, page, heading, button = 'Ask to 
         return () => { gone = true }
     }, [service])
 
-    const lines = questions.map(q => answers[q.label]?.trim() && `${q.label}: ${answers[q.label].trim()}`).filter(Boolean) as string[]
+    const lines = [chosen, ...questions.map(q => answers[q.label]?.trim() && `${q.label}: ${answers[q.label].trim()}`)].filter(Boolean) as string[]
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -136,13 +146,14 @@ export default function JoinForm({ service, to, page, heading, button = 'Ask to 
 }
 
 /** The same form as a section of a ministry's page: the invitation on the left, the form on the right. */
-export function JoinSection({ id = 'join', heading, lead, ...form }: Props & { id?: string; heading: string; lead: string }) {
+export function JoinSection({ id = 'join', heading, lead, picked, ...form }: Props & { id?: string; heading: string; lead: string; picked?: string[] }) {
     return (
         <section id={id} className={css.section}>
             <div className={css.card}>
                 <div className={css.invite}>
                     <h2>{heading}</h2>
                     <p>{lead}</p>
+                    {picked && picked.length > 0 && <ul aria-label="What you chose">{picked.map(p => <li key={p}><Check aria-hidden="true" />{p}</li>)}</ul>}
                     <ol>
                         <li>Send this form. You do not need an account.</li>
                         <li>The church office reads it.</li>

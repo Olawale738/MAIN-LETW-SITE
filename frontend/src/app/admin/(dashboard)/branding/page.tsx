@@ -7,7 +7,7 @@ import { Image as ImageIcon, Upload, RotateCcw, Sparkles, Globe } from 'lucide-r
 import { siteBrandingApi, resolveBrandingUrl, type SiteBranding } from '@/lib/api'
 import { announceBrandingUpdate } from '@/components/BrandingApplier'
 
-const LOGO_FALLBACK = '/headerNewLETWlogo.png'
+const LOGO_FALLBACK = '/header-logo.webp'
 const FAVICON_FALLBACK = '/NewLETWlogo.png'
 
 export default function AdminBrandingPage() {

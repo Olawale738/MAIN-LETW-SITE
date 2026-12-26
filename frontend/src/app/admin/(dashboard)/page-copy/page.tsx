@@ -118,7 +118,7 @@ const DEFAULTS: Record<MinistryContentKey, PageCopy> = {
     'hero-settings': BLANK(),   'apps-list': BLANK(),           'navbar': BLANK(),
     'footer': BLANK(),          'tour-page': BLANK(),           'voice-page': BLANK(),
     'grow-page': BLANK(),       'email-templates': BLANK(),     'onboarding-page': BLANK(),
-    'volunteer-page': BLANK(),  'alter-sound-page': BLANK(),
+    'volunteer-page': BLANK(),  'alter-sound-page': BLANK(), 'ministry-photos': BLANK(), 'children': BLANK(),
 }
 
 function BLANK(): PageCopy {

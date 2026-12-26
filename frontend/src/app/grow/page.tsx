@@ -125,7 +125,7 @@ export default function GrowPage() {
             </section>
 
             {/* Tabs */}
-            <div className="sticky top-0 z-20 bg-[#fbf5e6]/95 backdrop-blur border-b border-[#140152]/10 mb-8">
+            <div className="sticky top-20 z-20 bg-[#fbf5e6]/95 backdrop-blur border-b border-[#140152]/10 mb-8">
                 <div className="max-w-4xl mx-auto px-6 flex items-center gap-1">
                     {(['verses', 'habits', 'progress'] as const).map(t => (
                         <button key={t} onClick={() => setTab(t)}

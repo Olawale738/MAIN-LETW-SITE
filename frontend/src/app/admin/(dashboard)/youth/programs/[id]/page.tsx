@@ -16,6 +16,8 @@ import {
     UserCog, Search, X, ShieldCheck,
 } from 'lucide-react'
 import { youthProgramApi, YouthProgram, cmsApi, dashboardApi, AdminUser } from '@/lib/api'
+import { DAYS } from '@/lib/ministryPages'
+import { refreshPage } from '@/lib/refreshPage'
 
 type Item = { title: string; description?: string; icon?: string }
 type Sched = { day: string; time?: string; title?: string; description?: string }
@@ -173,10 +175,12 @@ export default function YouthProgramEditor() {
             setSaving(true)
             if (isNew) {
                 const created = await youthProgramApi.admin.create(payload)
+                await refreshPage('/youth').catch(() => { /* it refreshes by itself within five minutes */ })
                 showToast(`Created "${created.title}"`, 'success')
                 router.push('/admin/youth/programs')
             } else {
                 await youthProgramApi.admin.update(params!.id as string, payload)
+                await refreshPage('/youth').catch(() => { /* it refreshes by itself within five minutes */ })
                 showToast(`Saved "${title}"`, 'success')
             }
         } catch (e: any) {
@@ -317,11 +321,11 @@ export default function YouthProgramEditor() {
                     <CardContent className="grid md:grid-cols-2 gap-5">
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-1">Who it&apos;s for (one per line)</label>
-                            <Textarea value={whoItsFor.join('\n')} onChange={(e) => setWhoItsFor(e.target.value.split('\n').filter(x => x.trim().length > 0))} rows={5} className="text-gray-900 text-sm" placeholder={"Ages 14-25\nMembers & first-time visitors\nAnyone hungry for an encounter"} />
+                            <Textarea value={whoItsFor.join('\n')} onChange={(e) => setWhoItsFor(e.target.value.split('\n'))} rows={5} className="text-gray-900 text-sm" placeholder={"Ages 14-25\nMembers & first-time visitors\nAnyone hungry for an encounter"} />
                         </div>
                         <div>
                             <label className="block text-sm font-bold text-gray-700 mb-1">Outcomes (one per line)</label>
-                            <Textarea value={outcomes.join('\n')} onChange={(e) => setOutcomes(e.target.value.split('\n').filter(x => x.trim().length > 0))} rows={5} className="text-gray-900 text-sm" placeholder={"A renewed sense of God's voice\nFriendships you'll keep\nClarity on the next step"} />
+                            <Textarea value={outcomes.join('\n')} onChange={(e) => setOutcomes(e.target.value.split('\n'))} rows={5} className="text-gray-900 text-sm" placeholder={"A renewed sense of God's voice\nFriendships you'll keep\nClarity on the next step"} />
                         </div>
                     </CardContent>
                 </Card>
@@ -336,6 +340,7 @@ export default function YouthProgramEditor() {
                     </CardHeader>
                     <CardContent>
                         {schedule.length === 0 && <p className="text-xs text-gray-500 italic mb-2">No schedule yet.</p>}
+                        <datalist id="days-of-the-week">{DAYS.map(d => <option key={d} value={d} />)}</datalist>
                         <div className="space-y-3">
                             {schedule.map((s, i) => (
                                 <div key={i} className="rounded-xl border border-gray-200 p-3 bg-gray-50 space-y-2">
@@ -344,8 +349,8 @@ export default function YouthProgramEditor() {
                                         <button type="button" onClick={() => setSchedule(schedule.filter((_, k) => k !== i))} className="p-1 text-red-500 hover:bg-red-50 rounded"><Trash2 className="w-4 h-4" /></button>
                                     </div>
                                     <div className="grid md:grid-cols-2 gap-2">
-                                        <Input value={s.day} onChange={(e) => { const n = [...schedule]; n[i] = { ...n[i], day: e.target.value }; setSchedule(n) }} placeholder="Day (e.g. Saturday, Day 1, Weekly)" className="text-gray-900 text-sm" />
-                                        <Input value={s.time || ''} onChange={(e) => { const n = [...schedule]; n[i] = { ...n[i], time: e.target.value }; setSchedule(n) }} placeholder="Time (e.g. 6:00 PM)" className="text-gray-900 text-sm" />
+                                        <Input value={s.day} onChange={(e) => { const n = [...schedule]; n[i] = { ...n[i], day: e.target.value }; setSchedule(n) }} aria-label={`Row ${i + 1}: day`} list="days-of-the-week" placeholder="Day (e.g. Saturday, Day 1, Weekly)" className="text-gray-900 text-sm" />
+                                        <Input value={s.time || ''} onChange={(e) => { const n = [...schedule]; n[i] = { ...n[i], time: e.target.value }; setSchedule(n) }} aria-label={`Row ${i + 1}: time`} placeholder="Time (e.g. 6:00 PM)" className="text-gray-900 text-sm" />
                                     </div>
                                     <Input value={s.title || ''} onChange={(e) => { const n = [...schedule]; n[i] = { ...n[i], title: e.target.value }; setSchedule(n) }} placeholder="Title (e.g. Workshop + rehearsal)" className="text-gray-900 text-sm" />
                                     <Textarea value={s.description || ''} onChange={(e) => { const n = [...schedule]; n[i] = { ...n[i], description: e.target.value }; setSchedule(n) }} rows={2} placeholder="Optional description" className="text-gray-900 text-sm" />

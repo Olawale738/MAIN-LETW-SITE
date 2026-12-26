@@ -18,6 +18,9 @@ const listen = (tell: () => void) => {
     window.addEventListener(CHANGED, tell)
     return () => window.removeEventListener(CHANGED, tell)
 }
+/** True while the admin is changing words, so that notices they have closed can be changed too. */
+export const useChangingWords = () => useSyncExternalStore(listen, isOn, () => false)
+
 function turn(on: boolean) {
     try { if (on) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY) } catch { /* private window */ }
     window.dispatchEvent(new Event(CHANGED))
@@ -38,7 +41,7 @@ export default function SiteWords({ saved }: { saved: Words | null }) {
     const path = usePathname().replace(/(.)\/$/, '$1')
     const inAdmin = path.startsWith('/admin')
     const [words, setWords] = useState<Words>(saved ?? {})
-    const on = useSyncExternalStore(listen, isOn, () => false)
+    const on = useChangingWords()
 
     useLayoutEffect(() => {
         if (!inAdmin) return keepWords(words, path)

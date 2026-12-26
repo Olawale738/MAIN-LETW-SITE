@@ -45,6 +45,8 @@ ALLOWED_KEYS = {
     "fasting-page",     # /fasting hero eyebrow + title + subtitle
     "blog-page",        # /blog hero copy
     "alter-sound-page", # /services/alter-sound photos
+    "children",         # Words, classes and safety facts on /children
+    "ministry-photos",  # The photo at the top of /men, /women, /children and /youth
 }
 
 

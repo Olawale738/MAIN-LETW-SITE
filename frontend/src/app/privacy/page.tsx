@@ -36,7 +36,7 @@ const DEFAULTS = {
 <p>To make any of these requests, email <a href="mailto:privacy@letw.org">privacy@letw.org</a>.</p>
 
 <h2>Cookies</h2>
-<p>We use essential cookies to keep you signed in. Analytics cookies are only used if you accept the banner; you can change your mind in your browser.</p>
+<p>We use cookies and similar storage in your browser only to keep you signed in and to remember your choices. We do not use them for advertising or to count visits. If you play a YouTube video on our site, YouTube may use its own.</p>
 
 <h2>Children</h2>
 <p>Members under 13 require parental consent to register. We do not knowingly collect data from children under 13 without it.</p>

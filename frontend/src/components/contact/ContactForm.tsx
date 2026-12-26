@@ -1,7 +1,6 @@
 'use client'
 
-import { useState } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { useState, useSyncExternalStore } from 'react'
 import { ArrowRight, CheckCircle2, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -163,8 +162,16 @@ export default function ContactForm({ kind = 'message' }: { kind?: ContactKind }
   )
 }
 
-/** /contact is the message form. /contact?visit=1 is "Tell us you're coming". */
+const onMove = (tell: () => void) => {
+  window.addEventListener('popstate', tell)
+  return () => window.removeEventListener('popstate', tell)
+}
+const fromLink = (): ContactKind => new URLSearchParams(window.location.search).has('visit') ? 'visit' : 'message'
+
+/** /contact is the message form. /contact?visit=1 is "Tell us you're coming".
+ *  The message form is there from the start, so what someone types early is kept
+ *  (useSearchParams would show a stand-in first, and then throw it away). */
 export function ContactFormFromLink() {
-  const kind = useSearchParams().has('visit') ? 'visit' : 'message'
+  const kind = useSyncExternalStore(onMove, fromLink, () => 'message' as const)
   return <ContactForm key={kind} kind={kind} />
 }

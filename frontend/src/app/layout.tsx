@@ -3,10 +3,8 @@ import { Poppins, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import ConditionalLayout from "@/components/layout/ConditionalLayout";
 import BrandingApplier from "@/components/BrandingApplier";
-import CookieConsent from "@/components/CookieConsent";
 import PWARegister from "@/components/PWARegister";
-import FloatingLiveBanner from "@/components/FloatingLiveBanner";
-import InstallPrompt from "@/components/InstallPrompt";
+import Notices from "@/components/layout/Notices";
 import { I18nProvider } from "@/lib/i18n";
 import SiteWords from "@/components/words/SiteWords";
 import { savedWords } from "@/lib/savedWords";
@@ -59,10 +57,8 @@ export default async function RootLayout({
           </ConditionalLayout>
         </I18nProvider>
         {modal}
-        <CookieConsent />
+        <Notices />
         <PWARegister />
-        <InstallPrompt />
-        <FloatingLiveBanner />
         <SiteWords saved={words} />
         <Toaster richColors position="top-center" />
       </body>

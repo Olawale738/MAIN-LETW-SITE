@@ -89,6 +89,7 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20)
     window.addEventListener('scroll', handleScroll)
+    handleScroll() // the page may open already scrolled down
 
     const loggedIn = localStorage.getItem('isLoggedIn') === 'true'
     setIsLoggedIn(loggedIn)
@@ -190,13 +191,13 @@ export default function Navbar() {
           layout
           className={cn(
             "w-full max-w-6xl rounded-full bg-white border border-gray-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.07)] pointer-events-auto px-6 py-3 flex items-center justify-between transition-all duration-300",
-            scrolled ? "max-w-full rounded-none md:rounded-full md:max-w-6xl shadow-[0_2px_16px_rgba(0,0,0,0.1)] py-2" : ""
+            scrolled ? "shadow-[0_6px_24px_rgba(20,1,82,0.16)] py-1.5 md:py-2" : ""
           )}
         >
           {/* LOGO */}
           <Link href="/" className="flex-shrink-0 flex items-center gap-1 group z-50 relative">
             <motion.div whileHover={{ rotate: 10 }} className="w-12 h-12 md:w-10 md:h-10 flex items-center justify-center">
-              <img src="/headerNewLETWlogo.png" alt="LETWlogo" data-branding="logo" className="w-full h-full object-cover" />
+              <img src="/header-logo.webp" alt="LETWlogo" data-branding="logo" className="w-full h-full object-cover" />
             </motion.div>
             <span className="font-black text-sm md:text-xs tracking-tight text-[#140152] leading-tight">
               LETW

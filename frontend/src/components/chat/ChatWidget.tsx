@@ -230,7 +230,7 @@ export default function ChatWidget() {
     const headerTitle = view === 'thread' && activeConv ? convTitle(activeConv) : 'Messages'
 
     return (
-        <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <div data-chat="" className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
             {isOpen && (
                 <div className="mb-4 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 flex flex-col overflow-hidden" style={{ height: '520px' }}>
                     {/* Header */}

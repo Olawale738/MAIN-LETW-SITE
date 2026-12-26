@@ -1,6 +1,5 @@
 'use client'
 
-import { Suspense } from 'react'
 import Link from 'next/link'
 import Hero from '@/components/shared/Hero'
 import SectionWrapper from '@/components/shared/SectionWrapper'
@@ -8,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
-import ContactForm, { CHURCH_EMAIL, ContactFormFromLink } from '@/components/contact/ContactForm'
+import { CHURCH_EMAIL, ContactFormFromLink } from '@/components/contact/ContactForm'
 
 export default function ContactPage() {
   return (
@@ -23,9 +22,7 @@ export default function ContactPage() {
       <SectionWrapper>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
           <div id="form" className="scroll-mt-6">
-            <Suspense fallback={<ContactForm />}>
-              <ContactFormFromLink />
-            </Suspense>
+            <ContactFormFromLink />
           </div>
 
           {/* Contact Information */}

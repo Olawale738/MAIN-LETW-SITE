@@ -485,7 +485,7 @@ export default function TheologyContentEditorPage() {
                     </button>
                 </CardHeader>
                 <CardContent>
-                    <TextField label="One gain per line (or add buttons above)" value={gains.join('\n')} onChange={v => setGains(v.split('\n').filter(x => x.trim().length > 0))} rows={6} />
+                    <TextField label="One gain per line (or add buttons above)" value={gains.join('\n')} onChange={v => setGains(v.split('\n'))} rows={6} />
                 </CardContent>
             </Card>
 

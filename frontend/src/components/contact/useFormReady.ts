@@ -38,9 +38,10 @@ function early(box: Element): (() => void) | null {
  *    const { form, buttonType } = useFormReady()
  *    <form ref={form}> … <button type={buttonType}>
  *
- *  The button does nothing until the form can send, and what was typed is kept. */
-export function useFormReady() {
-  const form = useRef<HTMLFormElement>(null)
+ *  The button does nothing until the form can send, and what was typed is kept.
+ *  It keeps early choices in a <fieldset> of its own too. */
+export function useFormReady<T extends HTMLFormElement | HTMLFieldSetElement = HTMLFormElement>() {
+  const form = useRef<T>(null)
   const [ready, setReady] = useState(false)
 
   useLayoutEffect(() => {

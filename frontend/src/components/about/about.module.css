@@ -331,7 +331,7 @@
     gap: 32px 64px;
 }
 
-.faithTitle { position: sticky; top: 56px; align-self: start; }
+.faithTitle { position: sticky; top: 112px; align-self: start; }
 .faithTitle p { max-width: 24rem; margin-top: 20px; }
 
 .faith dl { display: grid; gap: 46px; }

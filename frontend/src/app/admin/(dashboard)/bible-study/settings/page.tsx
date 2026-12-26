@@ -109,7 +109,8 @@ export default function BibleStudySettingsAdmin() {
         try {
             const payload: BibleStudyPageSettingsUpdate = {
                 ...formData,
-                weekly_topics: topics.filter(t => (t.title || '').trim()),
+                weekly_topics: topics.filter(t => (t.title || '').trim())
+                    .map(t => ({ ...t, discussion_questions: (t.discussion_questions || []).filter(q => q.trim()) })),
                 impact_stats: impactStats.filter(s => (s.label || '').trim() && (s.value || '').trim()),
             }
             await bibleStudyApi.updateSettings(payload)
@@ -330,7 +331,7 @@ export default function BibleStudySettingsAdmin() {
                                                     </div>
                                                     <div>
                                                         <label className="block text-xs font-bold text-gray-600 mb-1">Discussion questions (one per line)</label>
-                                                        <Textarea value={(t.discussion_questions || []).join('\n')} onChange={(e) => updateTopic(idx, { discussion_questions: e.target.value.split('\n').filter(Boolean) })} rows={3} className="text-gray-900 text-sm" placeholder={"What stands out most in this passage?\nHow does this change your view of God?"} />
+                                                        <Textarea value={(t.discussion_questions || []).join('\n')} onChange={(e) => updateTopic(idx, { discussion_questions: e.target.value.split('\n') })} rows={3} className="text-gray-900 text-sm" placeholder={"What stands out most in this passage?\nHow does this change your view of God?"} />
                                                     </div>
 
                                                     {/* ── QUIZ EDITOR ── */}

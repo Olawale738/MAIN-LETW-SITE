@@ -58,8 +58,8 @@ export default function YouthProgrammePage() {
     const audience = program.who_its_for || []
     const outcomes = program.outcomes || []
     // The strip of days is only for programmes that meet every week.
-    const days = sessions.map(s => s.day?.trim() || '')
-    const weekly = days.length > 0 && days.every(d => WEEK.includes(d))
+    const days = sessions.map(s => WEEK.find(d => d.toLowerCase() === s.day?.trim().toLowerCase()))
+    const weekly = days.length > 0 && days.every(Boolean)
     const Badge = iconFor(program.icon)
     // The pictures that came with the site are posters for other ministries. Show the church's own.
     const photo = /^https?:/.test(program.hero_image_url || '') ? program.hero_image_url : ''

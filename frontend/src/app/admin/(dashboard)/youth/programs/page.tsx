@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import * as LucideIcons from 'lucide-react'
 import { youthProgramApi, YouthProgram } from '@/lib/api'
+import { refreshPage } from '@/lib/refreshPage'
 
 const getIcon = (name?: string) => {
     if (!name) return Sparkles
@@ -50,7 +51,7 @@ export default function AdminYouthProgramsPage() {
             setSeeding(true)
             const { inserted } = await youthProgramApi.admin.seedDefaults()
             showToast(inserted > 0 ? `Inserted ${inserted} default programs` : 'Table already has programs — nothing to seed', 'success')
-            await load()
+            await Promise.all([load(), refreshPage('/youth').catch(() => { /* it refreshes by itself within five minutes */ })])
         } catch (e: any) {
             showToast(e?.message || 'Seed failed', 'error')
         } finally {
@@ -69,7 +70,7 @@ export default function AdminYouthProgramsPage() {
                 youthProgramApi.admin.update(p.id, { order_index: other.order_index }),
                 youthProgramApi.admin.update(other.id, { order_index: p.order_index }),
             ])
-            await load()
+            await Promise.all([load(), refreshPage('/youth').catch(() => { /* it refreshes by itself within five minutes */ })])
         } catch (e: any) {
             showToast(e?.message || 'Reorder failed', 'error')
         }
@@ -79,7 +80,7 @@ export default function AdminYouthProgramsPage() {
         try {
             await youthProgramApi.admin.update(p.id, { is_active: !p.is_active })
             showToast(!p.is_active ? `${p.title} is now visible on /youth` : `${p.title} is now hidden`, 'success')
-            await load()
+            await Promise.all([load(), refreshPage('/youth').catch(() => { /* it refreshes by itself within five minutes */ })])
         } catch (e: any) {
             showToast(e?.message || 'Toggle failed', 'error')
         }
@@ -89,7 +90,7 @@ export default function AdminYouthProgramsPage() {
         try {
             await youthProgramApi.admin.update(p.id, { registration_open: !p.registration_open })
             showToast(!p.registration_open ? 'Registration opened' : 'Registration closed', 'success')
-            await load()
+            await Promise.all([load(), refreshPage('/youth').catch(() => { /* it refreshes by itself within five minutes */ })])
         } catch (e: any) {
             showToast(e?.message || 'Update failed', 'error')
         }
@@ -102,7 +103,7 @@ export default function AdminYouthProgramsPage() {
             await youthProgramApi.admin.remove(pendingDelete.id)
             showToast(`Deleted "${pendingDelete.title}"`, 'success')
             setPendingDelete(null)
-            await load()
+            await Promise.all([load(), refreshPage('/youth').catch(() => { /* it refreshes by itself within five minutes */ })])
         } catch (e: any) {
             showToast(e?.message || 'Delete failed', 'error')
         } finally {

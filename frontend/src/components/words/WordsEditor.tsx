@@ -50,8 +50,7 @@ export default function WordsEditor({ path, onSaved, onDone }: { path: string; o
     const [frame, setFrame] = useState<DOMRect | null>(null)
     const field = useRef<HTMLTextAreaElement>(null)
 
-    // Beside the body, not in it. The body's opening animation leaves a transform
-    // on it, which pins anything fixed to the end of the page, not to the screen.
+    // Beside the body, not in it, so that the page's own words are never mixed with the tool's.
     const [home] = useState(() => {
         const div = document.createElement('div')
         div.className = css.tool

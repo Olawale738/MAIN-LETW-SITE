@@ -67,7 +67,7 @@ export default function GroupsPage() {
             </section>
 
             {/* Filters */}
-            <section className="sticky top-0 z-20 bg-[#fbf5e6]/95 backdrop-blur border-y border-[#140152]/10 py-3 mb-8">
+            <section className="sticky top-20 z-20 bg-[#fbf5e6]/95 backdrop-blur border-y border-[#140152]/10 py-3 mb-8">
                 <div className="max-w-5xl mx-auto px-6 flex items-center gap-3 flex-wrap">
                     <div className="relative flex-1 min-w-[180px]">
                         <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />

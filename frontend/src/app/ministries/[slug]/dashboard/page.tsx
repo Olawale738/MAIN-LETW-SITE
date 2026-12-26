@@ -200,7 +200,7 @@ export default function MinistryDashboardPage() {
             </div>
 
             {/* Tabs */}
-            <div className="bg-white border-b border-gray-100 sticky top-0 z-20">
+            <div className="bg-white border-b border-gray-100 sticky top-20 z-20">
                 <div className="max-w-6xl mx-auto px-6 flex gap-1 overflow-x-auto">
                     {TABS.map(t => {
                         const isActive = tab === t.id
