@@ -288,6 +288,10 @@ app.include_router(missionaries_router.router)
 from routers import intercession as intercession_router
 app.include_router(intercession_router.router)
 
+# How many people are waiting for an answer, beside each list in the Admin menu
+from routers import waiting
+app.include_router(waiting.router)
+
 # Tier 3 #4: Global Online Campus
 from routers import online_campus
 app.include_router(online_campus.router)

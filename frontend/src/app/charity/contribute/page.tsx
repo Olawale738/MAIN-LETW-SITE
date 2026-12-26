@@ -53,14 +53,14 @@ export default function ContributePage() {
                         <div className="p-6 border-2 border-neutral-200 dark:border-neutral-700 rounded-xl hover:border-blue-500 transition-colors w-full md:w-64 cursor-pointer">
                             <h3 className="text-xl font-bold mb-2">One-time Gift</h3>
                             <p className="text-neutral-500 text-sm mb-4">Make a single impact today.</p>
-                            <Link href="/charity/contribute/form?type=one-time">
+                            <Link href="/giving?fund=charity">
                                 <Button className="w-full">Contribute Now</Button>
                             </Link>
                         </div>
                         <div className="p-6 border-2 border-neutral-200 dark:border-neutral-700 rounded-xl hover:border-purple-500 transition-colors w-full md:w-64 cursor-pointer">
                             <h3 className="text-xl font-bold mb-2">Ongoing Support</h3>
                             <p className="text-neutral-500 text-sm mb-4">Partner with us monthly.</p>
-                            <Link href="/charity/contribute/form?type=monthly">
+                            <Link href="/giving?fund=charity&give=monthly">
                                 <Button variant="secondary" className="w-full">Become a Partner</Button>
                             </Link>
                         </div>

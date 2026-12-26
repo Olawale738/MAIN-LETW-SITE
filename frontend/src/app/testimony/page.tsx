@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
+import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { useFormReady } from '@/components/contact/useFormReady'
 import { decisionsApi, ministryContentApi, type DecisionEntry } from '@/lib/api'
 
 interface Content {
@@ -51,11 +53,12 @@ const DEFAULTS: Content = {
 
 export default function TestimonyPage() {
     const [content, setContent] = useState<Content>(DEFAULTS)
-    const [formData, setFormData] = useState({ name: '', email: '', testimony: '' })
+    const [formData, setFormData] = useState({ name: '', email: '', testimony: '', fax_number: '' })
     const [testimonies, setTestimonies] = useState<DecisionEntry[]>([])
     const [submitting, setSubmitting] = useState(false)
     const [submitOk, setSubmitOk] = useState(false)
-    const [error, setError] = useState<string | null>(null)
+    const [problem, setProblem] = useState<NotSentReason | ''>('')
+    const { form: formRef, buttonType } = useFormReady()
 
     useEffect(() => {
         ministryContentApi.get('testimony-page')
@@ -77,16 +80,17 @@ export default function TestimonyPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!formData.testimony.trim()) return
-        setSubmitting(true); setError(null)
+        setSubmitting(true); setProblem('')
         try {
             await decisionsApi.publicSubmitTestimony({
                 name: formData.name || 'Anonymous',
                 email: formData.email || undefined,
                 testimony: formData.testimony,
+                fax_number: formData.fax_number,
             })
             setSubmitOk(true)
-            setFormData({ name: '', email: '', testimony: '' })
-        } catch (err) { setError((err as Error).message || 'Could not submit.') }
+            setFormData({ name: '', email: '', testimony: '', fax_number: '' })
+        } catch (err) { setProblem(whyNotSent(err)) }
         finally { setSubmitting(false) }
     }
 
@@ -117,14 +121,15 @@ export default function TestimonyPage() {
                     </div>
 
                     {submitOk ? (
-                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 p-10 rounded-[2.5rem] text-center">
+                        <div ref={showThanks} tabIndex={-1} className="outline-none bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 p-10 rounded-[2.5rem] text-center">
                             <CheckCircle2 className="w-14 h-14 mx-auto text-green-600 mb-3" />
                             <h3 className="text-2xl font-black text-[#140152]">{content.success_title}</h3>
                             <p className="text-gray-600 mt-2 whitespace-pre-wrap">{content.success_body}</p>
                             <button onClick={() => setSubmitOk(false)} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#140152] hover:underline">{content.success_again}</button>
                         </div>
                     ) : (
-                        <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 md:p-10 rounded-[2.5rem] shadow-2xl shadow-gray-100 border border-gray-50">
+                        <form ref={formRef} onSubmit={handleSubmit} className="relative space-y-6 bg-white p-8 md:p-10 rounded-[2.5rem] shadow-2xl shadow-gray-100 border border-gray-50">
+                            <RobotTrap value={formData.fax_number} onChange={handleChange} />
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <label htmlFor="name" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">{content.name_label}</label>
@@ -137,10 +142,10 @@ export default function TestimonyPage() {
                             </div>
                             <div className="space-y-2">
                                 <label htmlFor="testimony" className="text-xs font-bold text-[#140152] uppercase tracking-widest pl-2">{content.testimony_label}</label>
-                                <Textarea id="testimony" name="testimony" required value={formData.testimony} onChange={handleChange} rows={8} className="rounded-2xl border-gray-100" />
+                                <Textarea id="testimony" name="testimony" required minLength={5} value={formData.testimony} onChange={handleChange} rows={8} className="rounded-2xl border-gray-100" />
                             </div>
-                            {error && <p className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg p-3">{error}</p>}
-                            <Button type="submit" disabled={submitting || !formData.testimony.trim()} variant="primary" className="w-full h-14 rounded-full py-0.5 px-1 pl-5 shadow-[0_0_20px_rgba(245,187,0,0.5)] disabled:opacity-60">
+                            <NotSent reason={problem} subject="My testimony" lines={[formData.name, formData.email, formData.testimony]} />
+                            <Button type={buttonType} disabled={submitting || !formData.testimony.trim()} variant="primary" className="w-full h-14 rounded-full py-0.5 px-1 pl-5 shadow-[0_0_20px_rgba(245,187,0,0.5)] disabled:opacity-60">
                                 <div className="flex items-center justify-between w-full px-4">
                                     <p>{submitting ? content.submitting_text : content.submit_button}</p>
                                     {submitting ? <Loader2 className="w-4 h-4 text-[#140152] animate-spin" /> : <ArrowRight className="w-4 h-4 text-[#140152] -rotate-45" />}

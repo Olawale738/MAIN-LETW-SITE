@@ -9,6 +9,7 @@ import {
     AlertTriangle, BarChart2, Bell, ChevronRight, Radio, MessageCircle,
     Target, Globe, Shield, RefreshCw, UserCheck, Home, Heart, Plus, Sparkles,
 } from 'lucide-react'
+import WaitingCard from '@/components/admin/WaitingCard'
 import { dashboardApi, DashboardStats, RecentActivity } from '@/lib/api'
 import { listMembers, updateMember, removeMember, adminPendingDeptRequests, adminApproveDeptMember, adminRejectDeptMember, DeptMember, PendingDeptRequest, type Department } from '@/lib/dept-api'
 
@@ -215,6 +216,8 @@ export default function AdminDashboardPage() {
                     ))}
                 </div>
             </div>
+
+            <WaitingCard />
 
             {/* ── Stats Grid ── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

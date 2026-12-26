@@ -5,17 +5,20 @@ Live Prayer Command Center API.
 - Intercessor marks "praying" then "prayed" / "answered" with optional testimony.
 """
 
+import asyncio
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-from sqlalchemy import select, desc, func
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import select, desc, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from database import get_db
-from models.user import User
+from database import AsyncSessionLocal, get_db
+from models.user import User, UserStatus
 from models.intercession import Intercessor, IntercessionRequest
+from services import email_service
+from services.asked import keep_as_spam, tell_office
 from utils.dependencies import get_admin_user, get_current_active_user
 from utils.rate_limit import rate_limit
 
@@ -45,18 +48,68 @@ class IntercessorOut(BaseModel):
 # ─── Public: submit a request ────────────────────────────────────────────────
 
 class RequestIn(BaseModel):
-    text: str
-    display_name: str = "A child of God"
-    category: Optional[str] = None
+    text: str = Field(..., min_length=1, max_length=5000)
+    display_name: str = Field("A child of God", max_length=200)
+    category: Optional[str] = Field(None, max_length=40)
     is_anonymous: bool = False
+    # Hidden from people on the page, so only a robot fills it in.
+    fax_number: str = ""
+
+
+# One person is given at most this many requests to pray for at a time.
+AT_ONCE = 5
+
+
+async def _pick_up_waiting(db: AsyncSession, me: Intercessor) -> None:
+    """Give someone who is online the requests that came when nobody was."""
+    if not (me.is_active and me.is_available_now):
+        return
+    has = await db.scalar(select(func.count(IntercessionRequest.id)).where(
+        IntercessionRequest.intercessor_id == me.id, IntercessionRequest.status.in_(["assigned", "praying"])))
+    if has >= AT_ONCE:
+        return
+    # Locked, so two people coming online together do not take the same ones.
+    ids = (await db.execute(
+        select(IntercessionRequest.id).where(IntercessionRequest.status == "waiting")
+        .order_by(IntercessionRequest.created_at).limit(AT_ONCE - has).with_for_update(skip_locked=True)
+    )).scalars().all()
+    if ids:
+        await db.execute(update(IntercessionRequest).where(IntercessionRequest.id.in_(ids)).values(
+            intercessor_id=me.id, status="assigned", assigned_at=datetime.utcnow()))
+    await db.commit()
+
+
+async def _email_prayer_team(name: str, text: str) -> None:
+    """Everyone on the prayer team gets it, online or not."""
+    try:
+        if not (await email_service._email_config())["enabled"]:
+            return
+        async with AsyncSessionLocal() as db:
+            team = (await db.execute(
+                select(User.email).join(Intercessor, Intercessor.user_id == User.id)
+                .where(Intercessor.is_active.is_(True), User.status == UserStatus.ACTIVE)
+            )).scalars().all()
+        for i, address in enumerate(team):
+            if i:
+                # Spaced out, so the mail provider does not turn some away for coming too fast.
+                await asyncio.sleep(0.6)
+            await email_service.send_prayer_team_copy(address, name=name, message=text)
+    except Exception as e:
+        print(f"[intercession] prayer team email failed: {type(e).__name__}: {e}", flush=True)
 
 
 @router.post("/requests", status_code=201)
 async def submit_intercession_request(
     body: RequestIn,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _rl=Depends(rate_limit(5, 600, "intercession")),  # 5 / 10 min / IP
 ):
+    if body.fax_number.strip():
+        await keep_as_spam(db, body.display_name, "", "Live prayer line", body.text)
+        return {"ok": True, "request_id": "", "assigned_intercessor": None, "status": "waiting",
+                "message": "Your request has gone to the prayer team."}
+
     # Find an available intercessor: active + available + least-recently assigned
     res = await db.execute(
         select(Intercessor).where(
@@ -80,14 +133,20 @@ async def submit_intercession_request(
         intercessor.last_assigned_at = datetime.utcnow()
     await db.commit()
     await db.refresh(req)
+    who = intercessor.display_name if intercessor else "nobody yet. No one on the prayer team was online"
+    await tell_office(
+        background, f"[Prayer line] {req.display_name} has asked for prayer",
+        f"{req.display_name} asked for prayer on the live prayer line.",
+        {"About": req.category, "Given to": who}, page="/admin/intercessors", words=req.text)
+    background.add_task(_email_prayer_team, req.display_name, req.text)
     return {
         "ok": True,
         "request_id": req.id,
         "assigned_intercessor": intercessor.display_name if intercessor else None,
         "status": req.status,
         "message": (
-            f"{intercessor.display_name} has been assigned to pray for you." if intercessor
-            else "No intercessor is online right now — the next available one will pick this up shortly."
+            f"{intercessor.display_name} is online and has your request." if intercessor
+            else "No one is online at this moment, so your request has gone to the whole prayer team."
         ),
     }
 
@@ -126,6 +185,7 @@ async def toggle_available(db: AsyncSession = Depends(get_db), user: User = Depe
         raise HTTPException(404, "You are not on the intercessor rota.")
     i.is_available_now = not i.is_available_now
     await db.commit()
+    await _pick_up_waiting(db, i)
     return {"is_available_now": i.is_available_now}
 
 
@@ -135,6 +195,7 @@ async def my_queue(db: AsyncSession = Depends(get_db), user: User = Depends(get_
     i = res.scalar_one_or_none()
     if not i:
         return []
+    await _pick_up_waiting(db, i)
     res2 = await db.execute(
         select(IntercessionRequest)
         .where(IntercessionRequest.intercessor_id == i.id)
@@ -299,6 +360,18 @@ async def admin_remove(iid: str, db: AsyncSession = Depends(get_db), _: User = D
     await db.delete(i)
     await db.commit()
     return {"deleted": 1}
+
+
+@router.put("/admin/requests/{rid}/prayed")
+async def admin_mark_prayed(rid: str, db: AsyncSession = Depends(get_db), _: User = Depends(get_admin_user)):
+    """The church prayed for this one without the prayer line."""
+    r = await db.get(IntercessionRequest, rid)
+    if not r:
+        raise HTTPException(404, "Request not found")
+    r.status = "closed"
+    r.closed_at = datetime.utcnow()
+    await db.commit()
+    return {"ok": True, "status": r.status}
 
 
 @router.get("/admin/requests")

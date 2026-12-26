@@ -69,6 +69,10 @@ const nextConfig: NextConfig = {
       // working, and leaves exactly one page to maintain. Only the bare path —
       // /theology-school/apply, /student, /offer and /setup all live on.
       { source: '/theology-school', destination: '/education/theology-school', permanent: false },
+
+      // The old charity payment form was never connected to a payment. The Give page is.
+      { source: '/charity/contribute/form', has: [{ type: 'query', key: 'type', value: 'monthly' }], destination: '/giving?fund=charity&give=monthly', permanent: false },
+      { source: '/charity/contribute/form', destination: '/giving?fund=charity', permanent: false },
     ]
   },
 };

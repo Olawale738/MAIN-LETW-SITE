@@ -269,6 +269,8 @@ async def init_db():
                 ("marriage_prep_couples", "officiant_name", "VARCHAR(200)"),
                 ("marriage_prep_couples", "witness_1",      "VARCHAR(200)"),
                 ("marriage_prep_couples", "witness_2",      "VARCHAR(200)"),
+                # Whether an evangelism sign-up has been answered
+                ("evangelism_interests", "contacted_at", "TIMESTAMP WITH TIME ZONE"),
                 # Evangelism leaflet QR code
                 ("evangelism_leaflets", "qr_url",     "VARCHAR(600)"),
                 ("evangelism_leaflets", "qr_caption", "VARCHAR(120)"),

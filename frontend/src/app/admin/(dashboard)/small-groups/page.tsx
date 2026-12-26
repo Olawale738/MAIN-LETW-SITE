@@ -5,13 +5,14 @@ import {
     Loader2, Users, Plus, Trash2, AlertCircle, CheckCircle, ExternalLink,
     Edit3, Eye, EyeOff
 } from 'lucide-react'
-import { smallGroupsApi, type SmallGroup } from '@/lib/api'
+import { smallGroupsApi, type SmallGroup, type SmallGroupInterest } from '@/lib/api'
 import BackendNotDeployedCard from '@/components/admin/BackendNotDeployedCard'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export default function AdminSmallGroupsPage() {
     const [groups, setGroups] = useState<SmallGroup[]>([])
+    const [asking, setAsking] = useState<SmallGroupInterest[]>([])
     const [loading, setLoading] = useState(true)
     const [adding, setAdding] = useState(false)
     const [editing, setEditing] = useState<SmallGroup | null>(null)
@@ -19,7 +20,10 @@ export default function AdminSmallGroupsPage() {
 
     const load = async () => {
         setLoading(true)
-        try { setGroups(await smallGroupsApi.adminAll()) }
+        try {
+            const [all, people] = await Promise.all([smallGroupsApi.adminAll(), smallGroupsApi.adminInterests()])
+            setGroups(all); setAsking(people)
+        }
         catch (e) { setMsg({ kind: 'err', text: (e as Error).message }) }
         finally { setLoading(false) }
     }
@@ -29,6 +33,10 @@ export default function AdminSmallGroupsPage() {
     const remove = async (gid: string) => {
         if (!confirm('Delete this group permanently?')) return
         try { await smallGroupsApi.adminDelete(gid); await load() }
+        catch (e) { setMsg({ kind: 'err', text: (e as Error).message }) }
+    }
+    const markContacted = async (id: string) => {
+        try { await smallGroupsApi.adminUpdateInterest(id, 'contacted'); await load() }
         catch (e) { setMsg({ kind: 'err', text: (e as Error).message }) }
     }
     const toggleActive = async (g: SmallGroup) => {
@@ -61,6 +69,32 @@ export default function AdminSmallGroupsPage() {
                     onDone={() => { setAdding(false); setEditing(null); load() }}
                     onError={t => setMsg({ kind: 'err', text: t })}
                 />
+            )}
+
+            {asking.length > 0 && (
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6">
+                    <h2 className="px-5 py-3 border-b border-gray-100 font-bold text-[#140152]">People asking to join</h2>
+                    <div className="divide-y divide-gray-100 max-h-[420px] overflow-y-auto">
+                        {[...asking].sort((a, b) => Number(b.status === 'pending') - Number(a.status === 'pending')).map(p => (
+                            <div key={p.id} className="px-5 py-3 flex flex-wrap items-start gap-3">
+                                <div className="flex-1 min-w-[14rem] text-sm">
+                                    <p className="font-bold text-[#140152]">{p.requester_name}</p>
+                                    <p className="text-gray-600">Wants to join {groups.find(g => g.id === p.group_id)?.name || 'a group that was removed'}, {new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                                    <p className="mt-1 flex flex-wrap gap-x-4">
+                                        <a href={`mailto:${p.requester_email}`} className="text-blue-600 hover:underline">{p.requester_email}</a>
+                                        {p.requester_phone && <a href={`tel:${p.requester_phone}`} className="text-blue-600 hover:underline">{p.requester_phone}</a>}
+                                    </p>
+                                    {p.note && <p className="text-gray-600 mt-1">{p.note}</p>}
+                                </div>
+                                {p.status === 'pending' ? (
+                                    <button onClick={() => markContacted(p.id)} className="text-xs font-bold px-3 py-2 rounded-lg border border-[#140152]/20 text-[#140152] hover:bg-[#140152]/5">Mark as contacted</button>
+                                ) : (
+                                    <span className="text-xs font-bold px-3 py-2 text-green-700 inline-flex items-center gap-1.5 capitalize"><CheckCircle className="w-3.5 h-3.5" /> {p.status}</span>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
             )}
 
             {loading ? (

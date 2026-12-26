@@ -92,7 +92,7 @@ export default function CharityPage() {
                     <div className="p-8 bg-white dark:bg-neutral-800 rounded-2xl shadow-sm">
                         <h3 className="text-xl font-bold mb-4">💝 Give</h3>
                         <p className="text-neutral-600 dark:text-neutral-300">Financial support enables us to meet practical needs.</p>
-                        <PremiumButton href="/giving" className="mt-4 text-[#140152] hover:text-gold-ink">
+                        <PremiumButton href="/giving?fund=charity" className="mt-4 text-[#140152] hover:text-gold-ink">
                             Support Now
                         </PremiumButton>
                     </div>

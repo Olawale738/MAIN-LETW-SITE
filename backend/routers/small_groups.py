@@ -5,7 +5,7 @@ Small Groups / House Fellowships API — public discovery + admin management.
 from datetime import datetime
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select, desc, or_, func
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
 from models.user import User
 from models.small_group import SmallGroup, SmallGroupInterest
+from services.asked import tell_office, write_to_them
 from utils.dependencies import get_admin_user
 from utils.rate_limit import rate_limit
 
@@ -103,6 +104,7 @@ class InterestIn(BaseModel):
 @router.post("/{gid}/interest", status_code=201)
 async def express_interest(
     gid: str, body: InterestIn,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _rl=Depends(rate_limit(5, 600, "small-group-interest")),
 ):
@@ -116,6 +118,17 @@ async def express_interest(
     )
     db.add(i)
     await db.commit()
+    leader = await db.get(User, g.leader_user_id) if g.leader_user_id else None
+    contact = (g.leader_contact or "").strip()
+    await tell_office(
+        background, f"[Small groups] {i.requester_name} wants to join {g.name}",
+        f"{i.requester_name} wants to join {g.name}, led by {g.leader_name}.",
+        {"Email": i.requester_email, "Phone": i.requester_phone},
+        page="/admin/small-groups", words=i.note, reply_to=i.requester_email,
+        also=[leader.email if leader else contact if "@" in contact and " " not in contact else None])
+    await write_to_them(
+        background, i.requester_email, i.requester_name, f"You asked to join {g.name}",
+        f"Thank you for asking to join {g.name}.", f"{g.leader_name} has your details and will contact you.")
     return {"ok": True, "message": f"{g.leader_name} will reach out within a few days."}
 
 

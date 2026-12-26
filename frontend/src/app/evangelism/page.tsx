@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react'
 import { cmsApi, Block, evangelismApi } from '@/lib/api'
 import PageRenderer from '@/components/cms/PageRenderer'
+import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { useFormReady } from '@/components/contact/useFormReady'
 import { DEFAULT_EVANGELISM_BLOCKS } from '@/lib/cmsDefaults'
 import { Loader2, Send, CheckCircle, ChevronDown, Globe, MapPin, Users, Flame } from 'lucide-react'
 import Link from 'next/link'
@@ -10,23 +12,23 @@ import Link from 'next/link'
 // ─── Interest sign-up form (public, no login) ─────────────────────────────────
 
 function GetInvolvedForm() {
-    const [form, setForm] = useState({ name: '', email: '', phone: '', availability: '', message: '' })
+    const [form, setForm] = useState({ name: '', email: '', phone: '', availability: '', message: '', fax_number: '' })
     const [loading, setLoading] = useState(false)
     const [done, setDone] = useState(false)
-    const [error, setError] = useState('')
+    const [problem, setProblem] = useState<NotSentReason | ''>('')
+    const { form: formRef, buttonType } = useFormReady()
 
     const handle = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
         setForm({ ...form, [e.target.name]: e.target.value })
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (!form.name.trim() || !form.email.trim()) { setError('Name and email are required.'); return }
-        setLoading(true); setError('')
+        setLoading(true); setProblem('')
         try {
             await evangelismApi.registerInterest(form)
             setDone(true)
-        } catch (err: any) {
-            setError(err.message || 'Something went wrong. Please try again.')
+        } catch (err) {
+            setProblem(whyNotSent(err))
         } finally {
             setLoading(false)
         }
@@ -34,7 +36,7 @@ function GetInvolvedForm() {
 
     if (done) {
         return (
-            <div className="text-center py-10">
+            <div ref={showThanks} tabIndex={-1} className="text-center py-10 outline-none">
                 <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
                     <CheckCircle className="w-10 h-10 text-green-500" />
                 </div>
@@ -50,7 +52,8 @@ function GetInvolvedForm() {
     }
 
     return (
-        <form onSubmit={submit} className="space-y-4">
+        <form ref={formRef} onSubmit={submit} className="space-y-4">
+            <RobotTrap value={form.fax_number} onChange={handle} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label className="block text-sm font-bold text-[#140152] mb-1.5">Full Name *</label>
@@ -92,8 +95,9 @@ function GetInvolvedForm() {
                     rows={3} placeholder="Street outreach, compassion events, online evangelism, prayer, follow-up..."
                     className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#140152]/30 focus:border-[#140152] bg-white resize-none" />
             </div>
-            {error && <p className="text-red-500 text-sm">{error}</p>}
-            <button type="submit" disabled={loading}
+            <NotSent reason={problem} subject="Joining the outreach team"
+                lines={[form.name, form.email, form.phone, form.availability, form.message]} />
+            <button type={buttonType} disabled={loading}
                 className="w-full bg-[#140152] text-white font-black py-4 rounded-xl text-base hover:bg-[#1a0175] transition-all disabled:opacity-60 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl">
                 {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
                 {loading ? 'Sending…' : 'Join Our Outreach Team'}

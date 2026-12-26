@@ -38,6 +38,11 @@ export default function AdminIntercessorsPage() {
         } catch (e) { setMsg({ kind: 'err', text: (e as Error).message }) }
     }
 
+    const prayed = async (id: string) => {
+        try { await intercessionApi.adminMarkPrayed(id); await load() }
+        catch (e) { setMsg({ kind: 'err', text: (e as Error).message }) }
+    }
+
     if (loading) return <div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="w-10 h-10 animate-spin text-[#140152]" /></div>
 
     const waiting = requests.filter(r => r.status === 'waiting').length
@@ -64,7 +69,8 @@ export default function AdminIntercessorsPage() {
                             <li>The person registers/logs in at <a href="/auth/login" className="underline font-bold">letw.org/auth</a>.</li>
                             <li>You search for them below by name or email and add them to the rota.</li>
                             <li>They sign in and visit <a href="/intercessor" className="underline font-bold">/intercessor</a> to toggle ONLINE.</li>
-                            <li>When someone submits a prayer request, the system auto-routes it to the next available intercessor.</li>
+                            <li>Every request is emailed to the church office and to everyone on this rota.</li>
+                            <li>Whoever is online is given it to pray for. If nobody is, it waits for the next person who comes online.</li>
                             <li>They mark "Praying" then "Done" — totals tracked on this page.</li>
                         </ol>
                     </div>
@@ -134,6 +140,11 @@ export default function AdminIntercessorsPage() {
                                 {r.answered_testimony && <p className="text-xs text-green-700 mt-1 italic">Testimony: {r.answered_testimony}</p>}
                                 <p className="text-[10px] text-gray-400 mt-1">{new Date(r.created_at).toLocaleString()}</p>
                             </div>
+                            {r.status === 'waiting' && (
+                                <button onClick={() => prayed(r.id)} className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[#140152]/20 text-[#140152] hover:bg-[#140152]/5 inline-flex items-center gap-1.5">
+                                    <CheckCircle className="w-3.5 h-3.5" /> We have prayed
+                                </button>
+                            )}
                         </div>
                     ))}
                 </div>

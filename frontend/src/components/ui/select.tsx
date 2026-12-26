@@ -58,9 +58,10 @@ const SelectTrigger = React.forwardRef<
 })
 SelectTrigger.displayName = 'SelectTrigger'
 
-const SelectValue = ({ placeholder }: { placeholder?: string }) => {
+/** Shows the value itself. Pass children when people should read something else. */
+const SelectValue = ({ placeholder, children }: { placeholder?: string; children?: React.ReactNode }) => {
     const { value } = React.useContext(SelectContext)
-    return <span className={value ? 'text-gray-900' : 'text-gray-400'}>{value || placeholder}</span>
+    return <span className={value ? 'text-gray-900' : 'text-gray-400'}>{(value && children) || value || placeholder}</span>
 }
 
 const SelectContent = React.forwardRef<

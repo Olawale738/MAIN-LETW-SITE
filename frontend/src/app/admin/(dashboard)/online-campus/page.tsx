@@ -91,10 +91,11 @@ export default function AdminOnlineCampusPage() {
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-bold text-[#140152] truncate">{r.name}</p>
                                     <p className="text-[10px] text-gray-500">{r.kind.replace('_', ' ')} · {new Date(r.created_at).toLocaleString()}</p>
-                                    {r.email && <p className="text-[10px] text-gray-500">{r.email}</p>}
+                                    {r.email && <p className="text-xs"><a href={`mailto:${r.email}`} className="text-blue-600 hover:underline">{r.email}</a></p>}
+                                    {r.phone && <p className="text-xs"><a href={`tel:${r.phone}`} className="text-blue-600 hover:underline">{r.phone}</a></p>}
                                     {r.note && <p className="text-xs text-gray-700 mt-1 italic line-clamp-2">"{r.note}"</p>}
                                 </div>
-                                {!r.followed_up && <button onClick={() => markFollowed(r.id)} className="text-[10px] font-bold text-green-600 hover:bg-green-50 px-2 py-1 rounded inline-flex items-center gap-1"><CheckCircle className="w-3 h-3" /></button>}
+                                {!r.followed_up && <button onClick={() => markFollowed(r.id)} className="text-xs font-bold text-green-700 hover:bg-green-50 px-2 py-1 rounded inline-flex items-center gap-1"><CheckCircle className="w-3 h-3" /> Mark as contacted</button>}
                                 {r.followed_up && <CheckCircle className="w-4 h-4 text-green-500" />}
                             </div>
                         </div>
@@ -108,7 +109,7 @@ export default function AdminOnlineCampusPage() {
                             <div className="flex items-start justify-between gap-2">
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-bold text-[#140152] truncate">{r.display_name}</p>
-                                    {r.message && <p className="text-xs text-gray-600 mt-1">{r.message}</p>}
+                                    {r.message && <p className="text-xs text-gray-600 mt-1 whitespace-pre-line break-words">{r.message}</p>}
                                     <p className="text-[10px] text-gray-400 mt-1">{new Date(r.created_at).toLocaleTimeString()}</p>
                                 </div>
                                 <button onClick={() => closeHand(r.id)} className="text-[10px] font-bold text-gray-500 hover:bg-gray-100 px-2 py-1 rounded">Close</button>
@@ -125,11 +126,48 @@ export default function AdminOnlineCampusPage() {
                             <p className="text-[10px] text-gray-500">{c.email}</p>
                             <p className="text-xs text-gray-600 mt-1">Requested for {new Date(c.requested_date).toLocaleDateString()} ({c.timezone})</p>
                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded inline-block mt-1 ${c.status === 'requested' ? 'bg-amber-100 text-amber-700' : c.status === 'confirmed' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>{c.status}</span>
+                            {c.status === 'confirmed' && c.confirmed_datetime && <span className="text-xs text-gray-600 ml-2">{new Date(c.confirmed_datetime).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}, their time</span>}
+                            {c.note && <p className="text-xs text-gray-700 mt-1">{c.note}</p>}
+                            {c.status === 'requested' && <AnswerCommunion c={c} onDone={load} />}
                         </div>
                     ))}
                 </Panel>
             </div>
         </div>
+    )
+}
+
+/** Fix a time for someone's communion, or say it cannot be kept. */
+function AnswerCommunion({ c, onDone }: { c: { id: string; email: string; requested_date: string; timezone: string | null }; onDone: () => Promise<void> }) {
+    const [when, setWhen] = useState(`${c.requested_date}T18:00`)
+    const [link, setLink] = useState('')
+    const [busy, setBusy] = useState(false)
+    const box = 'w-full border border-gray-200 rounded-lg px-2.5 py-1.5 text-sm mt-1'
+
+    const answer = async (status: 'confirmed' | 'cancelled') => {
+        if (status === 'cancelled' && !confirm('Email them that this day cannot be kept?')) return
+        setBusy(true)
+        try {
+            const r = await onlineCampusApi.updateCommunion(c.id, status === 'confirmed'
+                ? { status, confirmed_datetime: when, link: link.trim() || undefined } : { status })
+            if (!r.emailed) alert(`Saved. Please write to ${c.email} yourself to tell them.`)
+            await onDone()
+        } catch (e) { alert((e as Error).message); setBusy(false) }
+    }
+
+    return (
+        <form onSubmit={e => { e.preventDefault(); answer('confirmed') }} className="mt-2 space-y-2 text-xs text-gray-600">
+            <label className="block">Day and time{c.timezone && `, by their clock (${c.timezone})`}
+                <input type="datetime-local" required value={when} onChange={e => setWhen(e.target.value)} className={box} />
+            </label>
+            <label className="block">Video call link
+                <input type="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://" className={box} />
+            </label>
+            <div className="flex flex-wrap gap-2">
+                <button disabled={busy} className="bg-[#140152] text-white font-bold px-3 py-1.5 rounded-lg whitespace-nowrap disabled:opacity-50">Confirm by email</button>
+                <button type="button" disabled={busy} onClick={() => answer('cancelled')} className="font-bold px-3 py-1.5 rounded-lg border border-gray-200 whitespace-nowrap disabled:opacity-50">Decline</button>
+            </div>
+        </form>
     )
 }
 

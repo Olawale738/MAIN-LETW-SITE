@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { GraduationCap, LayoutDashboard, Video, Calendar, Settings, LogOut, Users, Home, ClipboardList, Megaphone, Crown, ChevronDown, Menu, X, BookOpen, Target, HandHeart, Music, Book, Globe, Radio, Church, MessageCircle, Zap, Baby, UserCheck, Bell, Heart, Sparkles, FileText, Tag, Plus, BarChart, ChevronRight, Mail, ShieldCheck, Image as ImageIcon, PenSquare, Share2, Database } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { tokenManager, chatApi, serviceRequestApi, moderatorsApi, type MyPermissions } from '@/lib/api'
+import { tokenManager, chatApi, serviceRequestApi, moderatorsApi, waitingApi, type MyPermissions } from '@/lib/api'
 import { canAccess } from '@/lib/adminScopes'
 import { useState, useEffect, useMemo } from 'react'
 import { listMembers, adminPendingDeptRequests } from '@/lib/dept-api'
@@ -189,6 +189,17 @@ const sidebarItems: SidebarItem[] = [
     { title: 'Admin Settings', href: '/admin/settings', icon: Settings },
 ]
 
+/** How many people on this page are waiting for the church to answer. */
+function Waiting({ n, active }: { n: number; active?: boolean }) {
+    if (!n) return null
+    return (
+        <span className={cn("text-xs font-black min-w-[1.25rem] h-5 px-1 rounded-full flex items-center justify-center",
+            active ? "bg-[#140152] text-white" : "bg-[#f5bb00] text-[#140152]")}>
+            <span className="sr-only">Waiting for an answer: </span>{n > 99 ? '99+' : n}
+        </span>
+    )
+}
+
 export default function AdminSidebar() {
     const pathname = usePathname()
     const [mobileOpen, setMobileOpen] = useState(false)
@@ -211,6 +222,7 @@ export default function AdminSidebar() {
     const [chatUnread, setChatUnread] = useState(0)
     const [allPendingCount, setAllPendingCount] = useState(0)
     const [volunteerCount, setVolunteerCount] = useState(0)
+    const [waiting, setWaiting] = useState<Record<string, number>>({})
     const [youthPending, setYouthPending] = useState(0)
     const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({})
     const [childrenPending, setChildrenPending] = useState(0)
@@ -221,6 +233,7 @@ export default function AdminSidebar() {
             chatApi.getUnreadCount().then(c => setChatUnread(c.unread_count)).catch(quiet)
             serviceRequestApi.getAllRequests('pending').then(a => setAllPendingCount(a.requests.length)).catch(quiet)
             listMembers('ushering').then(v => setVolunteerCount(v.length)).catch(quiet)
+            waitingApi.counts().then(setWaiting).catch(quiet)
         }
         count()
         const interval = setInterval(count, 30000)
@@ -269,6 +282,7 @@ export default function AdminSidebar() {
                                 >
                                     <group.icon className="w-4 h-4" />
                                     <span className="flex-1 text-left font-semibold">{group.title}</span>
+                                    {!isExpanded && <Waiting n={group.items.reduce((sum, s) => sum + (waiting[s.href] || 0), 0)} />}
                                     {isExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                                 </button>
                                 {isExpanded && (
@@ -285,6 +299,7 @@ export default function AdminSidebar() {
                                                     )}>
                                                     <sub.icon className={cn("w-3.5 h-3.5", subActive ? "text-[#140152]" : "text-white/60")} />
                                                     <span className="flex-1">{sub.title}</span>
+                                                    <Waiting n={waiting[sub.href] || 0} active={subActive} />
                                                 </Link>
                                             )
                                         })}
@@ -311,6 +326,7 @@ export default function AdminSidebar() {
                         >
                             <simple.icon className={cn("w-4 h-4", isActive ? "text-[#140152]" : "text-white/70 group-hover:text-white")} />
                             <span className="flex-1">{simple.title}</span>
+                            <Waiting n={waiting[simple.href] || 0} active={isActive} />
                             {simple.href === '/admin/chat' && chatUnread > 0 && (
                                 <span className="bg-[#f5bb00] text-[#140152] text-xs font-black w-5 h-5 rounded-full flex items-center justify-center">
                                     {chatUnread > 9 ? '9+' : chatUnread}

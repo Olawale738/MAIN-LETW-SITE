@@ -17,6 +17,7 @@ import sys
 import time
 import unittest
 from datetime import datetime, timedelta
+from unittest import mock
 
 os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///file:payments?mode=memory&cache=shared&uri=true"
 os.environ["DEBUG"] = os.environ["EMAIL_ENABLED"] = "false"
@@ -278,6 +279,52 @@ class RightAmount(PaymentCase):
         self.assertEqual(r.status_code, 400)
         r = await self.web.post("/api/payments/checkout", json={"provider_id": p.id, "amount": 500, "currency": "ngn"})
         self.assertEqual(r.status_code, 200)
+
+
+class GiftsEveryMonth(PaymentCase):
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        self.asked = []
+
+        def paystack(request):
+            """Answers as Paystack's published rules say: it needs an email and an
+            amount even when a plan is given."""
+            body = json.loads(request.content)
+            self.asked.append((request.url.path, body))
+            if request.url.path == "/plan":
+                return httpx.Response(201, json={"status": True, "data": {"plan_code": "PLN_1"}})
+            if not body.get("email") or not body.get("amount"):
+                return httpx.Response(400, json={"status": False, "message": "Invalid Amount Sent"})
+            return httpx.Response(200, json={"status": True, "data": {"authorization_url": "https://checkout.example/1"}})
+
+        outside = mock.patch.object(payments, "httpx", mock.Mock(
+            AsyncClient=lambda **_k: httpx.AsyncClient(transport=httpx.MockTransport(paystack))))
+        outside.start()
+        self.addCleanup(outside.stop)
+
+    async def give(self, **kw):
+        p = await self.company("paystack")
+        return await self.web.post("/api/payments/checkout", json={
+            "provider_id": p.id, "amount": 5000, "fund": "Charity", "interval": "monthly", "payer_email": "ada@example.com", **kw})
+
+    async def test_a_monthly_gift_reaches_the_payment_page(self):
+        r = await self.give()
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["checkout_url"], "https://checkout.example/1")
+        (_, plan), (_, start) = self.asked
+        self.assertEqual((plan["amount"], plan["interval"]), (500000, "monthly"))
+        self.assertEqual((start["plan"], start["amount"], start["email"]), ("PLN_1", 500000, "ada@example.com"))
+
+    async def test_a_monthly_gift_needs_an_email_so_the_giver_can_stop_it(self):
+        r = await self.give(payer_email=None)
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("email", r.json()["detail"])
+        self.assertEqual(self.asked, [])
+
+    async def test_a_single_gift_does_not_need_an_email(self):
+        r = await self.give(payer_email=None, interval=None)
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertNotIn("plan", self.asked[0][1])
 
 
 class SavingACompany(PaymentCase):

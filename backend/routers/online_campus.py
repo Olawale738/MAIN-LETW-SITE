@@ -5,14 +5,15 @@ Global Online Campus API — real church experience for online attendees.
 from datetime import datetime, date as date_type
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, EmailStr
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pydantic import BaseModel, EmailStr, HttpUrl
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
 from models.user import User
 from models.online_campus import OnlineService, AltarCallResponse, RaiseHand, OnlineCommunion
+from services.asked import day, tell_office, write_to_them
 from utils.dependencies import get_admin_user, get_current_active_user
 from utils.rate_limit import rate_limit
 
@@ -228,9 +229,18 @@ class AltarCallIn(BaseModel):
     service_id: Optional[str] = None
 
 
+_ALTAR_CALL = {
+    "salvation": "wants to give their life to Jesus",
+    "rededication": "wants to rededicate their life",
+    "baptism_request": "wants to be baptised",
+    "prayer_for_healing": "needs prayer for healing",
+}
+
+
 @router.post("/altar-call", status_code=201)
 async def respond_to_altar_call(
     body: AltarCallIn,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _rl=Depends(rate_limit(3, 600, "altar-call")),
 ):
@@ -278,6 +288,12 @@ async def respond_to_altar_call(
         pass
     await db.commit()
     await db.refresh(r)
+
+    said = _ALTAR_CALL.get(r.kind, "asked for prayer")
+    await tell_office(
+        background, f"[Altar call] {r.name} {said}", f"{r.name} answered the altar call and {said}.",
+        {"Email": r.email, "Phone": r.phone, "Where": r.location},
+        page="/admin/online-campus", words=r.note, reply_to=r.email)
 
     # Pastoral follow-up email — admin can edit the wording at
     # /admin/site-content -> Email Templates -> Decision follow-up.
@@ -337,6 +353,7 @@ class RaiseHandIn(BaseModel):
 @router.post("/raise-hand", status_code=201)
 async def raise_hand(
     body: RaiseHandIn,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _rl=Depends(rate_limit(5, 300, "raise-hand")),
 ):
@@ -344,6 +361,10 @@ async def raise_hand(
     db.add(r)
     await db.commit()
     await db.refresh(r)
+    await tell_office(
+        background, f"[Raised hand] {r.display_name} needs someone now",
+        f"{r.display_name} raised a hand during the live service.", {},
+        page="/admin/online-campus", words=r.message)
     return {"ok": True, "id": r.id, "status": r.status}
 
 
@@ -388,6 +409,7 @@ class CommunionIn(BaseModel):
 @router.post("/communion", status_code=201)
 async def request_communion(
     body: CommunionIn,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _rl=Depends(rate_limit(3, 3600, "communion")),
 ):
@@ -395,6 +417,15 @@ async def request_communion(
     db.add(c)
     await db.commit()
     await db.refresh(c)
+    await tell_office(
+        background, f"[Communion] {c.name} asks for {day(c.requested_date)}",
+        f"{c.name} has asked for communion by video call.",
+        {"Date": day(c.requested_date), "Their time zone": c.timezone, "Email": c.email},
+        page="/admin/online-campus", words=c.note, reply_to=c.email)
+    await write_to_them(
+        background, c.email, c.name, "We have your communion request",
+        f"You asked for communion on {day(c.requested_date)}.",
+        "A pastor will email you to confirm the time. Please have bread and a cup of juice ready.")
     return {"ok": True, "id": c.id, "message": "An online pastor will confirm your communion appointment within 48 hours."}
 
 
@@ -418,11 +449,14 @@ async def list_communion(
 
 class CommunionUpdate(BaseModel):
     status: str  # confirmed | completed | cancelled
+    # The time by the clock where the person lives.
     confirmed_datetime: Optional[datetime] = None
+    # The video call, sent to them with the time.
+    link: Optional[HttpUrl] = None
 
 
 @router.put("/communion/{cid}")
-async def update_communion(cid: str, body: CommunionUpdate, db: AsyncSession = Depends(get_db), admin: User = Depends(get_admin_user)):
+async def update_communion(cid: str, body: CommunionUpdate, background: BackgroundTasks, db: AsyncSession = Depends(get_db), admin: User = Depends(get_admin_user)):
     res = await db.execute(select(OnlineCommunion).where(OnlineCommunion.id == cid))
     c = res.scalar_one_or_none()
     if not c:
@@ -432,4 +466,17 @@ async def update_communion(cid: str, body: CommunionUpdate, db: AsyncSession = D
         c.confirmed_datetime = body.confirmed_datetime
         c.confirmed_by_user_id = admin.id
     await db.commit()
-    return {"ok": True, "status": c.status}
+    emailed = False
+    if body.status == "confirmed" and body.confirmed_datetime:
+        emailed = await write_to_them(
+            background, c.email, c.name, "Your communion is confirmed",
+            f"Your communion with a pastor is confirmed for {day(body.confirmed_datetime)}"
+            + (f" ({c.timezone} time)." if c.timezone else "."),
+            f"Join the video call here: {body.link}" if body.link else "The pastor will send you the video call before then.",
+            "Please have bread and a cup of juice ready. If you need another time, reply to this email.")
+    elif body.status == "cancelled":
+        emailed = await write_to_them(
+            background, c.email, c.name, "Your communion request",
+            f"We are sorry, we cannot keep {day(c.requested_date)} for your communion.",
+            "Please reply to this email and we will find another day.")
+    return {"ok": True, "status": c.status, "emailed": emailed}

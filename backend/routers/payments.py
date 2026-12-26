@@ -266,6 +266,9 @@ async def checkout(body: CheckoutIn, request: Request, db: AsyncSession = Depend
             f"{p.name} can't process recurring gifts. Recurring giving is available "
             f"through Stripe (international) or Paystack (card).",
         )
+    if interval and not (body.payer_email or "").strip():
+        # The payment company writes to this address each time, and we find the gift by it when they ask us to stop it.
+        raise HTTPException(400, "Please add your email address. A monthly gift needs one, for the receipt each time.")
 
     ref = _gen_ref()
     d = Donation(
@@ -312,9 +315,8 @@ async def checkout(body: CheckoutIn, request: Request, db: AsyncSession = Depend
             plan_code = pr.json().get("data", {}).get("plan_code")
             if not plan_code:
                 raise HTTPException(502, "Paystack did not return a plan code")
+            # The plan decides what is charged, but Paystack still refuses a request without the amount.
             init_payload["plan"] = plan_code
-            # With a plan, Paystack derives the amount from the plan itself.
-            init_payload.pop("amount", None)
         async with httpx.AsyncClient(timeout=15) as cli:
             r = await cli.post(
                 "https://api.paystack.co/transaction/initialize",

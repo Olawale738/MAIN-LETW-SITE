@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { Loader2, Trash2, Mail, Phone, Calendar, Download } from 'lucide-react'
+import { CheckCircle2, Loader2, Trash2, Mail, Phone, Calendar, Download } from 'lucide-react'
 import { evangelismApi } from '@/lib/api'
 
 interface Interest {
@@ -12,6 +12,7 @@ interface Interest {
     availability?: string
     message?: string
     created_at: string
+    contacted_at?: string | null
 }
 
 export default function EvangelismSignupsPage() {
@@ -35,6 +36,11 @@ export default function EvangelismSignupsPage() {
         try { await evangelismApi.admin.deleteInterest(id); setData(p => p.filter(x => x.id !== id)) }
         catch (e: any) { alert(e?.message || 'Failed to delete') }
         finally { setDeleting(null) }
+    }
+
+    const markContacted = async (r: Interest) => {
+        try { await evangelismApi.admin.markContacted(r.id, !r.contacted_at); await load() }
+        catch (e: any) { alert(e?.message || 'Failed to save') }
     }
 
     const filtered = data.filter(r =>
@@ -149,6 +155,11 @@ export default function EvangelismSignupsPage() {
                                         Call
                                     </a>
                                 )}
+                                <button onClick={() => markContacted(r)}
+                                    className={`flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-bold py-2 rounded-lg border transition-colors ${r.contacted_at ? 'border-green-200 bg-green-50 text-green-700' : 'border-[#140152]/20 text-[#140152] hover:bg-[#140152]/5'}`}>
+                                    {r.contacted_at && <CheckCircle2 className="w-3.5 h-3.5" />}
+                                    {r.contacted_at ? 'Contacted' : 'Mark as contacted'}
+                                </button>
                             </div>
                         </div>
                     ))}

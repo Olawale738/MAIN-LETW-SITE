@@ -4,18 +4,21 @@ Evangelism API
 - Admin only:       GET  /api/evangelism/interests  — list all sign-ups
 """
 
-from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, EmailStr
+from datetime import datetime, timezone
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 
 from database import get_db
+from models.department import DepartmentMember, DepartmentType
 from models.evangelism import EvangelismInterest
 from models.leaflet import EvangelismLeaflet
 from models.user import User
+from services.asked import keep_as_spam, tell_office, write_to_them
 from utils.dependencies import get_admin_user
+from utils.rate_limit import rate_limit
 
 router = APIRouter(prefix="/api/evangelism", tags=["Evangelism"])
 
@@ -23,11 +26,13 @@ router = APIRouter(prefix="/api/evangelism", tags=["Evangelism"])
 # ─── Schemas ─────────────────────────────────────────────────────────────────
 
 class InterestIn(BaseModel):
-    name: str
-    email: str
-    phone: Optional[str] = None
-    availability: Optional[str] = None
-    message: Optional[str] = None
+    name: str = Field(..., max_length=150)
+    email: EmailStr
+    phone: Optional[str] = Field(None, max_length=50)
+    availability: Optional[str] = Field(None, max_length=100)
+    message: Optional[str] = Field(None, max_length=5000)
+    # Hidden from people on the page, so only a robot fills it in.
+    fax_number: str = ""
 
 
 class InterestOut(BaseModel):
@@ -38,9 +43,14 @@ class InterestOut(BaseModel):
     availability: Optional[str]
     message: Optional[str]
     created_at: str
+    contacted_at: Optional[str]
 
     class Config:
         from_attributes = True
+
+
+class ContactedIn(BaseModel):
+    contacted: bool
 
 
 # ─── Public endpoint ──────────────────────────────────────────────────────────
@@ -48,7 +58,9 @@ class InterestOut(BaseModel):
 @router.post("/interest", status_code=201)
 async def register_interest(
     body: InterestIn,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
+    _rl=Depends(rate_limit(5, 600, "evangelism")),
 ):
     """
     Public sign-up — no authentication required.
@@ -56,6 +68,10 @@ async def register_interest(
     """
     if not body.name.strip() or not body.email.strip():
         raise HTTPException(status_code=400, detail="Name and email are required.")
+    thanks = {"message": "Thank you! We'll reach out to you soon. God bless you."}
+    if body.fax_number.strip():
+        await keep_as_spam(db, body.name, body.email, "Evangelism sign-up", body.message)
+        return thanks
 
     record = EvangelismInterest(
         name=body.name.strip(),
@@ -66,7 +82,21 @@ async def register_interest(
     )
     db.add(record)
     await db.commit()
-    return {"message": "Thank you! We'll reach out to you soon. God bless you."}
+    leads = (await db.execute(
+        select(User.email).join(DepartmentMember, DepartmentMember.user_id == User.id).where(
+            DepartmentMember.department == DepartmentType.EVANGELISM,
+            DepartmentMember.is_coordinator.is_(True), DepartmentMember.is_active.is_(True))
+    )).scalars().all()
+    await tell_office(
+        background, f"[Evangelism] {record.name} wants to join the outreach team",
+        f"{record.name} wants to join the outreach team.",
+        {"Email": record.email, "Phone": record.phone, "Available": record.availability},
+        page="/admin/evangelism-signups", words=record.message, reply_to=record.email, also=leads)
+    await write_to_them(
+        background, record.email, record.name, "Thank you for joining our outreach",
+        "Thank you for offering to help us share the Gospel.",
+        "The evangelism team has your details and will contact you.")
+    return thanks
 
 
 # ─── Admin endpoint ───────────────────────────────────────────────────────────
@@ -90,9 +120,26 @@ async def list_interests(
             availability=r.availability,
             message=r.message,
             created_at=r.created_at.isoformat(),
+            contacted_at=r.contacted_at.isoformat() if r.contacted_at else None,
         )
         for r in rows
     ]
+
+
+@router.put("/interests/{interest_id}/contacted")
+async def mark_contacted(
+    interest_id: str,
+    body: ContactedIn,
+    db: AsyncSession = Depends(get_db),
+    admin: User = Depends(get_admin_user),
+):
+    """Admin: someone from the church has been in touch, or it was marked by mistake."""
+    record = await db.get(EvangelismInterest, interest_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Record not found.")
+    record.contacted_at = datetime.now(timezone.utc) if body.contacted else None
+    await db.commit()
+    return {"ok": True}
 
 
 @router.delete("/interests/{interest_id}")

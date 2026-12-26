@@ -10,7 +10,7 @@ Counselling Booking API.
 from datetime import datetime, date, time, timedelta
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
 from utils.rate_limit import rate_limit
 from sqlalchemy import select, and_
@@ -19,6 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
 from models.counselling import CounsellingAvailability, CounsellingBooking
 from models.user import User
+from config import settings
+from services.asked import day, tell_office, write_to_them
 from utils.dependencies import get_admin_user
 
 
@@ -139,6 +141,7 @@ class BookingOut(BaseModel):
 @router.post("/bookings", response_model=BookingOut, status_code=201)
 async def create_booking(
     body: BookingIn,
+    background: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
     _rl=Depends(rate_limit(5, 600, "counselling")),
 ):
@@ -146,6 +149,19 @@ async def create_booking(
     db.add(b)
     await db.commit()
     await db.refresh(b)
+    pastor = await db.get(User, b.pastor_id) if b.pastor_id else None
+    # What they wrote is private, so the email only says it is there to read.
+    await tell_office(
+        background, f"[Counselling] {b.user_name} asks for {day(b.scheduled_at)}",
+        f"{b.user_name} has asked for a counselling time.",
+        {"When": day(b.scheduled_at), "With": pastor.name if pastor else None, "About": b.topic,
+         "Email": b.user_email, "Phone": b.user_phone,
+         "Note": "They wrote something for the pastor. It is private, so read it in Admin." if b.notes else None},
+        page="/admin/counselling", reply_to=b.user_email, also=[pastor.email if pastor else None])
+    await write_to_them(
+        background, b.user_email, b.user_name, "We have your counselling request",
+        f"You asked to meet on {day(b.scheduled_at)}.",
+        "This time is not fixed yet. We will email you as soon as it is confirmed.")
     return b
 
 
@@ -168,17 +184,28 @@ class BookingUpdate(BaseModel):
 
 
 @router.put("/bookings/{bid}", response_model=BookingOut)
-async def update_booking(bid: str, body: BookingUpdate, db: AsyncSession = Depends(get_db), _: User = Depends(get_admin_user)):
+async def update_booking(bid: str, body: BookingUpdate, background: BackgroundTasks, db: AsyncSession = Depends(get_db), _: User = Depends(get_admin_user)):
     res = await db.execute(select(CounsellingBooking).where(CounsellingBooking.id == bid))
     b = res.scalar_one_or_none()
     if not b:
         raise HTTPException(404, "Not found")
+    changed = body.status if body.status != b.status else None
     if body.status is not None:
         b.status = body.status
     if body.pastor_notes is not None:
         b.pastor_notes = body.pastor_notes
     await db.commit()
     await db.refresh(b)
+    if changed == "confirmed":
+        await write_to_them(
+            background, b.user_email, b.user_name, "Your counselling time is confirmed",
+            f"We will meet you on {day(b.scheduled_at)}.", "If you need another time, reply to this email.")
+    elif changed == "cancelled":
+        await write_to_them(
+            background, b.user_email, b.user_name, "Your counselling time",
+            f"We are sorry, we cannot meet on {day(b.scheduled_at)}.",
+            f"Please choose another time: {settings.FRONTEND_URL}/counselling/book",
+            "Or reply to this email and we will find one with you.")
     return b
 
 

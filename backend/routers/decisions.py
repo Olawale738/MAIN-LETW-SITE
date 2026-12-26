@@ -7,15 +7,17 @@ proof of God at work.
 from datetime import datetime, date, timedelta
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from pydantic import BaseModel, EmailStr
 from sqlalchemy import select, func, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from database import get_db
 from models.user import User
 from models.decision import Decision
+from services.asked import keep_as_spam, tell_office, write_to_them
 from utils.dependencies import get_admin_user, get_current_active_user
+from utils.rate_limit import rate_limit
 
 
 router = APIRouter(prefix="/api/decisions", tags=["Kingdom Outcomes"])
@@ -130,16 +132,27 @@ async def submit_decision(
 
 class PublicTestimonyIn(BaseModel):
     name: str = "Anonymous"
-    email: Optional[str] = None
+    email: Optional[EmailStr] = None
     testimony: str
+    # Hidden from people on the page, so only a robot fills it in.
+    fax_number: str = ""
 
 
 @router.post("/testimonies/submit", status_code=201)
-async def public_submit_testimony(body: PublicTestimonyIn, db: AsyncSession = Depends(get_db)):
+async def public_submit_testimony(
+    body: PublicTestimonyIn,
+    background: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    _rl=Depends(rate_limit(5, 600, "testimony")),
+):
     """Public, no-auth testimony submission. Lands unverified & hidden until admin approves on /admin/decisions."""
     text = (body.testimony or "").strip()
     if len(text) < 5:
         raise HTTPException(400, "Testimony is too short.")
+    thanks = {"ok": True, "message": "Thank you! An admin will review and publish your testimony."}
+    if body.fax_number.strip():
+        await keep_as_spam(db, body.name, body.email, "Testimony", text)
+        return thanks
     d = Decision(
         kind="other",
         person_name=body.name or "Anonymous",
@@ -152,7 +165,14 @@ async def public_submit_testimony(body: PublicTestimonyIn, db: AsyncSession = De
     )
     db.add(d)
     await db.commit()
-    return {"ok": True, "message": "Thank you! An admin will review and publish your testimony."}
+    await tell_office(
+        background, f"[Testimony] {d.person_name} has shared a testimony",
+        f"{d.person_name} has shared a testimony. It is not on the website until you approve it.",
+        {"Email": body.email}, page="/admin/decisions", words=d.testimony, reply_to=body.email)
+    await write_to_them(
+        background, body.email, d.person_name, "Thank you for your testimony",
+        "Thank you for telling us what God has done for you.", "We read every testimony before it goes on the website.")
+    return thanks
 
 
 @router.get("/testimonies", response_model=List[DecisionOut])

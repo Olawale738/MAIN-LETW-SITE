@@ -29,7 +29,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, List, Optional
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Header, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,7 +37,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from database import get_db
 from models.theology import TheologyProgram, TheologyApplication
 from models.user import User, UserRole
+from services.asked import tell_office
 from utils.dependencies import get_admin_user, get_current_active_user
+from utils.rate_limit import rate_limit
 
 router = APIRouter(prefix="/api/theology", tags=["Theology School"])
 
@@ -166,7 +168,13 @@ class ApplyIn(BaseModel):
 
 
 @router.post("/apply", status_code=201)
-async def apply(body: ApplyIn, db: AsyncSession = Depends(get_db)):
+async def apply(
+    body: ApplyIn,
+    background: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    # A class may apply together from one computer room.
+    _rl=Depends(rate_limit(20, 600, "theology-apply")),
+):
     program = await _get_program(db, body.program_id)
     if not program or not program.is_open:
         raise HTTPException(404, "That programme is not open for applications.")
@@ -218,6 +226,11 @@ async def apply(body: ApplyIn, db: AsyncSession = Depends(get_db)):
         )
     except Exception as e:
         print(f"[theology] ack email failed: {type(e).__name__}: {e}", flush=True)
+    await tell_office(
+        background, f"[Theology School] {a.full_name} has applied for {program.name}",
+        f"{a.full_name} has applied for {program.name}. They have been asked to pay the application fee.",
+        {"Email": a.email, "Phone": a.phone, "Education": a.education_level},
+        page="/admin/theology-admissions", words=a.statement, reply_to=a.email)
     return {"application_id": a.id, "status": a.status,
             "amount_due": float(program.tuition_amount or 0), "currency": program.currency,
             "program_name": program.name}

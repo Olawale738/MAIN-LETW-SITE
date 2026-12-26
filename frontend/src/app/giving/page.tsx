@@ -4,10 +4,11 @@ import { toast } from 'sonner'
 import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Heart, Building, Users, BookOpen, CreditCard, Landmark, Bitcoin, CheckCircle2, ChevronRight, Copy, ChevronDown, Loader2, Globe } from 'lucide-react'
+import { Heart, HandHeart, Building, Users, BookOpen, CreditCard, Landmark, Bitcoin, CheckCircle2, ChevronRight, Copy, ChevronDown, Loader2, Globe } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { CHURCH_EMAIL } from '@/components/contact/formHelp'
 import { paymentsApi, ministryContentApi, type PaymentProvider } from '@/lib/api'
 
 // Defaults — overridden by admin via /admin/giving-content
@@ -50,6 +51,14 @@ const DEFAULTS = {
   },
 }
 
+const FUNDS = [
+  { id: 'tithe', name: 'Tithes & Offerings', icon: Heart },
+  { id: 'building', name: 'Building Fund', icon: Building },
+  { id: 'missions', name: 'Missions', icon: Users },
+  { id: 'charity', name: 'Charity', icon: HandHeart },
+  { id: 'education', name: 'Education', icon: BookOpen },
+]
+
 export default function GivingPage() {
   const [activeMethod, setActiveMethod] = useState<'card' | 'bank' | 'intl' | 'paypal'>('card')
   const [amount, setAmount] = useState('5000')
@@ -69,6 +78,13 @@ export default function GivingPage() {
   // provider can bill on a schedule (Stripe / Paystack); reset to 'once' when
   // the donor switches to a provider that can't.
   const [frequency, setFrequency] = useState<'once' | 'monthly'>('once')
+
+  // Another page can send someone here for one fund: /giving?fund=charity&give=monthly
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search)
+    if (FUNDS.some(f => f.id === asked.get('fund'))) setFund(asked.get('fund')!)
+    if (asked.get('give') === 'monthly') setFrequency('monthly')
+  }, [])
 
   // Load admin CMS content (every visible word is editable).
   useEffect(() => {
@@ -107,8 +123,10 @@ export default function GivingPage() {
   const intlCurrency = selectedIntl?.currency || 'USD'
   const intlSymbol = ({ USD: '$', EUR: '€', GBP: '£', CAD: 'C$', AUD: 'A$', ZAR: 'R' } as Record<string, string>)[intlCurrency] || intlCurrency + ' '
   const isValidIntlAmount = intlAmount && !isNaN(parseFloat(intlAmount)) && parseFloat(intlAmount) > 0
-  // Email is optional — only validated if provided (for receipt). Amount alone is enough to give.
-  const isValidIntl = !!isValidIntlAmount
+  // A single gift needs only an amount. A monthly one needs an email: the payment
+  // company writes there each time, and we find the gift by it to stop it.
+  const intlNeedsEmail = frequency === 'monthly' && intlRecurringOk && !email.trim()
+  const isValidIntl = !!isValidIntlAmount && !intlNeedsEmail
 
   const handleIntlGive = async () => {
     if (!isValidIntl || !intlProviderId) return
@@ -120,7 +138,7 @@ export default function GivingPage() {
         provider_id: intlProviderId,
         amount: parseFloat(intlAmount),
         currency: intlCurrency,
-        fund: funds.find(f => f.id === fund)?.name || 'Donation',
+        fund: FUNDS.find(f => f.id === fund)?.name || 'Donation',
         payer_name: 'Anonymous',
         payer_email: email || undefined,
         interval: frequency === 'monthly' && intlRecurringOk ? 'monthly' : null,
@@ -174,19 +192,12 @@ export default function GivingPage() {
     { id: 'paypal', name: cms.tabs.paypal, icon: Bitcoin },
   ]
 
-  const funds = [
-    { id: 'tithe', name: 'Tithes & Offerings', icon: Heart },
-    { id: 'building', name: 'Building Fund', icon: Building },
-    { id: 'missions', name: 'Missions', icon: Users },
-    { id: 'education', name: 'Education', icon: BookOpen },
-  ]
-
   // Basic validation check
   const isValidAmount = amount && !isNaN(parseInt(amount)) && parseInt(amount) > 0;
-  // Email is optional — only used for receipt if provided. Amount alone is enough to give.
-  const isValid = !!isValidAmount;
+  const cardMonthly = frequency === 'monthly' && cardRecurringOk
+  const isValid = !!isValidAmount && !(cardMonthly && !email.trim());
 
-  const getFundName = (id: string) => funds.find(f => f.id === id)?.name || 'Donation';
+  const getFundName = (id: string) => FUNDS.find(f => f.id === id)?.name || 'Donation';
 
   // Initiate checkout via admin-managed provider, then redirect to its hosted page.
   const handleGive = async () => {
@@ -325,13 +336,13 @@ export default function GivingPage() {
                           <SelectTrigger className="w-full h-14 rounded-xl border-gray-200 bg-gray-50/50 hover:bg-gray-100 transition-colors focus:ring-1 focus:ring-[#140152] focus:border-[#140152]">
                             <div className="flex items-center gap-3">
                               <div className="w-8 h-8 rounded-lg bg-[#f5bb00]/10 flex items-center justify-center text-[#f5bb00]">
-                                {funds.map(f => f.id === fund && <f.icon key={f.id} className="w-4 h-4" />)}
+                                {FUNDS.map(f => f.id === fund && <f.icon key={f.id} className="w-4 h-4" />)}
                               </div>
-                              <SelectValue placeholder="Select Fund" />
+                              <SelectValue placeholder="Select Fund">{getFundName(fund)}</SelectValue>
                             </div>
                           </SelectTrigger>
                           <SelectContent>
-                            {funds.map(f => (
+                            {FUNDS.map(f => (
                               <SelectItem key={f.id} value={f.id} className="font-medium">
                                 {f.name}
                               </SelectItem>
@@ -400,7 +411,8 @@ export default function GivingPage() {
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="Email (optional, for receipt)"
+                          aria-label="Your email"
+                          placeholder={cardMonthly ? 'Your email, for each receipt' : 'Email (optional, for receipt)'}
                           className="w-full h-14 px-4 rounded-xl border-gray-200 bg-gray-50/50 hover:bg-gray-100 focus:bg-white transition-all focus:ring-2 focus:ring-[#140152] focus:border-transparent outline-none font-medium text-[#140152]"
                         />
                       </div>
@@ -564,13 +576,13 @@ export default function GivingPage() {
                           <SelectTrigger className="w-full h-14 rounded-xl border-gray-200 bg-gray-50/50 hover:bg-gray-100 transition-colors focus:ring-1 focus:ring-[#140152] focus:border-[#140152]">
                             <div className="flex items-center gap-3">
                               <div className="w-8 h-8 rounded-lg bg-[#f5bb00]/10 flex items-center justify-center text-[#f5bb00]">
-                                {funds.map(f => f.id === fund && <f.icon key={f.id} className="w-4 h-4" />)}
+                                {FUNDS.map(f => f.id === fund && <f.icon key={f.id} className="w-4 h-4" />)}
                               </div>
-                              <SelectValue placeholder="Select Fund" />
+                              <SelectValue placeholder="Select Fund">{getFundName(fund)}</SelectValue>
                             </div>
                           </SelectTrigger>
                           <SelectContent>
-                            {funds.map(f => (
+                            {FUNDS.map(f => (
                               <SelectItem key={f.id} value={f.id} className="font-medium">{f.name}</SelectItem>
                             ))}
                           </SelectContent>
@@ -657,7 +669,8 @@ export default function GivingPage() {
                           type="email"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
-                          placeholder="Email (optional, for receipt)"
+                          aria-label="Your email"
+                          placeholder={frequency === 'monthly' && intlRecurringOk ? 'Your email, for each receipt' : 'Email (optional, for receipt)'}
                           className="w-full h-14 px-4 rounded-xl border-gray-200 bg-gray-50/50 hover:bg-gray-100 focus:bg-white transition-all focus:ring-2 focus:ring-[#140152] focus:border-transparent outline-none font-medium text-[#140152]"
                         />
                       </div>
@@ -709,8 +722,15 @@ export default function GivingPage() {
                   )}
                 </AnimatePresence>
 
-                {/* Manage an existing monthly gift — self-serve cancel/update. */}
+                {/* Manage an existing monthly gift. Only Stripe has a page where
+                    givers do this themselves, so otherwise the office does it. */}
                 <div className="pt-1 text-center">
+                  {![...providers, ...intlProviders].some(p => p.slug === 'stripe') ? (
+                    <a href={`mailto:${CHURCH_EMAIL}?subject=${encodeURIComponent('My monthly gift')}&body=${encodeURIComponent('Please change or stop my monthly gift.\n\nThe email address I give with: ')}`}
+                      className="text-xs font-semibold text-gray-600 hover:text-[#140152] underline underline-offset-2">
+                      Change or stop a monthly gift: {CHURCH_EMAIL}
+                    </a>
+                  ) : (
                   <button
                     onClick={handleManageRecurring}
                     disabled={managing}
@@ -719,6 +739,7 @@ export default function GivingPage() {
                     {managing ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
                     Manage or cancel a monthly gift
                   </button>
+                  )}
                 </div>
 
               </CardContent>

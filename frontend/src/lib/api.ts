@@ -3521,33 +3521,24 @@ export const prayerWallApi = {
 // ============= Evangelism API =============
 export const evangelismApi = {
     /** Public sign-up — no auth required */
-    registerInterest: async (body: {
-        name: string;
-        email: string;
-        phone?: string;
-        availability?: string;
-        message?: string;
-    }): Promise<{ message: string }> => {
-        const base = (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_API_URL)
-            || 'http://localhost:8000/api';
-        const res = await fetch(`${base}/evangelism/interest`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        });
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({ detail: 'Submission failed' }));
-            throw new Error(err.detail || 'Submission failed');
-        }
-        return res.json();
-    },
+    registerInterest: (body: { name: string; email: string; phone?: string; availability?: string; message?: string; fax_number?: string }) =>
+        fetchApi<{ message: string }>('/evangelism/interest', { method: 'POST', body: JSON.stringify(body) }),
 
     admin: {
         listInterests: async (): Promise<any[]> =>
             fetchApi<any[]>('/evangelism/interests'),
+        markContacted: (id: string, contacted: boolean) =>
+            fetchApi<{ ok: boolean }>(`/evangelism/interests/${id}/contacted`, { method: 'PUT', body: JSON.stringify({ contacted }) }),
         deleteInterest: async (id: string): Promise<{ message: string }> =>
             fetchApi<{ message: string }>(`/evangelism/interests/${id}`, { method: 'DELETE' }),
     },
+};
+
+// ============= Who is waiting for an answer =============
+
+/** How many people are waiting, by Admin page: { '/admin/life-events': 2 }. */
+export const waitingApi = {
+    counts: () => fetchApi<Record<string, number>>('/waiting'),
 };
 
 // ============= Youth Programs =============
@@ -4284,8 +4275,8 @@ export const onlineCampusApi = {
     requestCommunion: (b: { name: string; email: string; requested_date: string; timezone?: string; note?: string }) =>
         fetchApi<{ ok: boolean; id: string; message: string }>('/online-campus/communion', { method: 'POST', body: JSON.stringify(b) }),
     listCommunion: (status?: string) => fetchApi<Array<{ id: string; name: string; email: string; requested_date: string; timezone: string | null; note: string | null; status: string; confirmed_datetime: string | null; created_at: string }>>(`/online-campus/communion${status ? `?status=${status}` : ''}`),
-    updateCommunion: (cid: string, b: { status: string; confirmed_datetime?: string }) =>
-        fetchApi<{ ok: boolean; status: string }>(`/online-campus/communion/${cid}`, { method: 'PUT', body: JSON.stringify(b) }),
+    updateCommunion: (cid: string, b: { status: string; confirmed_datetime?: string; link?: string }) =>
+        fetchApi<{ ok: boolean; status: string; emailed?: boolean }>(`/online-campus/communion/${cid}`, { method: 'PUT', body: JSON.stringify(b) }),
 };
 
 // ─── AI Features (#2, #3, #8) ──────────────────────────────────────────────
@@ -4347,7 +4338,7 @@ export const decisionsApi = {
     adminUpdate: (id: string, body: Partial<{ kind: DecisionKind; person_name: string; person_email: string; location: string; notes: string; testimony: string; decided_on: string; is_public: boolean; show_in_testimony: boolean }>, is_verified?: boolean) =>
         fetchApi<DecisionEntry>(`/decisions/admin/${id}${is_verified !== undefined ? `?is_verified=${is_verified}` : ''}`, { method: 'PUT', body: JSON.stringify(body) }),
     publicTestimonies: (limit = 50) => fetchApi<DecisionEntry[]>(`/decisions/testimonies?limit=${limit}`),
-    publicSubmitTestimony: (b: { name?: string; email?: string; testimony: string }) =>
+    publicSubmitTestimony: (b: { name?: string; email?: string; testimony: string; fax_number?: string }) =>
         fetchApi<{ ok: boolean; message: string }>('/decisions/testimonies/submit', { method: 'POST', body: JSON.stringify(b) }),
 };
 
@@ -4410,7 +4401,7 @@ export interface IntercessorMe {
     is_available_now: boolean; total_prayed_for: number;
 }
 export const intercessionApi = {
-    submitRequest: (b: { text: string; display_name?: string; category?: string; is_anonymous?: boolean }) =>
+    submitRequest: (b: { text: string; display_name?: string; category?: string; is_anonymous?: boolean; fax_number?: string }) =>
         fetchApi<{ ok: boolean; request_id: string; assigned_intercessor: string | null; status: string; message: string }>('/intercession/requests', { method: 'POST', body: JSON.stringify(b) }),
     onlineCount: () => fetchApi<{ online: number }>('/intercession/online-count'),
     me: () => fetchApi<IntercessorMe | null>('/intercession/me'),
@@ -4424,6 +4415,7 @@ export const intercessionApi = {
     adminAddIntercessor: (b: { user_id: string; display_name: string; bio?: string; languages?: string; is_active?: boolean }) =>
         fetchApi<{ id: string }>('/intercession/admin/intercessors', { method: 'POST', body: JSON.stringify(b) }),
     adminRemoveIntercessor: (id: string) => fetchApi<{ deleted: number }>(`/intercession/admin/intercessors/${id}`, { method: 'DELETE' }),
+    adminMarkPrayed: (rid: string) => fetchApi<{ ok: boolean }>(`/intercession/admin/requests/${rid}/prayed`, { method: 'PUT' }),
     adminAllRequests: (status?: string) => fetchApi<Array<{ id: string; display_name: string; text: string; is_anonymous: boolean; category: string | null; status: string; intercessor_id: string | null; created_at: string; assigned_at: string | null; closed_at: string | null; answered_testimony: string | null }>>(`/intercession/admin/requests${status ? `?status=${status}` : ''}`),
 };
 

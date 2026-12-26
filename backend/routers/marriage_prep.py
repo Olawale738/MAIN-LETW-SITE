@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select, desc, and_
@@ -20,7 +20,9 @@ import io
 from database import get_db
 from models.user import User
 from models.marriage_prep import MarriagePrepModule, MarriagePrepCouple, MarriagePrepProgress, MarriagePrepModuleResource
+from services.asked import day, tell_office
 from utils.dependencies import get_admin_user, get_current_active_user
+from utils.rate_limit import rate_limit
 
 router = APIRouter(prefix="/api/marriage-prep", tags=["Marriage Prep"])
 
@@ -74,7 +76,12 @@ def _public_base() -> str:
 
 
 @router.post("/enrol", status_code=201)
-async def enrol_couple(body: CoupleIn, db: AsyncSession = Depends(get_db)):
+async def enrol_couple(
+    body: CoupleIn,
+    background: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    _rl=Depends(rate_limit(5, 600, "marriage-prep")),
+):
     c = MarriagePrepCouple(**body.model_dump())
     db.add(c)
     await db.commit()
@@ -106,6 +113,13 @@ async def enrol_couple(body: CoupleIn, db: AsyncSession = Depends(get_db)):
                 )
     except Exception as e:
         print(f"[marriage-prep] enrolment email failed: {type(e).__name__}: {e}", flush=True)
+    couple = f"{c.partner_a_name} and {c.partner_b_name}"
+    await tell_office(
+        background, f"[Marriage preparation] {couple} have enrolled",
+        f"{couple} have started marriage preparation. Please give them a counsellor.",
+        {"Wedding": day(c.intended_wedding_date.date()) if c.intended_wedding_date else None,
+         c.partner_a_name: c.partner_a_email, c.partner_b_name: c.partner_b_email},
+        page="/admin/marriage-prep", reply_to=c.partner_a_email)
 
     out = _couple(c)
     out["portal_url"] = portal_url
