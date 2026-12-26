@@ -1,7 +1,7 @@
 """
 Daily Verse API.
 
-Public:  GET /api/daily-verse/today — today's verse (rotation by day-of-year)
+Public:  GET /api/daily-verse/today — today's verse (one a day through the whole list)
 Admin:   GET/POST/PUT/DELETE /api/daily-verse/*
 """
 
@@ -13,7 +13,8 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from database import get_db
+from data.kjv_daily_verses import KJV_VERSES, MORE_VERSES, in_order
+from database import AsyncSessionLocal, get_db
 from models.daily_verse import DailyVerse
 from models.user import User
 from utils.dependencies import get_admin_user
@@ -34,17 +35,24 @@ class VerseOut(VerseIn):
     id: str
 
 
+async def rotation(db: AsyncSession) -> list[DailyVerse]:
+    return list((await db.execute(
+        select(DailyVerse).where(DailyVerse.is_active == True).order_by(DailyVerse.sort_order, DailyVerse.created_at, DailyVerse.id)
+    )).scalars().all())
+
+
+def verse_for(day: date, verses: list[DailyVerse]) -> DailyVerse:
+    """One a day right through the list, then from the top again. The same for every
+    visitor. It does not start again on 1 January: the list is longer than a year."""
+    return verses[day.toordinal() % len(verses)]
+
+
 @router.get("/today")
 async def today_verse(db: AsyncSession = Depends(get_db)):
-    res = await db.execute(
-        select(DailyVerse).where(DailyVerse.is_active == True).order_by(DailyVerse.sort_order, DailyVerse.created_at)
-    )
-    verses = list(res.scalars().all())
+    verses = await rotation(db)
     if not verses:
         return None
-    # Deterministic day-of-year rotation. Same verse for every visitor on the same day.
-    doy = date.today().timetuple().tm_yday
-    pick = verses[doy % len(verses)]
+    pick = verse_for(date.today(), verses)
     return {
         "id": pick.id, "reference": pick.reference, "text": pick.text,
         "translation": pick.translation, "date": date.today().isoformat(),
@@ -85,23 +93,35 @@ async def seed_kjv(
     db: AsyncSession = Depends(get_db),
     _: User = Depends(get_admin_user),
 ):
-    """Populate the rotation with 365 KJV verses (public domain).
-    Skips by default if any verses already exist. Pass ?force=true to add anyway."""
-    from data.kjv_daily_verses import KJV_VERSES
-    res = await db.execute(select(DailyVerse))
-    existing = list(res.scalars().all())
+    """Fill the rotation with King James verses from every book of the Bible (public
+    domain). Skips by default if any verses already exist. Pass ?force=true to add anyway."""
+    existing = list((await db.execute(select(DailyVerse))).scalars().all())
+    every = in_order()
     if existing and not force:
-        return {"added": 0, "skipped": len(KJV_VERSES), "total_now": len(existing), "reason": "verses already exist; pass force=true to add anyway"}
-    existing_refs = {(v.reference, v.text) for v in existing}
-    added = 0
-    for idx, (ref, text) in enumerate(KJV_VERSES):
-        if (ref, text) in existing_refs:
-            continue
-        db.add(DailyVerse(reference=ref, text=text, translation="KJV", is_active=True, sort_order=idx))
-        added += 1
+        return {"added": 0, "skipped": len(every), "total_now": len(existing), "reason": "verses already exist; pass force=true to add anyway"}
+    have = {(v.reference, v.text) for v in existing}
+    new = [v for v in every if v[1:] not in have]
+    _add(db, new)
     await db.commit()
-    res2 = await db.execute(select(DailyVerse))
-    return {"added": added, "skipped": len(KJV_VERSES) - added, "total_now": len(list(res2.scalars().all()))}
+    return {"added": len(new), "skipped": len(every) - len(new), "total_now": len(existing) + len(new)}
+
+
+def _add(db: AsyncSession, verses: list[tuple[int, str, str]]) -> None:
+    db.add_all(DailyVerse(reference=ref, text=text, translation="KJV", is_active=True, sort_order=place) for place, ref, text in verses)
+
+
+async def add_missing_books() -> int:
+    """The first list had nothing from 25 books of the Bible. When the server starts,
+    a church using that list gets the rest, once. What Admin deletes stays deleted,
+    and a church with a list of its own is left alone."""
+    async with AsyncSessionLocal() as db:
+        have = {(ref, text) for ref, text in await db.execute(select(DailyVerse.reference, DailyVerse.text))}
+        if have.isdisjoint(KJV_VERSES) or not have.isdisjoint(MORE_VERSES):
+            return 0
+        new = in_order()[len(KJV_VERSES):]
+        _add(db, new)
+        await db.commit()
+        return len(new)
 
 
 @router.delete("/{vid}")

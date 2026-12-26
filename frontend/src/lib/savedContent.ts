@@ -1,4 +1,4 @@
-import type { BibleStudyPageSettings, Block, MinistryContentKey, QuarterlyTheme } from '@/lib/api'
+import type { BibleStudyPageSettings, Block, MinistryContentKey, QuarterlyTheme, TodayVerse } from '@/lib/api'
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'
 const BUILDING = process.env.NEXT_PHASE === 'phase-production-build'
@@ -33,4 +33,6 @@ export async function savedPage(slug: string): Promise<Block[]> {
 
 /** Null while the church's server could not be asked. */
 export const savedBibleStudy = (): Promise<BibleStudyPageSettings | null> => read('bible-study/settings', 404)
+/** The church's verse for today: the one on the homepage, from Admin, Daily Verse. */
+export const savedVerse = (): Promise<TodayVerse | null> => read('daily-verse/today', 404)
 export const savedThemes = async (): Promise<QuarterlyTheme[]> => (await read('bible-study/quarterly-themes', 404)) ?? []

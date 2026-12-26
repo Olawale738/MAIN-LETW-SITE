@@ -88,16 +88,6 @@ export const FIRST_STUDIES: (Pick<BibleStudyWeeklyTopic, 'title' | 'verse' | 'ca
     },
 ]
 
-export const DAILY_VERSES = [
-    { ref: 'Psalm 119:105', text: 'Your word is a lamp for my feet, a light on my path.' },
-    { ref: 'Joshua 1:8',    text: 'Keep this Book of the Law always on your lips; meditate on it day and night.' },
-    { ref: '2 Timothy 3:16', text: 'All Scripture is God-breathed and is useful for teaching, rebuking, correcting and training in righteousness.' },
-    { ref: 'Romans 10:17',  text: 'Faith comes from hearing the message, and the message is heard through the word about Christ.' },
-    { ref: 'Hebrews 4:12',  text: 'For the word of God is alive and active. Sharper than any double-edged sword.' },
-    { ref: 'Matthew 4:4',   text: 'Man shall not live on bread alone, but on every word that comes from the mouth of God.' },
-    { ref: 'Proverbs 30:5', text: 'Every word of God is flawless; he is a shield to those who take refuge in him.' },
-]
-
 const TOOLS: Omit<BibleStudyTool, 'id'>[] = [
     { name: 'YouVersion Bible App', desc: 'The Bible on your phone, with reading plans', tag: 'Free', href: 'https://www.bible.com' },
     { name: 'Blue Letter Bible', desc: 'Look up a word or read a commentary', tag: 'Free', href: 'https://www.blueletterbible.org' },

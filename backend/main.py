@@ -41,6 +41,11 @@ async def lifespan(app: FastAPI):
     print("🚀 Starting Light Encounter Tabernacle API...")
     await init_db()
     print("✅ Database initialized")
+    try:
+        from routers.daily_verse import add_missing_books
+        await add_missing_books()
+    except Exception as e:  # a verse must never keep the server from starting
+        print(f"[daily verse] could not add the missing books: {e}", flush=True)
     # Emails dedication certificates on the day of the dedication.
     from services.dedication_service import clock
     certificates = asyncio.create_task(clock())

@@ -9,9 +9,10 @@ import MyProgress from '@/components/bible-study/MyProgress'
 import StudyReader from '@/components/bible-study/StudyReader'
 import css from '@/components/bible-study/bibleStudy.module.css'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
-import { DAILY_VERSES, groupsFrom, libraryFrom, meetsAt, studiesFrom, type LibraryItem } from '@/lib/bibleStudyPage'
+import { groupsFrom, libraryFrom, meetsAt, studiesFrom, type LibraryItem } from '@/lib/bibleStudyPage'
 import { passage } from '@/lib/passage'
-import { savedBibleStudy, savedThemes } from '@/lib/savedContent'
+import { verseForToday } from '@/lib/dailyVerses'
+import { savedBibleStudy, savedThemes, savedVerse } from '@/lib/savedContent'
 
 export const revalidate = 300
 
@@ -43,7 +44,7 @@ function Links({ items }: { items: LibraryItem[] }) {
 /** The Bible study page. The passage and its questions on the left; on the
  *  right, when we meet and how to join, rising into the header. */
 export default async function BibleStudyPage() {
-    const [settings, themes] = await Promise.all([savedBibleStudy(), savedThemes()])
+    const [settings, themes, verse] = await Promise.all([savedBibleStudy(), savedThemes(), savedVerse().catch(() => null)])
     const studies = await Promise.all(studiesFrom(settings).map(async s => ({ ...s, passage: await passage(s.reference) })))
     const groups = settings ? groupsFrom(settings) : []
     const { ours, tools } = libraryFrom(settings)
@@ -145,7 +146,7 @@ export default async function BibleStudyPage() {
                 </div>
             </section>
 
-            <MyProgress today={DAILY_VERSES[dayOfYear % DAILY_VERSES.length]} studies={studies.map(({ title, quiz }) => ({ title, outOf: quiz.length }))} />
+            <MyProgress today={verse ? { ref: verse.reference, text: verse.text } : verseForToday(now)} studies={studies.map(({ title, quiz }) => ({ title, outOf: quiz.length }))} />
 
             <PageCmsOverlay slug="bible-study" position="bottom" />
         </div>

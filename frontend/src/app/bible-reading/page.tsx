@@ -9,7 +9,7 @@ import {
   Clock, Bookmark, BookmarkCheck, Heart, TrendingUp, TrendingDown,
   Bell, BellRing, Sun
 } from 'lucide-react'
-import { bibleReadingApi, bibleStudyApi, QuarterlyTheme, WeekReflection } from '@/lib/api'
+import { bibleReadingApi, bibleStudyApi, dailyVerseApi, QuarterlyTheme, WeekReflection } from '@/lib/api'
 import PageCmsOverlay from '@/components/cms/PageCmsOverlay'
 import MentoringSection from '@/components/bible/MentoringSection'
 
@@ -215,7 +215,7 @@ const MILESTONES = [
   { weeks: 54, label: 'Bible Finisher', emoji: '🏆', color: '#f5bb00', bg: '#fefce8', border: '#fde68a' },
 ]
 
-// ─── Verse of the Day pool ───────────────────────────────────────────────────────
+// ─── Verse of the Day, only for when the church's server does not answer ───────────────────────────────────────────────────────
 const DAILY_VERSES = [
   { verse: 'Your word is a lamp for my feet, a light on my path.', ref: 'Psalm 119:105' },
   { verse: 'Trust in the LORD with all your heart and lean not on your own understanding.', ref: 'Proverbs 3:5' },
@@ -241,9 +241,19 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 
 // ─── Verse of the Day Card ───────────────────────────────────────────────────────
 function VerseOfTheDay() {
-  const todayVerse = useMemo(() => {
-    const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000)
-    return DAILY_VERSES[dayOfYear % DAILY_VERSES.length]
+  const [todayVerse, setTodayVerse] = useState<{ verse: string; ref: string } | null>(null)
+
+  // The same verse as the homepage: Admin, Daily Verse.
+  useEffect(() => {
+    const own = () => {
+      const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000)
+      setTodayVerse(shown => shown ?? DAILY_VERSES[dayOfYear % DAILY_VERSES.length])
+    }
+    const waited = setTimeout(own, 8000)
+    dailyVerseApi.today()
+      .then(v => v ? setTodayVerse(shown => shown ?? { verse: v.text, ref: v.reference }) : own())
+      .catch(own)
+    return () => clearTimeout(waited)
   }, [])
 
   return (
@@ -260,8 +270,12 @@ function VerseOfTheDay() {
           </div>
           <span className="text-xs font-bold uppercase tracking-widest text-[#b45309]">Verse of the Day</span>
         </div>
-        <p className="text-[#140152] text-xl md:text-2xl font-bold leading-relaxed mb-2">&ldquo;{todayVerse.verse}&rdquo;</p>
-        <p className="text-[#b45309] font-bold text-sm">— {todayVerse.ref}</p>
+        <div className="min-h-24">
+          {todayVerse && <>
+            <p className="text-[#140152] text-xl md:text-2xl font-bold leading-relaxed mb-2">&ldquo;{todayVerse.verse}&rdquo;</p>
+            <p className="text-[#b45309] font-bold text-sm">— {todayVerse.ref}</p>
+          </>}
+        </div>
       </div>
     </motion.div>
   )

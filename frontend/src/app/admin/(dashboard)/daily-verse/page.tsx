@@ -40,8 +40,8 @@ export default function AdminDailyVersePage() {
     const seedKjv = async () => {
         const force = verses.length > 0
         const confirmText = force
-            ? `You already have ${verses.length} verses. Add 365 KJV verses anyway? Duplicates will be skipped automatically.`
-            : 'Add 365 KJV verses to the rotation? One verse will be featured each day for a full year.'
+            ? `You already have ${verses.length} verses. Add the ones you do not have yet? Nothing is added twice, but verses you deleted will come back.`
+            : 'Add King James verses from all 66 books of the Bible? One is shown each day.'
         if (!confirm(confirmText)) return
         setSeeding(true)
         try {
@@ -59,10 +59,10 @@ export default function AdminDailyVersePage() {
             <div className="flex items-start justify-between flex-wrap gap-4 mb-6">
                 <div>
                     <h1 className="text-3xl font-black text-[#140152] flex items-center gap-3"><Sparkles className="w-7 h-7 text-[#f5bb00]" /> Daily Verse Rotation</h1>
-                    <p className="text-gray-500 mt-1 text-sm">A different verse from this list is shown on the homepage each day, rotating by day-of-year. Add as many as you like.</p>
+                    <p className="text-gray-500 mt-1 text-sm">One verse a day, right through this list and then from the top again. It shows on the homepage, Bible Study and Bible Reading. Add as many as you like.</p>
                 </div>
                 <button onClick={seedKjv} disabled={seeding} className="inline-flex items-center gap-2 bg-[#f5bb00] hover:bg-[#ffc820] text-[#140152] font-bold px-5 py-3 rounded-xl disabled:opacity-50 shadow-md">
-                    {seeding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Seed 365 KJV Verses
+                    {seeding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />} Add verses from every book
                 </button>
             </div>
 
