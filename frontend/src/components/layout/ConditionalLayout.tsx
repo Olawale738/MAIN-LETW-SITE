@@ -39,6 +39,7 @@ export default function ConditionalLayout({
         '/services/alter-sound/choirmaster',
         '/youth/coordinator',
         '/children/coordinator',
+        '/bible-study/groups',
     ]
 
     // Check if current path matches dashboard routes

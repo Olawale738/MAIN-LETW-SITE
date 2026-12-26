@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from 'next/cache'
 import { WORDS_SLUG } from '@/lib/siteWords'
 
-const PAGES = ['/volunteer', '/services/alter-sound', '/about']
+const PAGES = ['/volunteer', '/services/alter-sound', '/about', '/bible-study']
 
 /** Shows what was just saved in the dashboard to the next visitor. */
 export async function refreshPage(path: string) {

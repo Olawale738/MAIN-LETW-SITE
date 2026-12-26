@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { useFormReady } from '@/components/contact/useFormReady'
 import { serviceRequestApi } from '@/lib/api'
 import { askToJoin } from '@/lib/joinRequest'
 import css from './join.module.css'
@@ -31,6 +32,7 @@ interface Props {
 
 /** Asking to join a ministry, for members and visitors alike. */
 export default function JoinForm({ service, to, page, heading, button = 'Ask to join', questions = [], closed }: Props) {
+    const { form, buttonType } = useFormReady()
     const [who, setWho] = useState({ name: '', email: '', fax_number: '' })
     const [answers, setAnswers] = useState<Record<string, string>>({})
     const [member, setMember] = useState(false)
@@ -104,7 +106,7 @@ export default function JoinForm({ service, to, page, heading, button = 'Ask to 
     const about = (e: React.ChangeEvent<HTMLInputElement>) => setWho(prev => ({ ...prev, [e.target.name]: e.target.value }))
 
     return (
-        <form onSubmit={submit} className={css.form}>
+        <form ref={form} onSubmit={submit} className={css.form}>
             {heading && <h2>{heading}</h2>}
             <p>{member ? '' : 'You do not need an account. '}When the church says yes, we will email you a link that takes you straight in.</p>
             {!member && (
@@ -127,7 +129,7 @@ export default function JoinForm({ service, to, page, heading, button = 'Ask to 
             })}
             <div className={css.send}>
                 <NotSent reason={error} subject={`Join: ${to}`} lines={[`I would like to join ${to}.`, ...lines, who.name, who.email]} />
-                <button type="submit" disabled={sending} className={css.button}>{sending ? 'Sending…' : error === 'failed' ? 'Try again' : button}</button>
+                <button type={buttonType} disabled={sending} className={css.button}>{sending ? 'Sending…' : error === 'failed' ? 'Try again' : button}</button>
             </div>
         </form>
     )

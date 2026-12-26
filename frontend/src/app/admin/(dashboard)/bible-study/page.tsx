@@ -22,6 +22,7 @@ import {
     BibleStudyMentor, AdminUser, BibleStudyGroupResource,
 } from '@/lib/api'
 import { useToast } from '@/components/ui/toast'
+import { refreshPage } from '@/lib/refreshPage'
 
 // ── Reading plan weeks ─────────────────────────────────────────────────────────
 const READING_PLAN: { week: number; ot: string; nt: string }[] = [
@@ -245,6 +246,7 @@ export default function BibleStudyAdminPage() {
     }) => {
         try {
             await bibleStudyApi.updateSettings(patch)
+            await refreshPage('/bible-study').catch(() => { /* it refreshes by itself within five minutes */ })
         } catch {
             showToast('Failed to save changes', 'error')
         }
@@ -262,6 +264,7 @@ export default function BibleStudyAdminPage() {
         setSavingTheme(true)
         try {
             await bibleStudyApi.adminUpsertQuarterlyTheme(editingTheme, themeForm)
+            await refreshPage('/bible-study').catch(() => { /* it refreshes by itself within five minutes */ })
             showToast(`Quarter ${editingTheme} theme saved!`, 'success')
             setEditingTheme(null)
             await loadAll()
@@ -314,6 +317,7 @@ export default function BibleStudyAdminPage() {
         setSaving(true)
         try {
             await bibleStudyApi.updateSettings(settingsForm)
+            await refreshPage('/bible-study').catch(() => { /* it refreshes by itself within five minutes */ })
             showToast('Page settings saved!', 'success')
             await loadAll()
         } catch { showToast('Failed to save settings', 'error') }

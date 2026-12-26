@@ -34,6 +34,7 @@
 }
 
 .form select {
+    text-overflow: ellipsis;
     padding-right: 44px;
     appearance: none;
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23140152' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center / 20px no-repeat;
@@ -88,8 +89,8 @@
 .invite h2 { font-family: inherit; font-size: 2.25rem; font-weight: 900; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
 .invite p { margin-top: 14px; font-size: 1.125rem; font-weight: 500; line-height: 1.5; color: #e4dffa; text-wrap: pretty; }
 .invite ol { display: grid; gap: 14px; margin-top: auto; padding-top: 32px; counter-reset: step; }
-.invite li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; font-weight: 500; line-height: 1.45; color: #e4dffa; counter-increment: step; }
-.invite li::before {
+.invite ol li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; font-weight: 500; line-height: 1.45; color: #e4dffa; counter-increment: step; }
+.invite ol li::before {
     content: counter(step);
     display: grid;
     place-content: center;

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import { CheckCircle, Loader2 } from 'lucide-react'
 import { NotSent, RobotTrap, showThanks, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { useFormReady } from '@/components/contact/useFormReady'
 import { Button } from '@/components/ui/button'
 import { askToJoin } from '@/lib/joinRequest'
 
@@ -12,6 +13,7 @@ const WORDS = 'I would like to join the Discipleship Training program and its ne
 /** Joining the Foundations class. Members only press the button: the church
  *  knows them. Visitors say who they are, so that the office can write back. */
 export default function EnrollForm() {
+    const { form, buttonType } = useFormReady()
     const [who, setWho] = useState({ name: '', email: '', fax_number: '' })
     const [member, setMember] = useState(false)
     const [sending, setSending] = useState(false)
@@ -49,7 +51,7 @@ export default function EnrollForm() {
     )
 
     return (
-        <form onSubmit={submit} className="mx-auto flex w-full max-w-xl flex-col items-center gap-6">
+        <form ref={form} onSubmit={submit} className="mx-auto flex w-full max-w-xl flex-col items-center gap-6">
             {!member && (
                 <div className="grid w-full gap-4 text-left sm:grid-cols-2">
                     {([['name', 'Your name', 'text', 120], ['email', 'Your email', 'email', 254]] as const).map(([field, label, type, max]) => (
@@ -63,7 +65,7 @@ export default function EnrollForm() {
                 </div>
             )}
             <div className="w-full text-left"><NotSent reason={error} subject={SUBJECT} lines={[WORDS, name && `Name: ${name}`, email && `Email: ${email}`]} /></div>
-            <Button type="submit" disabled={sending} className="h-auto min-h-14 w-full whitespace-normal rounded-full bg-[#f5bb00] px-3 py-4 text-base font-black sm:w-auto sm:px-10 sm:text-lg text-[#140152] hover:bg-[#ffcf33]">
+            <Button type={buttonType} disabled={sending} className="h-auto min-h-14 w-full whitespace-normal rounded-full bg-[#f5bb00] px-3 py-4 text-base font-black sm:w-auto sm:px-10 sm:text-lg text-[#140152] hover:bg-[#ffcf33]">
                 {sending && <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />}
                 {sending ? 'Sending…' : error === 'failed' ? 'Try again' : 'Enroll in Foundations Class'}
             </Button>

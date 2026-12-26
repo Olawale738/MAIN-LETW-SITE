@@ -1,0 +1,54 @@
+{
+  "Exodus 34:6-7": [
+    {"chapter":34,"verse":6,"text":"And the LORD passed by before him, and proclaimed, The LORD, The LORD God, merciful and gracious, longsuffering, and abundant in goodness and truth,"},
+    {"chapter":34,"verse":7,"text":"Keeping mercy for thousands, forgiving iniquity and transgression and sin, and that will by no means clear the guilty; visiting the iniquity of the fathers upon the children, and upon the children’s children, unto the third and to the fourth generation."}
+  ],
+  "Colossians 1:15-20": [
+    {"chapter":1,"verse":15,"text":"Who is the image of the invisible God, the firstborn of every creature:"},
+    {"chapter":1,"verse":16,"text":"For by him were all things created, that are in heaven, and that are in earth, visible and invisible, whether they be thrones, or dominions, or principalities, or powers: all things were created by him, and for him:"},
+    {"chapter":1,"verse":17,"text":"And he is before all things, and by him all things consist."},
+    {"chapter":1,"verse":18,"text":"And he is the head of the body, the church: who is the beginning, the firstborn from the dead; that in all things he might have the preeminence."},
+    {"chapter":1,"verse":19,"text":"For it pleased the Father that in him should all fulness dwell;"},
+    {"chapter":1,"verse":20,"text":"And, having made peace through the blood of his cross, by him to reconcile all things unto himself; by him, I say, whether they be things in earth, or things in heaven."}
+  ],
+  "John 16:5-15": [
+    {"chapter":16,"verse":5,"text":"But now I go my way to him that sent me; and none of you asketh me, Whither goest thou?"},
+    {"chapter":16,"verse":6,"text":"But because I have said these things unto you, sorrow hath filled your heart."},
+    {"chapter":16,"verse":7,"text":"Nevertheless I tell you the truth; It is expedient for you that I go away: for if I go not away, the Comforter will not come unto you; but if I depart, I will send him unto you."},
+    {"chapter":16,"verse":8,"text":"And when he is come, he will reprove the world of sin, and of righteousness, and of judgment:"},
+    {"chapter":16,"verse":9,"text":"Of sin, because they believe not on me;"},
+    {"chapter":16,"verse":10,"text":"Of righteousness, because I go to my Father, and ye see me no more;"},
+    {"chapter":16,"verse":11,"text":"Of judgment, because the prince of this world is judged."},
+    {"chapter":16,"verse":12,"text":"I have yet many things to say unto you, but ye cannot bear them now."},
+    {"chapter":16,"verse":13,"text":"Howbeit when he, the Spirit of truth, is come, he will guide you into all truth: for he shall not speak of himself; but whatsoever he shall hear, that shall he speak: and he will shew you things to come."},
+    {"chapter":16,"verse":14,"text":"He shall glorify me: for he shall receive of mine, and shall shew it unto you."},
+    {"chapter":16,"verse":15,"text":"All things that the Father hath are mine: therefore said I, that he shall take of mine, and shall shew it unto you."}
+  ],
+  "Matthew 6:5-13": [
+    {"chapter":6,"verse":5,"text":"And when thou prayest, thou shalt not be as the hypocrites are: for they love to pray standing in the synagogues and in the corners of the streets, that they may be seen of men. Verily I say unto you, They have their reward."},
+    {"chapter":6,"verse":6,"text":"But thou, when thou prayest, enter into thy closet, and when thou hast shut thy door, pray to thy Father which is in secret; and thy Father which seeth in secret shall reward thee openly."},
+    {"chapter":6,"verse":7,"text":"But when ye pray, use not vain repetitions, as the heathen do: for they think that they shall be heard for their much speaking."},
+    {"chapter":6,"verse":8,"text":"Be not ye therefore like unto them: for your Father knoweth what things ye have need of, before ye ask him."},
+    {"chapter":6,"verse":9,"text":"After this manner therefore pray ye: Our Father which art in heaven, Hallowed be thy name."},
+    {"chapter":6,"verse":10,"text":"Thy kingdom come. Thy will be done in earth, as it is in heaven."},
+    {"chapter":6,"verse":11,"text":"Give us this day our daily bread."},
+    {"chapter":6,"verse":12,"text":"And forgive us our debts, as we forgive our debtors."},
+    {"chapter":6,"verse":13,"text":"And lead us not into temptation, but deliver us from evil: For thine is the kingdom, and the power, and the glory, for ever. Amen."}
+  ],
+  "Hebrews 11:1-6": [
+    {"chapter":11,"verse":1,"text":"Now faith is the substance of things hoped for, the evidence of things not seen."},
+    {"chapter":11,"verse":2,"text":"For by it the elders obtained a good report."},
+    {"chapter":11,"verse":3,"text":"Through faith we understand that the worlds were framed by the word of God, so that things which are seen were not made of things which do appear."},
+    {"chapter":11,"verse":4,"text":"By faith Abel offered unto God a more excellent sacrifice than Cain, by which he obtained witness that he was righteous, God testifying of his gifts: and by it he being dead yet speaketh."},
+    {"chapter":11,"verse":5,"text":"By faith Enoch was translated that he should not see death; and was not found, because God had translated him: for before his translation he had this testimony, that he pleased God."},
+    {"chapter":11,"verse":6,"text":"But without faith it is impossible to please him: for he that cometh to God must believe that he is, and that he is a rewarder of them that diligently seek him."}
+  ],
+  "Acts 2:42-47": [
+    {"chapter":2,"verse":42,"text":"And they continued stedfastly in the apostles’ doctrine and fellowship, and in breaking of bread, and in prayers."},
+    {"chapter":2,"verse":43,"text":"And fear came upon every soul: and many wonders and signs were done by the apostles."},
+    {"chapter":2,"verse":44,"text":"And all that believed were together, and had all things common;"},
+    {"chapter":2,"verse":45,"text":"And sold their possessions and goods, and parted them to all men, as every man had need."},
+    {"chapter":2,"verse":46,"text":"And they, continuing daily with one accord in the temple, and breaking bread from house to house, did eat their meat with gladness and singleness of heart,"},
+    {"chapter":2,"verse":47,"text":"Praising God, and having favour with all the people. And the Lord added to the church daily such as should be saved."}
+  ]
+}

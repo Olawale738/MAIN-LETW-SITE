@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from 'react'
 import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { useFormReady } from '@/components/contact/useFormReady'
 import { askToJoin } from '@/lib/joinRequest'
 import type { VolunteerConfig } from '@/lib/volunteerPage'
 import Lanyard from './Lanyard'
@@ -12,6 +13,7 @@ const SWING = [0, 2.6, -1.8, 1, -0.4, 0].map(deg => ({ rotate: `${deg}deg` }))
 
 /** The application, with a name badge beside it that fills in as they answer. */
 export default function ApplyForm({ teams, words }: { teams: VolunteerConfig['departments']; words: VolunteerConfig['form'] }) {
+    const { form: formRef, buttonType } = useFormReady()
     const [form, setForm] = useState({ name: '', email: '', phone: '', department: '', availability: '', experience: '', fax_number: '' })
     const [sending, setSending] = useState(false)
     const [sent, setSent] = useState(false)
@@ -84,7 +86,7 @@ export default function ApplyForm({ teams, words }: { teams: VolunteerConfig['de
     )
 
     return (
-        <form onSubmit={submit} className={css.form}>
+        <form ref={formRef} onSubmit={submit} className={css.form}>
             <div className={css.questions}>
                 <h2>{words.heading}</h2>
                 <p className={css.lead}>{words.sub}</p>
@@ -144,7 +146,7 @@ export default function ApplyForm({ teams, words }: { teams: VolunteerConfig['de
             {myBadge}
             <div className={css.send}>
                 <NotSent reason={error} subject={subject} lines={[...lines, form.name]} />
-                <button type="submit" disabled={sending} className={css.button}>
+                <button type={buttonType} disabled={sending} className={css.button}>
                     {sending ? 'Sending…' : error === 'failed' ? 'Try again' : words.submit_label}
                 </button>
             </div>

@@ -13,6 +13,7 @@ import {
 } from '@/lib/api'
 import { useToast } from '@/components/ui/toast'
 import Link from 'next/link'
+import { refreshPage } from '@/lib/refreshPage'
 
 export default function BibleStudySettingsAdmin() {
     const { showToast, ToastComponent } = useToast()
@@ -112,6 +113,7 @@ export default function BibleStudySettingsAdmin() {
                 impact_stats: impactStats.filter(s => (s.label || '').trim() && (s.value || '').trim()),
             }
             await bibleStudyApi.updateSettings(payload)
+            await refreshPage('/bible-study').catch(() => { /* it refreshes by itself within five minutes */ })
             showToast('Settings updated successfully!', 'success')
             await fetchSettings()
         } catch (error: any) {

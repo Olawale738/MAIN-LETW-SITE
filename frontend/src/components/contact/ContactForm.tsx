@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { useFormReady } from '@/components/contact/useFormReady'
 import { contactApi, type ContactKind } from '@/lib/api'
 import { longDate, sunday } from '@/lib/sundays'
 
@@ -51,6 +52,7 @@ function comingSundays(): string[] {
 export default function ContactForm({ kind = 'message' }: { kind?: ContactKind }) {
   const copy = COPY[kind]
   const visit = kind === 'visit'
+  const { form: formRef, buttonType } = useFormReady()
   const [form, setForm] = useState(EMPTY)
   const [days] = useState(() => (visit ? comingSundays() : []))
   const [day, setDay] = useState(days[0] ?? '')
@@ -102,7 +104,7 @@ export default function ContactForm({ kind = 'message' }: { kind?: ContactKind }
           <Button type="button" variant="outline" className="rounded-full" onClick={() => setSentTo(null)}>{copy.again}</Button>
         </div>
       ) : (
-        <form onSubmit={submit} className="space-y-6 bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl shadow-gray-100 border border-gray-50">
+        <form ref={formRef} onSubmit={submit} className="space-y-6 bg-white p-8 md:p-12 rounded-[2.5rem] shadow-2xl shadow-gray-100 border border-gray-50">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <label htmlFor="name" className={label}>Full Name</label>
@@ -147,7 +149,7 @@ export default function ContactForm({ kind = 'message' }: { kind?: ContactKind }
 
           <NotSent reason={error} subject={subject} lines={[form.message, visit && `How many of us: ${form.people}`, form.name]} />
 
-          <Button type="submit" variant="primary" disabled={sending} className="group w-full h-14 rounded-full py-0.5 px-1 pl-5 shadow-[0_0_20px_rgba(245,187,0,0.5)] hover:shadow-[0_0_30px_rgba(245,187,0,0.6)] transition-shadow duration-300">
+          <Button type={buttonType} variant="primary" disabled={sending} className="group w-full h-14 rounded-full py-0.5 px-1 pl-5 shadow-[0_0_20px_rgba(245,187,0,0.5)] hover:shadow-[0_0_30px_rgba(245,187,0,0.6)] transition-shadow duration-300">
             <span className="flex items-center justify-between w-full px-4">
               <span>{sending ? 'Sending…' : error === 'failed' ? 'Try again' : copy.send}</span>
               <span aria-hidden="true" className="p-2 bg-white rounded-full transition-transform group-hover:translate-x-1">

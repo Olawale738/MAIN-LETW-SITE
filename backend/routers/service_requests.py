@@ -30,7 +30,7 @@ from schemas.service_request import (
 from schemas.auth import MessageResponse
 from utils.dependencies import get_current_active_user, get_admin_user, require_scope
 from utils.rate_limit import rate_limit
-from services.join_requests import MINISTRY_LIST, approve, decline, send_yes, tell_church
+from services.join_requests import MINISTRY_LIST, approve, decline, send_yes, set_in_study_group, tell_church
 
 router = APIRouter()
 
@@ -375,6 +375,7 @@ async def _set_memberships_active(db: AsyncSession, user_id: str, service_name: 
         .where(DepartmentMember.user_id == user_id, DepartmentMember.department.in_(_LISTS.get(service_name, [])))
         .values(is_active=active)
     )
+    await set_in_study_group(db, user_id, service_name, active)
 
 
 @router.put("/{request_id}/suspend", response_model=ServiceRequestResponse)

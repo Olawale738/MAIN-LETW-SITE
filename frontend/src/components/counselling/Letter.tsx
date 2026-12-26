@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { NotSent, RobotTrap, signedIn, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { useFormReady } from '@/components/contact/useFormReady'
 import { contactApi, serviceRequestApi } from '@/lib/api'
 import css from './counselling.module.css'
 
@@ -26,6 +27,7 @@ const showSealed = (el: HTMLElement | null) => {
 /** Asking for counselling, as a private letter. Once it is sent it slides into
  *  the envelope and is sealed. */
 export default function Letter() {
+    const { form: formRef, buttonType } = useFormReady()
     const [form, setForm] = useState(EMPTY)
     const [sending, setSending] = useState(false)
     const [error, setError] = useState<NotSentReason | ''>('')
@@ -77,7 +79,7 @@ export default function Letter() {
     )
 
     return (
-        <form onSubmit={submit} className={css.post}>
+        <form ref={formRef} onSubmit={submit} className={css.post}>
             <i className={css.lining} aria-hidden="true" />
             <div className={css.letter}>
                 <h2>Dear LETW,</h2>
@@ -110,7 +112,7 @@ export default function Letter() {
             </div>
             <div className={css.pocket}>
                 <Pocket />
-                <button type="submit" disabled={sending}>{sending ? 'Sending…' : error === 'failed' ? 'Try again' : 'Send in private'}</button>
+                <button type={buttonType} disabled={sending}>{sending ? 'Sending…' : error === 'failed' ? 'Try again' : 'Send in private'}</button>
                 <p>Only the church office reads this.</p>
             </div>
         </form>

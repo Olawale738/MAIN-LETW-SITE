@@ -35,6 +35,7 @@ from fastapi import FastAPI
 
 import models  # noqa: F401  (registers every table)
 from database import AsyncSessionLocal, Base, engine
+from models.bible_study import BibleReadingPlan, BibleStudyGroupMember, BibleStudyPageSettings, BibleStudyResource
 from models.contact_message import ContactMessage, ContactReply
 from models.department import DepartmentMember, DepartmentType
 from models.custom_ministry import CustomMinistry, CustomMinistryMember
@@ -44,7 +45,7 @@ from models.service_request import ServiceRequest, ServiceRequestStatus
 from models.user import User, UserRole, UserStatus
 from models.verification_token import VerificationToken
 from models.youth_program import YouthProgram
-from routers import auth, departments, ministries, service_requests, youth_program
+from routers import auth, bible_study, departments, ministries, service_requests, youth_program
 from services import email_service
 from utils import rate_limit
 from utils.security import create_tokens
@@ -52,7 +53,7 @@ from utils.security import create_tokens
 app = FastAPI()
 app.include_router(auth.router, prefix="/api/auth")
 app.include_router(service_requests.router, prefix="/api/service-requests")
-for module in (departments, ministries, youth_program):
+for module in (bible_study, departments, ministries, youth_program):
     app.include_router(module.router)
 app.include_router(departments.admin_router)
 
@@ -61,7 +62,7 @@ _open = sqlite3.connect("file:joining?mode=memory&cache=shared", uri=True)
 
 _used = {m.__table__ for m in (User, ServiceRequest, Notification, DepartmentMember, YouthProgram,
                                VerificationToken, ContactMessage, ContactReply, CustomMinistry, CustomMinistryMember,
-                               ModeratorGrant)}
+                               ModeratorGrant, BibleReadingPlan, BibleStudyGroupMember, BibleStudyPageSettings, BibleStudyResource)}
 _used |= {key.column.table for table in _used for key in table.foreign_keys}
 TABLES = [t for t in Base.metadata.sorted_tables if t in _used]
 OFFICE = "office@example.com"
@@ -363,6 +364,57 @@ class Deputies(JoinCase):
         for step in ("approve", "reject"):
             r = await self.web.put(f"/api/service-requests/{request['id']}/{step}", headers=self.key(deputy), json={})
             self.assertEqual(r.status_code, 404, r.text)
+
+
+class StudyGroups(JoinCase):
+    """Joining a Bible study group. Members join by themselves; a visitor asks."""
+
+    async def asyncSetUp(self):
+        await super().asyncSetUp()
+        await self.save(BibleStudyPageSettings(
+            study_groups=[{"id": "g1", "name": "Faith", "leader": "Ajayi", "contact": "0800 000", "is_open": True}],
+            mentors=[{"id": "m1", "name": "John", "contact": "john@example.com", "user_id": "secret-id"}]))
+
+    async def groups_of(self, email):
+        async with AsyncSessionLocal() as s:
+            return list((await s.execute(select(BibleStudyGroupMember.group_id).join(User).where(User.email == email))).scalars())
+
+    async def test_a_yes_puts_a_visitor_in_the_group_and_leads_to_its_chat(self):
+        self.assertEqual((await self.visitor("Bible Study: Faith")).status_code, 201)
+        self.assertEqual(await self.groups_of("ada@example.com"), [])
+        await self.approve()
+        self.assertEqual(await self.groups_of("ada@example.com"), ["g1"])
+        html = next(h for to, _, h in mail if to == "ada@example.com" and "setup-password" in h)
+        self.assertIn("redirect=/bible-study/groups/g1", html)
+
+    async def test_a_group_that_is_gone_leads_to_the_bible_study_page(self):
+        await self.visitor("Bible Study: Old group")
+        await self.approve()
+        self.assertEqual(await self.groups_of("ada@example.com"), [])
+        self.assertIn("redirect=/bible-study", next(h for to, _, h in mail if to == "ada@example.com" and "setup-password" in h))
+
+    async def test_pausing_someone_takes_them_out_and_back_in(self):
+        await self.visitor("Bible Study: Faith")
+        request = (await self.inbox())[0]
+        await self.approve(request)
+        for step, groups in (("suspend", []), ("reinstate", ["g1"]), ("suspend", [])):
+            r = await self.web.put(f"/api/service-requests/{request['id']}/{step}", headers=self.key(self.admin), json={})
+            self.assertEqual(r.status_code, 200, r.text)
+            self.assertEqual(await self.groups_of("ada@example.com"), groups)
+
+    async def test_a_member_sees_who_is_in_their_group(self):
+        tolu = await self.person("Tolu")
+        self.assertEqual((await self.web.post("/api/bible-study/groups/g1/join", headers=self.key(tolu))).status_code, 200)
+        r = await self.web.get("/api/bible-study/groups/g1/info", headers=self.key(tolu))
+        self.assertEqual([m["name"] for m in r.json()["members"]], ["Tolu"])
+
+    async def test_private_contact_details_are_for_admins_only(self):
+        shown = (await self.web.get("/api/bible-study/settings")).text + (await self.web.get("/api/bible-study/page-data")).text
+        for secret in ("john@example.com", "secret-id", "0800 000"):
+            self.assertNotIn(secret, shown)
+        self.assertIn("John", shown)
+        r = await self.web.get("/api/bible-study/admin/settings", headers=self.key(self.admin))
+        self.assertIn("john@example.com", r.text)
 
 
 if __name__ == "__main__":

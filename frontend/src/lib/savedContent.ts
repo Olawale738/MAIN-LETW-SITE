@@ -1,4 +1,4 @@
-import type { Block, MinistryContentKey } from '@/lib/api'
+import type { BibleStudyPageSettings, Block, MinistryContentKey, QuarterlyTheme } from '@/lib/api'
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'
 const BUILDING = process.env.NEXT_PHASE === 'phase-production-build'
@@ -30,3 +30,7 @@ export async function savedContent(key: MinistryContentKey): Promise<Record<stri
 export async function savedPage(slug: string): Promise<Block[]> {
     return (await read(`cms/pages/${slug}`, 404))?.content?.blocks ?? []
 }
+
+/** Null while the church's server could not be asked. */
+export const savedBibleStudy = (): Promise<BibleStudyPageSettings | null> => read('bible-study/settings', 404)
+export const savedThemes = async (): Promise<QuarterlyTheme[]> => (await read('bible-study/quarterly-themes', 404)) ?? []

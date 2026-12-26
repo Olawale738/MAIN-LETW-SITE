@@ -36,6 +36,16 @@ router = APIRouter(prefix="/api/bible-study", tags=["bible-study"])
 # USER ENDPOINTS
 # ============================================================================
 
+def _for_visitors(settings: BibleStudyPageSettings) -> BibleStudyPageSettingsResponse:
+    """The page settings without what is only for the church office: how to
+    reach a mentor or a group leader, and whose account a mentor is."""
+    shown = BibleStudyPageSettingsResponse.model_validate(settings)
+    for name in ("mentors", "study_groups"):
+        setattr(shown, name, [{k: v for k, v in entry.items() if k not in ("contact", "user_id")}
+                              for entry in getattr(shown, name) or []])
+    return shown
+
+
 @router.get("/page-data", response_model=BibleStudyPageData)
 async def get_bible_study_page_data(db: AsyncSession = Depends(get_db)):
     """Get all data for the Bible Study page"""
@@ -74,7 +84,7 @@ async def get_bible_study_page_data(db: AsyncSession = Depends(get_db)):
     featured_resources = resources_result.scalars().all()
     
     return BibleStudyPageData(
-        settings=settings,
+        settings=_for_visitors(settings),
         featured_plans=featured_plans,
         all_plans=all_plans,
         featured_resources=featured_resources
@@ -717,7 +727,7 @@ async def get_public_page_settings(db: AsyncSession = Depends(get_db)):
         db.add(settings)
         await db.commit()
         await db.refresh(settings)
-    return settings
+    return _for_visitors(settings)
 
 
 # ─── Study Group membership (any logged-in user can join/leave, no approval) ──
@@ -957,7 +967,6 @@ async def get_group_info(
     res = await db.execute(
         select(BibleStudyGroupMember)
         .where(BibleStudyGroupMember.group_id == group_id)
-        .options(_sli(BibleStudyGroupMember.user_id))
     )
     members = res.scalars().all()
     # Fetch user details for each member

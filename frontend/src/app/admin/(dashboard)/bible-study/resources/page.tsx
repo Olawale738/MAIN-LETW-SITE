@@ -7,6 +7,7 @@ import {
     Loader2, ExternalLink, Edit2, Save, X, Link as LinkIcon
 } from 'lucide-react'
 import { bibleStudyApi, type BibleStudyLibraryResource } from '@/lib/api'
+import { refreshPage } from '@/lib/refreshPage'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -93,6 +94,7 @@ export default function BibleStudyResourcesAdmin() {
         setSaving(true)
         try {
             await bibleStudyApi.updateSettings({ library_resources: next } as any)
+            await refreshPage('/bible-study').catch(() => { /* it refreshes by itself within five minutes */ })
             setResources(next)
             showToast('Saved!')
         } catch (e: any) {

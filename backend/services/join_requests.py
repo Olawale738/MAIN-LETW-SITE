@@ -1,13 +1,14 @@
 """Asking to join a ministry: who hears about it, and what a yes opens."""
 
 from datetime import datetime
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from fastapi import BackgroundTasks
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import flag_modified
 
+from models.bible_study import BibleStudyGroupMember, BibleStudyPageSettings
 from models.department import DepartmentMember, DepartmentType
 from models.notification import Notification, NotificationType
 from models.service_request import ServiceRequest, ServiceRequestStatus
@@ -31,7 +32,11 @@ PAGES = {
     "Volunteer": "/dashboard/volunteer",
     "Choir": "/services/alter-sound/dashboard",
     "Bible Mentoring": "/bible-study?focus=mentoring",
+    "Bible Study": "/bible-study",
 }
+
+# "Bible Study: Faith" is the group called Faith.
+STUDY_GROUP = "Bible Study: "
 
 
 async def programme_for(db: AsyncSession, service: str) -> YouthProgram | None:
@@ -42,6 +47,29 @@ async def programme_for(db: AsyncSession, service: str) -> YouthProgram | None:
         YouthProgram.service_request_label == service,
         YouthProgram.title == service.removeprefix("Youth :: "),
     )).limit(1))).scalar_one_or_none()
+
+
+async def study_group_for(db: AsyncSession, service: str) -> str | None:
+    """The id of the Bible study group a request is for. Groups live in the page's settings."""
+    if not service.startswith(STUDY_GROUP):
+        return None
+    settings = (await db.execute(select(BibleStudyPageSettings).limit(1))).scalar_one_or_none()
+    name = service.removeprefix(STUDY_GROUP).strip().lower()
+    return next((g["id"] for g in (settings and settings.study_groups) or []
+                 if g.get("id") and str(g.get("name", "")).strip().lower() == name), None)
+
+
+async def set_in_study_group(db: AsyncSession, user_id: str, service: str, inside: bool) -> None:
+    group = await study_group_for(db, service)
+    if not group:
+        return
+    member = (await db.execute(select(BibleStudyGroupMember).where(
+        BibleStudyGroupMember.user_id == user_id, BibleStudyGroupMember.group_id == group,
+    ))).scalar_one_or_none()
+    if inside and not member:
+        db.add(BibleStudyGroupMember(user_id=user_id, group_id=group))
+    elif member and not inside:
+        await db.delete(member)
 
 
 async def tell_church(db: AsyncSession, background: BackgroundTasks, person: User, services: list[str],
@@ -88,6 +116,10 @@ async def send_yes(db: AsyncSession, background: BackgroundTasks, person: User, 
     password from it, and arrives at the page they asked for."""
     programme = await programme_for(db, service)
     page = f"/youth/{programme.slug}/dashboard" if programme else PAGES.get(service, "/dashboard")
+    if service.startswith(STUDY_GROUP):
+        group = await study_group_for(db, service)
+        name = urlencode({"name": service.removeprefix(STUDY_GROUP)})
+        page = f"/bible-study/groups/{quote(group)}?{name}" if group else "/bible-study"
     if person.status == UserStatus.PENDING:
         from services.auth_service import AuthService
         token = await AuthService(db)._create_verification_token(
@@ -113,6 +145,7 @@ async def approve(db: AsyncSession, background: BackgroundTasks, request: Servic
         person.services = services + [request.service_name]
         flag_modified(person, "services")
     await put_on_list(db, person.id, request.service_name)
+    await set_in_study_group(db, person.id, request.service_name, True)
 
     volunteer = request.service_name == "Volunteer"
     db.add(Notification(

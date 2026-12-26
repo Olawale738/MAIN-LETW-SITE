@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import { NotSent, RobotTrap, showThanks, whyNotSent, type NotSentReason } from '@/components/contact/formHelp'
+import { useFormReady } from '@/components/contact/useFormReady'
 import { askToJoin } from '@/lib/joinRequest'
 import css from './alterSound.module.css'
 
@@ -11,6 +12,7 @@ const EMPTY = { name: '', email: '', other: '', fax_number: '' }
 
 /** Asks to join the choir. It waits in Admin > Pending Approvals. */
 export default function JoinChoir() {
+    const { form: formRef, buttonType } = useFormReady()
     const [form, setForm] = useState(EMPTY)
     const [parts, setParts] = useState<string[]>([])
     const [sending, setSending] = useState(false)
@@ -51,7 +53,7 @@ export default function JoinChoir() {
     )
 
     return (
-        <form onSubmit={submit} className={css.form}>
+        <form ref={formRef} onSubmit={submit} className={css.form}>
             <label>
                 Your name
                 <input name="name" autoComplete="name" required maxLength={120} value={form.name} onChange={set('name')} />
@@ -79,7 +81,7 @@ export default function JoinChoir() {
             )}
             <RobotTrap value={form.fax_number} onChange={set('fax_number')} />
             <div className={css.wide}><NotSent reason={error} subject={subject} lines={[message, form.name]} /></div>
-            <button type="submit" disabled={sending} className={`${css.button} ${css.navy}`}>
+            <button type={buttonType} disabled={sending} className={`${css.button} ${css.navy}`}>
                 {sending ? 'Sending…' : error === 'failed' ? 'Try again' : 'Ask to join'}
             </button>
         </form>
